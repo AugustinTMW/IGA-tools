@@ -189,16 +189,21 @@ Pour en ajouter une, insérer son tracé SVG (24×24) dans l'objet `ICONS` de `i
   la vue, elle n'est plus réajustée automatiquement au redimensionnement.
 
 - **Fenêtre d'action :** elle ne contient que le nom, le doer et l'application. L'étape précédente
-  et le type de transition se choisissent sur la flèche : en la traçant, via « Add an action » (petit
+  et le type de transition se choisissent sur la flèche : en la traçant, via le bouton « + » (petit
   menu Manual / Automatic avant la fenêtre), en cliquant sur son étiquette ou en déplaçant son bout.
-- **Tracer une flèche à la souris :** attraper le point rond « + » sous un bloc et le glisser
+- **Ajouter une action :** cliquer sur le bouton rond « + » en bas d'un bloc (ou <kbd>Entrée</kbd>
+  dessus) : un petit menu demande *Manual operation* ou *Automatic operation*, puis la fenêtre
+  d'action s'ouvre. C'est le seul point d'entrée ; le texte « Add an action » affiché sous le « + »
+  est un simple libellé, non cliquable.
+- **Tracer une flèche à la souris :** attraper le bouton rond « + » sous un bloc et le glisser
   - sur un autre bloc : il s'entoure de vert (connexion valide) ou de rouge (refusée, avec la raison) ;
     au relâchement, un petit menu demande *Manual operation* ou *Automatic operation* ;
-  - dans le vide : même menu, puis la fenêtre de création d'action, la nouvelle action étant placée à cet endroit.
+  - dans le vide : rien n'est créé (tracer une flèche ne crée jamais d'action).
 - **Rebrancher une flèche :** attraper le bout de la flèche (petit rond qui apparaît au survol) et le
   déposer sur un autre bloc. Le type de transition est conservé.
-- Un simple clic sur le point « + » ouvre toujours la fenêtre « Add a connection » ; la fenêtre d'une
-  flèche (clic sur son étiquette) permet aussi de changer sa cible (« Connected to »), utile au clavier.
+- Le bouton lien (chaîne) à côté de « Add an action » ouvre la fenêtre « Add a connection » (relier à
+  une étape existante, utile au clavier) ; la fenêtre d'une flèche (clic sur son étiquette) permet
+  aussi de changer sa cible (« Connected to »).
 
 - Navigation complète au clavier : <kbd>Tab</kbd> pour sélectionner un bloc, flèches pour le
   déplacer (<kbd>Maj</kbd> pour aller plus vite), <kbd>Entrée</kbd> pour le modifier, <kbd>Suppr</kbd>

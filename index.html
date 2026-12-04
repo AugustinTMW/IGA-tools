@@ -500,15 +500,9 @@ button.conn-desc--empty .ico { width: 13px; height: 13px; }
 }
 .trans-opt--manual:hover, .trans-opt--manual:focus-visible { border-color: var(--manual); background: var(--manual-bg); }
 .trans-opt--automatic:hover, .trans-opt--automatic:focus-visible { border-color: var(--auto); background: var(--auto-bg); }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
-  background: var(--surface); color: var(--primary-700); border: 1.5px dashed var(--primary-200);
-  font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-sm);
-  transition: background-color .15s, border-color .15s;
-}
-.pill:hover { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
-.pill[aria-disabled="true"] { color: #6f6a82; border-color: #d3cfdf; background: #f6f5f9; }
-.pill .ico { width: 16px; height: 16px; }
+/* "Add an action": label of the "+" button above it (not interactive) */
+.add-label { font-size: 13px; font-weight: 600; color: var(--primary-700); white-space: nowrap; cursor: default; user-select: none; -webkit-user-select: none; }
+.handle .add-label + .link-btn { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
 .round-btn {
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   background: var(--surface); color: var(--primary); border: 2px solid var(--primary); cursor: pointer;
@@ -1402,8 +1396,8 @@ function arrowSample(type) {
    9. ACTION MODAL (create / edit)
    ===================================================================== */
 /* Action form: name, doer and application only. The previous step and the
-   transition are chosen when the arrow is drawn (drag, "Add an action",
-   "Add a connection") and changed on the arrow itself. */
+   transition are chosen with the "+" button of the previous step, or when an
+   arrow is drawn, and changed on the arrow itself. */
 function openActionModal(opts) {
   const editing = opts.mode === 'edit';
   const node = editing ? S.nodes[opts.nodeId] : null;
@@ -1481,9 +1475,7 @@ function openActionModal(opts) {
             toast('Action updated.', 'success');
           } else {
             const id = newId('a');
-            const p = opts.at
-              ? { x: snap(opts.at.x - DEFAULT_SIZE.action.w / 2), y: snap(opts.at.y) }   // released in empty space
-              : placeNew(parentId || null);
+            const p = placeNew(parentId || null);
             S.nodes[id] = { id, type: 'action', x: p.x, y: p.y, name, doer, app };
             if (parentId) S.edges.push({ id: newId('e'), from: parentId, to: id, type: transition || null });
             commit('node:' + id);
@@ -1530,8 +1522,8 @@ function placeNew(parentId) {
 /* =====================================================================
    10. CONNECT / EDGE / DELETE FLOWS
    ===================================================================== */
-/* "Add an action" / "Add a branch": choose the transition first (same
-   popover as when an arrow is drawn), then fill in the action. */
+/* "+" button of a step: choose the transition first (same popover as when an
+   arrow is drawn), then fill in the action. The only way to create an action. */
 function addAfter(fromId, btn) {
   const blocked = outgoingBlocked(fromId);
   if (blocked) { toast(blocked, 'error'); return; }
@@ -1544,25 +1536,19 @@ async function openConnectModal(fromId) {
   const from = S.nodes[fromId];
   if (from.type === 'end') { toast(MSG.fromEnd, 'error'); return; }
   const targets = Object.values(S.nodes).filter(n => n.id !== fromId && canConnect(fromId, n.id).ok).sort((a, b) => a.y - b.y || a.x - b.x);
+  if (!targets.length) { toast('No step available to connect to.', 'error'); return; }
   const body =
     '<p class="context-line">' + icon('workflow') + '<span>From: <strong>' + esc(nodeLabel(from)) + '</strong></span></p>' +
     '<fieldset class="field"><legend>1. Transition type<span class="req" aria-hidden="true">*</span></legend>' + transitionChoices('ctrans', '') + errorSlot('ctrans') + '</fieldset>' +
-    '<fieldset class="field"><legend>2. Next step</legend><div class="choices" style="grid-template-columns:1fr">' +
-      '<label class="choice"><input type="radio" name="cmode" value="new" checked><span class="radio"></span><span class="choice-text">Create a new action<small>Opens the action form</small></span></label>' +
-      '<label class="choice"><input type="radio" name="cmode" value="existing"' + (targets.length ? '' : ' disabled') + '><span class="radio"></span><span class="choice-text">Connect to an existing step<small>' + (targets.length ? 'Another action or END' : 'No valid step available') + '</small></span></label>' +
-    '</div></fieldset>' +
-    '<div class="field" id="c-target-wrap" hidden><label for="c-target">Existing step</label><select class="select" id="c-target" data-field="ctarget" aria-describedby="err-ctarget"><option value="">Select a step</option>' +
+    '<div class="field"><label for="c-target">2. Step to connect to<span class="req" aria-hidden="true">*</span></label><select class="select" id="c-target" data-field="ctarget" aria-describedby="err-ctarget"><option value="">Select a step</option>' +
       targets.map(n => '<option value="' + esc(n.id) + '">' + esc(n.type === 'action' ? nodeLabel(n) : nodeLabel(n) + ' node') + '</option>').join('') +
     '</select>' + errorSlot('ctarget') + '</div>';
   let result = null;
   await openDialog({
     title: 'Add a connection', icon: 'link', body,
     onMount(root) {
-      const sync = () => { $('#c-target-wrap', root).hidden = ($('input[name="cmode"]:checked', root) || {}).value !== 'existing'; };
-      $$('input[name="cmode"]', root).forEach(r => r.addEventListener('change', sync));
       $$('input[name="ctrans"]', root).forEach(r => r.addEventListener('change', () => setError(root, 'ctrans', '')));
       $('#c-target', root).addEventListener('change', () => setError(root, 'ctarget', ''));
-      sync();
       const firstRadio = $('input[name="ctrans"]', root); if (firstRadio) setTimeout(() => firstRadio.focus(), 0);
     },
     actions: [
@@ -1571,22 +1557,18 @@ async function openConnectModal(fromId) {
         label: 'Continue', variant: 'primary', submit: true, icon: 'arrowRight',
         onClick(root) {
           const tr = ($('input[name="ctrans"]:checked', root) || {}).value;
-          const mode = ($('input[name="cmode"]:checked', root) || {}).value;
           const target = $('#c-target', root).value;
           let ok = true;
           if (!tr) { setError(root, 'ctrans', 'Please select a transition type.'); ok = false; }
-          if (mode === 'existing') {
-            if (!target) { setError(root, 'ctarget', 'Please select the step to connect to.'); ok = false; }
-            else { const r = canConnect(fromId, target); if (!r.ok) { setError(root, 'ctarget', r.reason); ok = false; } }
-          }
+          if (!target) { setError(root, 'ctarget', 'Please select the step to connect to.'); ok = false; }
+          else { const r = canConnect(fromId, target); if (!r.ok) { setError(root, 'ctarget', r.reason); ok = false; } }
           if (!ok) return false;
-          result = { tr, mode, target };
+          result = { tr, target };
         }
       }
     ]
   });
   if (!result) return;
-  if (result.mode === 'new') { openActionModal({ mode: 'create', parentId: fromId, transition: result.tr }); return; }
   S.edges.push({ id: newId('e'), from: fromId, to: result.target, type: result.tr });
   commit();
   toast('Connection added: ' + transLabel(result.tr).toLowerCase() + '.', 'success');
@@ -2004,11 +1986,12 @@ function renderCanvas() {
   renderSheet();
   renderEdges();
 }
-/* "Add an action" pill and link button under a step that has no next step yet. */
+/* Under a step that has no next step yet: the "Add an action" label (text only,
+   it explains the "+" button above it) and the link button (connection to an existing step). */
 function nextStepHandle(n, name, outs) {
   return portHTML(n, name) + (outs ? '' :
-    '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '" aria-label="Add an action after ' + esc(name) + '">' + icon('plus') + 'Add an action</button>' +
-    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step or choose a transition" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
+    '<div class="handle"><span class="add-label" aria-hidden="true">Add an action</span>' +
+    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
 }
 /* Connectors (AND, OR, WHILE, TRIGGER): standalone blocks, like Start and END,
    but movable and deletable. Visual modelling only. */
@@ -2042,7 +2025,7 @@ function nodeHTML(n, g, fromStart) {
       : '<div class="ports ports--bottom"><span class="port' + (outs ? ' is-used' : '') + '" style="left:50%"></span></div>';
     let handle = '';
     if (n.type === 'start' && !outs) {
-      handle = portHTML(n, label) + '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="start" data-key="add:start">' + icon('plus') + 'Add an action</button></div>';
+      handle = portHTML(n, label) + '<div class="handle"><span class="add-label" aria-hidden="true">Add an action</span></div>';
     }
     const aria = label + (n.type === 'start' ? ', start of the workflow' : ', end of the workflow') + '. Fixed step.';
     return '<div class="node node--fixed node--' + n.type + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
@@ -2074,12 +2057,12 @@ function nodeHTML(n, g, fromStart) {
     '</ul></div>' + handle + '</div>';
 }
 
-/* Connection port: drag it onto another step (or into empty space) to draw an arrow,
-   or click / press Enter to open the connection dialog. */
+/* "+" button at the bottom of a step: click / Enter adds an action after it
+   (choice Manual / Automatic operation first); dragging it onto another step draws an arrow. */
 function portHTML(n, name) {
-  return '<button type="button" class="port-btn" data-act="connect" data-port="' + esc(n.id) + '" data-id="' + esc(n.id) + '" data-key="port:' + esc(n.id) + '"' +
-    ' aria-label="Add a connection from ' + esc(name) + '. Drag onto another step, or press Enter to choose"' +
-    ' title="Drag to another step to draw an arrow (or into empty space to create a new action). Click to choose from a list.">' + icon('plus') + '</button>';
+  return '<button type="button" class="port-btn" data-act="add-after" data-port="' + esc(n.id) + '" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '"' +
+    ' aria-label="Add an action after ' + esc(name) + '"' +
+    ' title="Click to add an action. Drag onto another step to draw an arrow.">' + icon('plus') + '</button>';
 }
 /** Polyline with right angles; the label goes in the middle of the longest vertical segment. */
 function orthoPath(pts) {
@@ -2317,7 +2300,7 @@ function bindCanvas() {
       const d = drag; drag = null;
       try { canvasEl.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       if (!d.moved) {   // simple click
-        if (d.kind === 'link') openConnectModal(d.from); else openEdgeModal(d.edge.id);
+        if (d.kind === 'link') addAfter(d.from, d.el); else openEdgeModal(d.edge.id);
         return;
       }
       finishLink(d, ev.type === 'pointercancel' ? null : ev);
@@ -2512,9 +2495,7 @@ function updateLink(d, ev) {
   } else if (d.kind === 'relink') {
     tip = 'Release on a step to move this arrow';
   } else {
-    const blocked = outgoingBlocked(d.from);
-    tip = blocked || 'Release to create a new action here';
-    cls = blocked ? 'is-bad' : '';
+    tip = 'Release on a step to connect it';
   }
   d.tip.textContent = tip;
   d.tip.className = 'link-tip ' + cls;
@@ -2562,13 +2543,7 @@ function finishLink(d, ev) {
     });
     return;
   }
-  const blocked = outgoingBlocked(d.from);
-  if (blocked) { clearLinkVisuals(d); toast(blocked, 'error'); return; }
-  const at = toWorld(ev);
-  clearLinkVisuals(d, true);
-  openTransPop(ev, 'New action here', type => {
-    if (type) openActionModal({ mode: 'create', parentId: d.from, transition: type, at: { x: at.x, y: at.y } });
-  });
+  clearLinkVisuals(d);   // released in empty space: no connection
 }
 /** Small popover asking for the transition type; cb(type | null). */
 function openTransPop(ev, title, cb) {
