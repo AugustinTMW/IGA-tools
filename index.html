@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Cyber AcaDimy – IGA Workshops</title>
+<title>IGA Tools</title>
 <style>
 /* =====================================================================
    DESIGN TOKENS
@@ -130,20 +130,12 @@ button, input, select { font: inherit; color: inherit; }
    HOME
    ===================================================================== */
 .home { max-width: 1120px; margin: 0 auto; padding: 48px 24px 64px; }
-.home-hero {
-  background: linear-gradient(120deg, var(--primary-800) 0%, var(--primary) 70%, #6d3ad6 100%);
-  color: #fff; border-radius: var(--radius-lg); padding: 40px 44px; position: relative; overflow: hidden;
-  box-shadow: var(--shadow);
-}
-.home-hero::after {
-  content: ""; position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 70%);
-}
+/* Home page = catalogue of IGA tools: full-width content area, cards start
+   at the top left and fill the row from left to right (auto-fill keeps the
+   card width stable whatever the number of tools). */
+.tools-home { padding: 32px 24px 64px; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: stretch; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.home-hero .eyebrow { color: #e3d6ff; }
-.home-hero h1 { font-size: 32px; line-height: 1.2; margin-top: 8px; font-weight: 700; }
-.home-hero .home-amp { color: #04F06A; }
-.home-hero p.lead { margin-top: 12px; max-width: 640px; color: #f1eaff; font-size: 16px; }
 /* Wavestone logotype in the top-right corner of the app bar (home page), original colours */
 .appbar-logo { display: block; height: 46px; width: auto; margin-right: -10px; }
 .section-title { font-size: 18px; font-weight: 700; margin: 36px 0 16px; }
@@ -968,8 +960,8 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
   .appbar { padding: 0 16px; }
   .appbar-crumb { display: none; }
   .home { padding: 24px 16px 48px; }
-  .home-hero { padding: 28px 22px; }
-  .home-hero h1 { font-size: 25px; }
+  .tools-home { padding: 24px 16px 48px; }
+  .tool-grid { grid-template-columns: 1fr; }
   .appbar-crumb.has-logo { display: flex; }
   .appbar-logo { height: 34px; }
   .exercise-grid { grid-template-columns: 1fr; }
@@ -989,9 +981,9 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="appbar">
-  <a class="brand" href="#/" data-key="brand" aria-label="Cyber AcaDimy – home">
+  <a class="brand" href="#/" data-key="brand" aria-label="IGA Tools – home">
     <span class="brand-mark"><img src="assets/wavestone-symbol.svg" alt="" width="32" height="24"></span>
-    <span><span class="brand-name">Cyber AcaDimy</span><span class="brand-sub">Identity Governance &amp; Administration</span></span>
+    <span><span class="brand-name">IGA Tools</span><span class="brand-sub">Identity Governance &amp; Administration</span></span>
   </a>
   <div class="appbar-crumb" id="crumb"></div>
 </header>
@@ -1002,7 +994,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <!-- Configuration files (catalog and expected answer) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js,
      correction.js or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04"></script>
+<script src="config.js?v=2026-12-04b"></script>
 <script src="correction.js?v=2026-12-04"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
@@ -2235,57 +2227,32 @@ function commit(focusKey) {
 
 /* ---------- Home ---------- */
 /* Icon of an exercise, as on its home page card (config.js > exercises[].icon). */
-const exerciseIcon = id => ((CFG.exercises || []).find(e => e.id === id) || {}).icon || 'lightbulb';
+const exerciseIcon = id => ((CFG.tools || []).find(e => e.id === id) || {}).icon || 'lightbulb';
 /* Wavestone logotype in the top-right corner of the app bar (all pages). */
 function showAppbarLogo() {
   $('#crumb').innerHTML = '<img class="appbar-logo" src="assets/wavestone-logotype.svg" alt="Wavestone">';
   $('#crumb').classList.add('has-logo');
 }
+/* Home page: one card per IGA tool / process (config.js > tools[]).
+   Adding a tool only requires a new entry in config.js. */
+function toolCardHTML(tool) {
+  const href = '#/' + (tool.route || tool.id);
+  return '<article class="ex-card' + (tool.available ? '' : ' is-disabled') + '" aria-labelledby="t-' + esc(tool.id) + '">' +
+    '<div class="ex-card-top"><span class="ex-card-icon">' + icon(tool.icon || 'lightbulb') + '</span>' +
+    '<h2 id="t-' + esc(tool.id) + '">' + esc(tool.title) + '</h2></div>' +
+    '<p class="desc">' + esc(tool.description || '') + '</p>' +
+    '<div class="ex-card-actions">' + (tool.available
+      ? '<a class="btn btn--primary" href="' + esc(href) + '" data-key="start-' + esc(tool.id) + '">Start Process' + icon('arrowRight') + '</a>'
+      : '<button class="btn btn--secondary" type="button" disabled aria-disabled="true">' + icon('clock') + 'Coming soon</button>') +
+    '</div></article>';
+}
 function renderHome() {
   showAppbarLogo();
-  document.title = 'Cyber AcaDimy – IGA Workshops';
-  // Progress of each part of Exercise 1 (for the status tags and the start link).
-  const parts = PARTS.map(p => {
-    const st = loadState(p);
-    const actions = st ? Object.values(st.nodes).filter(n => n.type === 'action').length : 0;
-    return { p, solved: !!(st && st.solved), started: !!st && actions > 1 };
-  });
-  const allDone = parts.length && parts.every(x => x.solved);
-  const resume = parts.find(x => !x.solved) || parts[0];
+  document.title = 'IGA Tools';
   main.innerHTML =
-    '<div class="home">' +
-      '<section class="home-hero" aria-labelledby="home-title">' +
-        '<p class="eyebrow">Cyber AcaDimy</p>' +
-        '<h1 id="home-title">Identity Governance <span class="home-amp">&amp;</span> Administration</h1>' +
-        '<p class="lead">Put what you learned during the presentation into practice. Choose an exercise and build the workflow interactively — your progress is saved in this browser.</p>' +
-      '</section>' +
-      '<h2 class="section-title">Choose an exercise</h2>' +
-      '<div class="exercise-grid">' + CFG.exercises.map(ex => {
-        let status = '';
-        if (!ex.available) status = '<span class="tag tag--soon">' + icon('clock') + 'Coming soon</span>';
-        else if (ex.id === 'exercise-1') {
-          if (allDone) status = '<span class="tag tag--done">' + icon('circleCheck') + 'Completed</span>';
-          else status = parts.map(x => x.solved
-            ? '<span class="tag tag--done">' + icon('circleCheck') + esc(x.p.label) + ' completed</span>'
-            : x.started ? '<span class="tag tag--progress">' + icon('workflow') + esc(x.p.label) + ' in progress</span>' : '').join('');
-        } else if (ex.id === 'exercise-2' && EX2) {
-          status = EX2.sectors.filter(sc => sc.available).map(sc => {
-            const st = x2Load(sc);
-            if (st && st.solved) return '<span class="tag tag--done">' + icon('circleCheck') + esc(sc.label) + ' completed</span>';
-            if (st && (st.rels.length || x2PlacedCount(st))) return '<span class="tag tag--progress">' + icon('workflow') + esc(sc.label) + ' in progress</span>';
-            return '';
-          }).join('');
-        }
-        return '<article class="ex-card' + (ex.available ? '' : ' is-disabled') + '" aria-labelledby="t-' + ex.id + '">' +
-          '<div class="ex-card-top"><span class="ex-card-icon">' + icon(ex.icon) + '</span>' +
-          '<div><p class="eyebrow">' + esc(ex.number) + '</p><h2 id="t-' + ex.id + '">' + esc(ex.title) + '</h2></div></div>' +
-          '<p class="desc">' + esc(ex.description) + '</p>' +
-          '<div class="ex-card-meta"><span class="tag">' + icon('clock') + esc(ex.duration) + '</span>' + status + '</div>' +
-          '<div class="ex-card-actions">' + (ex.available
-            ? '<a class="btn btn--primary" href="#/' + ex.id + (ex.id === 'exercise-1' && resume ? '/' + resume.p.id : '') + '" data-key="start-' + ex.id + '">Start exercise' + icon('arrowRight') + '</a>'
-            : '<button class="btn btn--secondary" type="button" disabled aria-disabled="true">' + icon('clock') + 'Coming soon</button>') +
-          '</div></article>';
-      }).join('') + '</div>' +
+    '<div class="tools-home">' +
+      '<h1 class="sr-only">IGA Tools – Identity Governance &amp; Administration processes</h1>' +
+      '<div class="tool-grid">' + (CFG.tools || []).map(toolCardHTML).join('') + '</div>' +
     '</div>';
 }
 
