@@ -63,7 +63,8 @@ Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/
   (fenêtre d'explications).
 - **Panneau latéral** :
   - **Doers** : liste et bouton **+ Add Doer** (nom obligatoire, pas de doublon, nombre illimité) ;
-  - **Applications** : groupées par catégorie (*IGA*, *Active Directory*, *HRIS*, *Other*) et bouton
+  - **Applications** : liste sur deux colonnes ; chaque application a une catégorie (*IGA*,
+    *Active Directory*, *HRIS*, *Other*), non affichée dans le panneau. Bouton
     **+ Add Application** (nom obligatoire et unique, catégorie ; pour *Other*, type libre). Plusieurs
     applications d'une même catégorie peuvent coexister, chacune avec son propre `id`.
     Les applications *IGA*, *HRIS* (SIRH) et *Active Directory* sont des boutons : un clic ouvre la

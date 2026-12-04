@@ -246,8 +246,6 @@ button, input, select { font: inherit; color: inherit; }
 .panel-add:hover { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
 .panel-add .ico { width: 16px; height: 16px; }
 .panel-hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; }
-.legend-group + .legend-group { margin-top: 10px; }
-.legend-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--primary-700); margin: 0 0 4px 8px; }
 .legend-item .txt .legend-sub { overflow: hidden; text-overflow: ellipsis; }
 .is-dragged { opacity: .5; }
 /* Connectors: colours shared by the panel, the canvas blocks and the drag ghost */
@@ -994,7 +992,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <!-- Configuration files (catalog and Exercise 2 data) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
      or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04e"></script>
+<script src="config.js?v=2026-12-04f"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
 <script>
@@ -1956,19 +1954,14 @@ function renderPanel() {
             '<span class="legend-ico legend-ico--app' + (x.image ? ' has-logo' : '') + '">' + appIcon(x.image ? x : a) + '</span><span>' + esc(x.label) + '</span></button></li>').join('') +
         '</ul>' : '') + '</li>';
     }
-    return '<li class="legend-item" title="' + esc(a.label + ' – ' + appCategoryLabel(a)) + '">' +
-      '<span class="legend-ico legend-ico--app' + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span>' +
-      '<span class="txt">' + esc(a.label) + (a.category === 'other' && a.categoryLabel ? '<span class="legend-sub">' + esc(a.categoryLabel) + '</span>' : '') + '</span></li>';
+    return '<li class="legend-item" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '"><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + '</li>';
   };
   panel.innerHTML =
     '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
       '<ul class="legend-list">' + doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul>' +
       '<button type="button" class="panel-add" data-act="add-doer" data-key="add-doer">' + icon('plus') + 'Add Doer</button></section>' +
     '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
-      appCategories().map(c => {
-        const list = apps.filter(a => categoryById(a.category).id === c.id);
-        return list.length ? '<div class="legend-group"><p class="legend-group-title">' + esc(c.label) + '</p><ul class="legend-list legend-list--apps">' + list.map(appItem).join('') + '</ul></div>' : '';
-      }).join('') +
+      '<ul class="legend-list legend-list--apps">' + apps.map(appItem).join('') + '</ul>' +
       '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button></section>' +
     '<section class="panel-card" aria-labelledby="p-conn"><h2 id="p-conn">' + icon('split') + 'Connectors</h2>' +
       '<p class="panel-hint">Drag a connector into the workflow, then connect it with arrows.</p>' +

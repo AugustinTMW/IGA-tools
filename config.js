@@ -73,6 +73,7 @@ window.IGA_CONFIG = {
         { id: 'microsoft',        label: 'Microsoft',        image: 'assets/apps/iga/microsoft.png' },
         { id: 'okta',             label: 'Okta',             image: 'assets/apps/iga/okta.png' }
       ] },
+    { id: 'o365', label: 'Office 365',       category: 'other', categoryLabel: 'Collaboration',   icon: 'grid',   image: 'assets/apps/office-365.svg' },
     { id: 'ad',   label: 'Active Directory', category: 'ad',    icon: 'network',
       /* Optional: the directory / identity provider used (JML Workflow).
          The application stays "Active Directory". */
@@ -82,7 +83,6 @@ window.IGA_CONFIG = {
         { id: 'google-cloud-identity', label: 'Google Cloud Identity', image: 'assets/apps/ad/google-cloud-identity.png' },
         { id: 'aws',                   label: 'AWS',                   image: 'assets/apps/ad/aws.png' }
       ] },
-    { id: 'o365', label: 'Office 365',       category: 'other', categoryLabel: 'Collaboration',   icon: 'grid',   image: 'assets/apps/office-365.svg' },
     { id: 'mail', label: 'Mail Address',     category: 'other', categoryLabel: 'Messaging',       icon: 'mail',   image: 'assets/apps/outlook.png' },
     { id: 'card', label: 'Access card',      category: 'other', categoryLabel: 'Physical access', icon: 'idCard' }
   ],
