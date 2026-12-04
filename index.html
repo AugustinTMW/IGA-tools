@@ -1954,10 +1954,11 @@ let viewSaveTimer = null;
    Work sheet: the workflow is built on a delimited sheet (like the fixed
    table of Exercise 2) instead of an infinite space. The sheet adapts to
    the workflow: it is the bounding box of the steps plus a margin, so it
-   grows when the workflow grows. The view cannot leave the sheet, and a
-   step cannot be dragged further than SHEET_REACH from the other steps.
+   grows when the workflow grows. The view cannot leave the sheet. A step
+   (Start, END or action) can be dragged anywhere in the visible part of the
+   workspace; to go further, zoom out or move the view.
    ===================================================================== */
-const SHEET_PAD = 140, SHEET_MIN = { w: 900, h: 640 }, SHEET_REACH = 360, ZOOM_MAX = 1.6, ZOOM_MIN = 0.4;
+const SHEET_PAD = 140, SHEET_MIN = { w: 900, h: 640 }, ZOOM_MAX = 1.6, ZOOM_MIN = 0.4;
 function sheetBox() {
   const b = contentBox();
   let x = b.x - SHEET_PAD, y = b.y - SHEET_PAD, w = b.w + SHEET_PAD * 2, h = b.h + SHEET_PAD * 2;
@@ -1989,14 +1990,13 @@ function clampView(v) {
   };
   return { z, x: axis(v.x, b.x, b.w, r.width), y: axis(v.y, b.y, b.h, r.height) };
 }
-/** Keeps a dragged step within SHEET_REACH of the rest of the workflow. */
+/** Keeps a dragged step inside the visible part of the workspace (it cannot be dropped out of sight). */
 function clampNodePos(n, x, y) {
-  const others = Object.values(S.nodes).filter(o => o.id !== n.id);
-  if (!others.length) return { x, y };
-  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-  others.forEach(o => { const z = sizeOf(o); x1 = Math.min(x1, o.x); y1 = Math.min(y1, o.y); x2 = Math.max(x2, o.x + z.w); y2 = Math.max(y2, o.y + z.h); });
-  const s = sizeOf(n);
-  return { x: clamp(x, x1 - SHEET_REACH, x2 + SHEET_REACH - s.w), y: clamp(y, y1 - SHEET_REACH, y2 + SHEET_REACH - s.h) };
+  // 12 px margin; at the bottom, room for the zoom controls and the hint so the step stays grabbable.
+  const r = canvasEl.getBoundingClientRect(), s = sizeOf(n), m = 12 / view.z, mb = 68 / view.z;
+  const left = -view.x / view.z + m, top = -view.y / view.z + m;
+  const right = (r.width - view.x) / view.z - m - s.w, bottom = (r.height - view.y) / view.z - mb - s.h;
+  return { x: right >= left ? clamp(x, left, right) : x, y: bottom >= top ? clamp(y, top, bottom) : y };
 }
 function applyView(v) {
   if (v) view = clampView(v); else if (S.view) view = clampView(S.view);
@@ -2145,8 +2145,7 @@ function bindCanvas() {
     const moves = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] };
     if (moves[ev.key]) {
       ev.preventDefault();
-      const cp = clampNodePos(n, snap(n.x + moves[ev.key][0]), snap(n.y + moves[ev.key][1]));
-      n.x = cp.x; n.y = cp.y;
+      n.x = snap(n.x + moves[ev.key][0]); n.y = snap(n.y + moves[ev.key][1]);
       renderSheet();
       nodeEl.style.left = n.x + 'px'; nodeEl.style.top = n.y + 'px';
       renderEdges(); ensureVisible(n.id); saveState();
