@@ -12,7 +12,8 @@ L'interface est en anglais.
 ## 1. Installation et lancement
 
 Le projet ne nécessite **aucune installation, aucun build et aucune dépendance externe**
-(pas de CDN, pas d'images distantes, icônes SVG intégrées).
+(pas de CDN, pas d'images distantes, icônes SVG intégrées). Les deux bibliothèques utilisées par
+l'export PowerPoint sont fournies dans `vendor/` et chargées seulement au premier export.
 
 1. Récupérer le dossier (clone Git ou archive ZIP).
 2. Ouvrir `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari).
@@ -38,8 +39,9 @@ puis ouvrir <http://localhost:8000>.
 | `assets/wavestone-symbol.svg` | Logo affiché en haut à gauche (cadre blanc à contour violet). |
 | `assets/wavestone-logotype.svg` | Logotype Wavestone, dans le coin en haut à droite de la barre blanche, sur toutes les pages. |
 | `assets/apps/` | Logos des applications (Office 365, Outlook pour *Mail Address*) et des solutions proposées par catégorie (`iga/`, `sirh/`, `ad/`). |
+| `vendor/` | Bibliothèques de l'export PowerPoint : [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (`pptxgen.bundle.js`, JSZip inclus) et [html2canvas](https://github.com/niklasvh/html2canvas) 1.4.1, sous licence MIT (fichiers `LICENSE-*.txt`). |
 
-Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/`).
+Ces fichiers doivent rester dans le même dossier (avec les sous-dossiers `assets/` et `vendor/`).
 
 > **Après une modification de `config.js` ou `exercise2-data.js`**, changez la version `?v=…` des
 > balises `<script>` en bas de `index.html` (par exemple la date du jour). Sinon, les navigateurs
@@ -59,8 +61,24 @@ Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/
   et descriptions sont supprimés. Si c'était le processus affiché, le voisin s'ouvre ; si c'était le
   dernier, un nouveau processus vierge est créé.
 - **Barre d'actions** : *Back to home*, **Reset Workflow** (vide uniquement le workflow du processus
-  affiché, après confirmation ; son nom et les autres processus sont conservés) et **How It Works**
-  (fenêtre d'explications).
+  affiché, après confirmation ; son nom et les autres processus sont conservés), **How It Works**
+  (fenêtre d'explications) et **Export as PPT**.
+- **Export as PPT** : télécharge `JML-Workflows.pptx` (format 16:9) avec **une slide par processus**,
+  dans l'ordre des onglets, y compris les processus non affichés et les workflows vides.
+  - Chaque slide porte le nom du processus en titre (zone de texte modifiable ; *Untitled Workflow*
+    si le nom est vide).
+  - Le workflow complet y figure en image haute résolution, à fond blanc, réduite
+    proportionnellement et centrée : blocs, actions, doers, applications et solutions, flèches et
+    transitions, connecteurs et descriptions. Les outils d'édition (crayons, poubelles, « + »,
+    points de connexion) en sont exclus.
+  - Chaque workflow est dessiné à partir de son état enregistré, dans une zone temporaire invisible
+    qui réutilise les composants du canevas, puis supprimée : le processus affiché ne change pas.
+  - Pendant l'export, le bouton est désactivé et affiche *Exporting...* ; en cas d'erreur, un
+    message s'affiche et aucun workflow n'est modifié.
+  - En ouvrant `index.html` directement depuis le disque (`file://`), le navigateur interdit de
+    relire les logos dans une image : l'export utilise alors l'icône de l'application. Les logos
+    apparaissent quand le site est servi par un serveur web (GitHub Pages, SharePoint,
+    `python3 -m http.server`…).
 - **Panneau latéral** :
   - **Doers** : liste et bouton **+ Add Doer** (nom obligatoire, pas de doublon, nombre illimité) ;
   - **Applications** : liste sur deux colonnes ; chaque application a une catégorie (*IGA*,
