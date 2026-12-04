@@ -65,8 +65,12 @@ Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/
   - **Doers** : liste et bouton **+ Add Doer** (nom obligatoire, pas de doublon, nombre illimité) ;
   - **Applications** : groupées par catégorie (*IGA*, *Active Directory*, *HRIS*, *Other*) et bouton
     **+ Add Application** (nom obligatoire et unique, catégorie ; pour *Other*, type libre). Plusieurs
-    applications d'une même catégorie peuvent coexister, chacune avec son propre `id`. Un nom commençant
-    par une solution connue (SailPoint, Workday…) reprend son logo ;
+    applications d'une même catégorie peuvent coexister, chacune avec son propre `id`.
+    Les applications *IGA*, *HRIS* (SIRH) et *Active Directory* sont des boutons : un clic ouvre la
+    liste de leurs solutions (ex. *IGA tool* → SailPoint, Saviynt…). La solution choisie remplace le nom
+    et le logo de l'application dans le panneau et sur les cartes concernées. Elle est enregistrée dans
+    le processus affiché, application par application : deux applications IGA peuvent utiliser deux
+    solutions différentes. Une application ajoutée dans l'une de ces catégories propose la même liste ;
   - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Seuls les connecteurs se glissent dans le
     workflow (ou s'ajoutent au centre de la vue par clic / Entrée). Ce sont des blocs autonomes, comme
     *Start* / *END* : déplaçables, supprimables, reliés par les flèches existantes (plusieurs entrées et
@@ -115,6 +119,7 @@ Le script est découpé en sections numérotées (repérables par les bandeaux d
     end:   { type: 'end', x, y }
   },
   edges: [ { id, from, to, type: 'manual' | 'automatic' } ],
+  solutions: { <applicationId>: <solutionId> },   // solution choisie (IGA, HRIS, Active Directory)
   view, seq
 }
 ```
@@ -143,15 +148,17 @@ Tout se trouve dans **`config.js`** :
 - `tools` : cartes de la page d'accueil, une par outil / processus IGA (`id` = route `#/<id>`, `route`
   facultatif, `title`, `description`, `icon`, `available`). Pour ajouter un outil, ajouter une entrée.
 - `doers` : doers intégrés (`id`, `label`, `icon`).
-- `appCategories` : catégories d'applications (`id`, `label`, `icon`) et `suggestions` facultatives
-  (`label`, `image`) proposées dans *Add Application* :
-  - *IGA* : Memority, SailPoint, Saviynt, Netwrix UserCube, Omada, One Identity, Radiant Logic,
-    CyberArk, Microsoft, Okta (logos dans `assets/apps/iga/`) ;
-  - *Active Directory* : Microsoft Entra ID, Okta, Google Cloud Identity, AWS (`assets/apps/ad/`) ;
-  - *HRIS* : Workday, SAP, Oracle, Lucca (`assets/apps/sirh/`) ;
-  - *Other* : type saisi librement.
+- `appCategories` : catégories d'applications (`id`, `label`, `icon`) : *IGA*, *Active Directory*,
+  *HRIS* et *Other* (type saisi librement).
 - `applications` : applications intégrées (`id`, `label`, `category`, `categoryLabel` pour *Other*,
   `icon`, et `image` facultatif : logo SVG ou PNG transparent carré rangé dans `assets/apps/`).
+- `applications[].solutions` : solutions proposées pour une application, au choix facultatif :
+  - *IGA tool* : Memority, SailPoint, Saviynt, Netwrix UserCube, Omada, One Identity, Radiant Logic,
+    CyberArk, Microsoft, Okta (logos dans `assets/apps/iga/`) ;
+  - *SIRH* : Workday, SAP, Oracle, Lucca (logos dans `assets/apps/sirh/`) ;
+  - *Active Directory* : Microsoft Entra ID, Okta, Google Cloud Identity, AWS (logos dans `assets/apps/ad/`).
+
+  `image: null` = icône de l'application.
 - `connectors` : connecteurs du panneau (`id`, `label`, `icon`, `hint`, `hasDescription`, `placeholder`).
 - `transitions` : libellés des opérations manuelle / automatique.
 - `jml` : réglages du JML Workflow : `title`, `defaultProcessName`, `startLabel` / `startIcon` (bloc de

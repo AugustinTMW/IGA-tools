@@ -237,8 +237,6 @@ button, input, select { font: inherit; color: inherit; }
 .process-item:hover .process-del, .process-del:focus-visible, .process-item:focus-within .process-del { opacity: 1; }
 .process-del:hover { background: #fdecec; }
 @media (hover: none) { .process-del { opacity: 1; } }
-/* JML Workflow: the side panel only holds the legend (doers, applications, transitions) */
-.jml .ex-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); }
 /* Right panel: add buttons, application groups, drag sources */
 .panel-add {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; min-height: 36px;
@@ -540,6 +538,7 @@ button.conn-desc--empty .ico { width: 13px; height: 13px; }
 .panel-card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .panel-card h2 .count { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--primary-700); background: var(--primary-50); padding: 1px 8px; border-radius: 999px; }
 .legend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.legend-list--apps { grid-template-columns: 1fr 1fr; }
 .legend-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; font-size: 14px; font-weight: 500; min-width: 0; }
 .legend-item:hover { background: #f8f7fb; }
 .legend-item .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -870,6 +869,33 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 .x2-board .x2-col--activity .x2-col-count.is-low { color: #fde68a; }
 
 
+/* Applications panel: IGA, HRIS and Active Directory applications open the list of their solutions */
+.legend-item--menu { position: relative; grid-column: span 1; padding: 0; }
+.legend-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; border: 1.5px dashed var(--primary-200);
+  background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: inherit; cursor: pointer; text-align: left; min-width: 0;
+}
+.legend-btn:hover, .legend-item--menu.is-open .legend-btn { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
+.legend-btn .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend-btn .legend-sub { display: block; }
+.legend-chev { width: 15px; height: 15px; color: var(--muted); transition: transform .15s; flex: none; }
+.legend-item--menu.is-open .legend-chev { transform: rotate(180deg); }
+.sol-menu {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: 250px; max-height: 330px; overflow: auto;
+  list-style: none; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg);
+}
+/* items of the right column open their list towards the left, inside the panel */
+.legend-list--apps > .legend-item--menu:nth-child(even) .sol-menu { left: auto; right: 0; }
+.sol-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: left;
+}
+.sol-opt .legend-ico { width: 28px; height: 28px; }
+.sol-opt:hover, .sol-opt:focus-visible { background: var(--primary-50); }
+.sol-opt.is-current { background: var(--primary-50); color: var(--primary-700); font-weight: 700; }
+.sol-opt .legend-sub { display: block; font-weight: 400; }
+
+
 /* Collapsible instruction banner (Exercise 2) */
 .instruction-titlebar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .instruction-toggle {
@@ -924,7 +950,6 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
    ===================================================================== */
 @media (max-width: 1100px) {
   .ex-layout { grid-template-columns: 1fr; }
-  .jml .ex-layout { grid-template-columns: 1fr; }
   .panel { position: static; max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .canvas { height: 68vh; }
 }
@@ -946,6 +971,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
   .ex-layout { padding: 16px; }
   .grid-2, .choices { grid-template-columns: 1fr; }
   .check-hint, .canvas-hint { display: none; }
+  .legend-list--apps { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -968,7 +994,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <!-- Configuration files (catalog and Exercise 2 data) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
      or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04d"></script>
+<script src="config.js?v=2026-12-04e"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
 <script>
@@ -1107,6 +1133,7 @@ function initialState() {
       end: { id: 'end', type: 'end', x: CENTER_X - 110, y: 360 }
     },
     edges: [],
+    solutions: {},
     view: null,
     seq: 1
   };
@@ -1117,6 +1144,7 @@ function loadState(proc) {
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (!s || s.version !== 2 || !s.nodes || !s.nodes.start || !s.nodes.end || !Array.isArray(s.edges)) return null;
+    if (!s.solutions) s.solutions = legacySolutions();
     return moveCustomAppsToLibrary(s);
   } catch (e) { return null; }
 }
@@ -1157,7 +1185,7 @@ function moveCustomAppsToLibrary(s) {
 }
 let PROC = null;   // process currently displayed
 let S = null;      // workflow of the current process
-const UI = { relinkEdge: null, autoFit: true, focusName: false, paletteDrop: false };
+const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false, paletteDrop: false };
 
 /* =====================================================================
    4. CATALOG HELPERS
@@ -1183,11 +1211,39 @@ function appIcon(app) {
   if (app && app.image) return '<img class="app-logo" src="' + esc(app.image) + '" alt="">';
   return icon(app ? app.icon : 'package');
 }
-/** What a card shows for its application. */
+/* Optional solution chosen for an IGA / HRIS / Active Directory application
+   (IGA tool -> SailPoint…), from the Applications panel. Lists: config.js >
+   applications[].solutions. An added application of one of these categories
+   offers the list of the built-in application of its category. The choice is
+   stored per application in the current process (S.solutions): two IGA
+   applications can use two different solutions. */
+const LEGACY_SOLUTION_KEY = 'igaTools.jml.solutions.v1';   // former choice, shared by all processes
+function legacySolutions() {
+  try { return Object.assign({}, JSON.parse(localStorage.getItem(LEGACY_SOLUTION_KEY)) || {}); } catch (e) { return {}; }
+}
+function solutionsOf(a) {
+  if (!a) return null;
+  if (a.solutions) return a.solutions;
+  const base = CFG.applications.find(x => x.solutions && x.category === a.category);
+  return base ? base.solutions : null;
+}
+function chosenSolution(appId) {
+  const list = solutionsOf(appById(appId));
+  const id = S && S.solutions ? S.solutions[appId] : null;
+  return list && id ? list.find(x => x.id === id) || null : null;
+}
+function setSolution(appId, solId) {
+  if (!S.solutions) S.solutions = {};
+  if (solId) S.solutions[appId] = solId; else delete S.solutions[appId];
+  saveState();
+}
+const solutionOfNode = n => chosenSolution(n.app);
+/** What a card shows for its application: the chosen solution (name + logo) or the application itself. */
 function appDisplay(n) {
-  const a = appById(n.app);
+  const a = appById(n.app), sol = solutionOfNode(n);
   if (!a) return { label: n.app || 'Not set', icon: 'package', image: null, title: '' };
-  return { label: a.label, icon: a.icon, image: a.image || null, title: a.label + ' – ' + appCategoryLabel(a) };
+  if (!sol) return { label: a.label, icon: a.icon, image: a.image || null, title: a.label + ' – ' + appCategoryLabel(a) };
+  return { label: sol.label, icon: a.icon, image: sol.image || null, title: a.label + ' – ' + sol.label };
 }
 /* New doers and applications (shared library). Names must be unique. */
 const sameName = (a, b) => normalize(a) === normalize(b);
@@ -1200,10 +1256,7 @@ function addDoer(label) {
 }
 function addApp(label, category, categoryLabel) {
   const cat = categoryById(category);
-  // A known product name (config.js > appCategories[].suggestions) brings its logo.
-  const sug = (cat.suggestions || []).find(x => normalize(label).indexOf(normalize(x.label)) === 0);
   const app = { id: uid('app-'), label, category: cat.id, categoryLabel: cat.id === 'other' ? (categoryLabel || '') : '', icon: cat.icon || 'package', custom: true };
-  if (sug && sug.image) app.image = sug.image;
   LIB.apps.push(app); saveLibrary();
   return app;
 }
@@ -1886,9 +1939,27 @@ function showHowItWorks() {
 function renderPanel() {
   const panel = $('#panel');
   const doers = allDoers(), apps = allApps();
-  const appItem = a => '<li class="legend-item" title="' + esc(a.label + ' – ' + appCategoryLabel(a)) + '">' +
-    '<span class="legend-ico legend-ico--app' + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span>' +
-    '<span class="txt">' + esc(a.label) + (a.category === 'other' && a.categoryLabel ? '<span class="legend-sub">' + esc(a.categoryLabel) + '</span>' : '') + '</span></li>';
+  const appItem = a => {
+    const sols = solutionsOf(a);
+    if (sols) {
+      // IGA / HRIS / Active Directory: the button opens the list of solutions
+      const sol = chosenSolution(a.id), open = UI.solMenu === a.id;
+      const shown = sol ? { image: sol.image, icon: a.icon } : a;
+      return '<li class="legend-item legend-item--menu' + (open ? ' is-open' : '') + '">' +
+        '<button type="button" class="legend-btn" data-act="sol-menu" data-app="' + esc(a.id) + '" data-key="sol:' + esc(a.id) + '" aria-haspopup="listbox" aria-expanded="' + open + '" title="Choose the ' + esc(a.label) + ' solution (optional)">' +
+          '<span class="legend-ico legend-ico--app' + (shown.image ? ' has-logo' : '') + '">' + appIcon(shown) + '</span>' +
+          '<span class="txt">' + esc(sol ? sol.label : a.label) + (sol ? '<span class="legend-sub">' + esc(a.label) + '</span>' : '') + '</span>' + icon('chevronDown', 'legend-chev') + '</button>' +
+        (open ? '<ul class="sol-menu" role="listbox" aria-label="' + esc(a.label) + ' solutions">' +
+          '<li><button type="button" role="option" class="sol-opt' + (sol ? '' : ' is-current') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="" aria-selected="' + !sol + '">' +
+            '<span class="legend-ico legend-ico--app">' + appIcon(a) + '</span><span>' + esc(a.label) + '<span class="legend-sub">No specific solution</span></span></button></li>' +
+          sols.map(x => '<li><button type="button" role="option" class="sol-opt' + (sol && sol.id === x.id ? ' is-current' : '') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="' + esc(x.id) + '" aria-selected="' + !!(sol && sol.id === x.id) + '">' +
+            '<span class="legend-ico legend-ico--app' + (x.image ? ' has-logo' : '') + '">' + appIcon(x.image ? x : a) + '</span><span>' + esc(x.label) + '</span></button></li>').join('') +
+        '</ul>' : '') + '</li>';
+    }
+    return '<li class="legend-item" title="' + esc(a.label + ' – ' + appCategoryLabel(a)) + '">' +
+      '<span class="legend-ico legend-ico--app' + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span>' +
+      '<span class="txt">' + esc(a.label) + (a.category === 'other' && a.categoryLabel ? '<span class="legend-sub">' + esc(a.categoryLabel) + '</span>' : '') + '</span></li>';
+  };
   panel.innerHTML =
     '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
       '<ul class="legend-list">' + doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul>' +
@@ -1896,7 +1967,7 @@ function renderPanel() {
     '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
       appCategories().map(c => {
         const list = apps.filter(a => categoryById(a.category).id === c.id);
-        return list.length ? '<div class="legend-group"><p class="legend-group-title">' + esc(c.label) + '</p><ul class="legend-list">' + list.map(appItem).join('') + '</ul></div>' : '';
+        return list.length ? '<div class="legend-group"><p class="legend-group-title">' + esc(c.label) + '</p><ul class="legend-list legend-list--apps">' + list.map(appItem).join('') + '</ul></div>' : '';
       }).join('') +
       '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button></section>' +
     '<section class="panel-card" aria-labelledby="p-conn"><h2 id="p-conn">' + icon('split') + 'Connectors</h2>' +
@@ -1939,16 +2010,12 @@ function openAddApp() {
       '<div class="field" id="f-app-type-wrap" hidden><label for="f-app-type">Type of application</label>' +
         '<input class="input" id="f-app-type" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Ticketing tool, CRM, Badge system"></div>' +
       '<div class="field"><label for="f-app-name">Application name<span class="req" aria-hidden="true">*</span></label>' +
-        '<input class="input" id="f-app-name" data-field="appname" type="text" maxlength="40" autocomplete="off" list="f-app-sugg" placeholder="e.g. SailPoint IdentityIQ" required aria-required="true" aria-describedby="err-appname help-appname">' +
-        '<datalist id="f-app-sugg"></datalist>' +
-        '<p class="help" id="help-appname">You can add several applications of the same category, e.g. two IGA tools or several directories.</p>' +
+        '<input class="input" id="f-app-name" data-field="appname" type="text" maxlength="40" autocomplete="off" placeholder="e.g. IGA tool (Europe), Directory 2" required aria-required="true" aria-describedby="err-appname help-appname">' +
+        '<p class="help" id="help-appname">You can add several applications of the same category, e.g. two IGA tools or several directories. For IGA, HRIS and Active Directory, choose the solution in the Applications panel.</p>' +
         errorSlot('appname') + '</div>',
     onMount(root) {
       const cat = $('#f-app-cat', root), wrap = $('#f-app-type-wrap', root), name = $('#f-app-name', root);
-      const sync = () => {
-        wrap.hidden = cat.value !== 'other';
-        $('#f-app-sugg', root).innerHTML = (categoryById(cat.value).suggestions || []).map(x => '<option value="' + esc(x.label) + '">').join('');
-      };
+      const sync = () => { wrap.hidden = cat.value !== 'other'; };
       cat.addEventListener('change', sync); sync();
       name.addEventListener('input', () => setError(root, 'appname', ''));
       setTimeout(() => name.focus(), 0);
@@ -2339,8 +2406,12 @@ function bindCanvas() {
     else if (ev.key === 'Enter' && isConnector(n) && connectorById(n.type).hasDescription) { ev.preventDefault(); editConnectorDescription(n.id); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && isRemovable(n)) { ev.preventDefault(); deleteNode(n.id); }
   });
+  document.addEventListener('pointerdown', ev => {
+    if (UI.solMenu && !ev.target.closest('.legend-item--menu')) { UI.solMenu = null; if (inJml()) renderPanel(); }
+  });
   document.addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
+    if (UI.solMenu) { const k = 'sol:' + UI.solMenu; UI.solMenu = null; renderPanel(); const f = $('[data-key="' + k + '"]'); if (f) f.focus(); return; }
     if (drag && (drag.kind === 'link' || drag.kind === 'relink')) { const d = drag; drag = null; cancelLink(d); }
     else if (transPop) { ev.preventDefault(); closeTransPop(true); }
   });
@@ -2607,6 +2678,14 @@ async function onJmlClick(ev) {
     }
     case 'new-process': newProcess(); break;
     case 'help': showHowItWorks(); break;
+    case 'sol-menu': UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
+    case 'sol-pick': {
+      setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
+      renderJml('sol:' + b.dataset.app);
+      const sol = chosenSolution(b.dataset.app), ap = appById(b.dataset.app);
+      toast(sol ? ap.label + ': ' + sol.label + ' selected.' : 'No specific ' + ap.label + ' solution: “' + ap.label + '” is kept.', 'success');
+      break;
+    }
     case 'reset': {
       const ok = await confirmDialog('Reset workflow', 'Are you sure you want to reset <strong>' + esc(processName(PROC)) + '</strong>? Its workflow and custom applications will be deleted. Your other processes are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
       if (!ok) return;

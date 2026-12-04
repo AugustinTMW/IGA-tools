@@ -27,40 +27,13 @@ window.IGA_CONFIG = {
   /* ---------- Application categories ----------
    * Every application belongs to one category. Several applications of the
    * same category can be used side by side (e.g. two IGA tools).
-   * `suggestions` (optional): names proposed when adding an application of
-   * this category. When the name of a new application starts with one of
-   * them, its logo (`image`, stored in assets/apps/) is used.
    */
   appCategories: [
-    { id: 'iga', label: 'IGA', icon: 'shieldCheck',
-      suggestions: [
-        { label: 'Memority',         image: 'assets/apps/iga/memority.png' },
-        { label: 'SailPoint',        image: 'assets/apps/iga/sailpoint.png' },
-        { label: 'Saviynt',          image: 'assets/apps/iga/saviynt.png' },
-        { label: 'Netwrix UserCube', image: 'assets/apps/iga/netwrix-usercube.png' },
-        { label: 'Omada',            image: 'assets/apps/iga/omada.png' },
-        { label: 'One Identity',     image: 'assets/apps/iga/one-identity.png' },
-        { label: 'Radiant Logic',    image: 'assets/apps/iga/radiant-logic.png' },
-        { label: 'CyberArk',         image: 'assets/apps/iga/cyberark.png' },
-        { label: 'Microsoft',        image: 'assets/apps/iga/microsoft.png' },
-        { label: 'Okta',             image: 'assets/apps/iga/okta.png' }
-      ] },
-    { id: 'ad', label: 'Active Directory', icon: 'network',
-      suggestions: [
-        { label: 'Microsoft Entra ID',    image: 'assets/apps/ad/microsoft-entra-id.svg' },
-        { label: 'Okta',                  image: 'assets/apps/ad/okta.png' },
-        { label: 'Google Cloud Identity', image: 'assets/apps/ad/google-cloud-identity.png' },
-        { label: 'AWS',                   image: 'assets/apps/ad/aws.png' }
-      ] },
-    { id: 'hris', label: 'HRIS', icon: 'database',
-      suggestions: [
-        { label: 'Workday', image: 'assets/apps/sirh/workday.png' },
-        { label: 'SAP',     image: 'assets/apps/sirh/sap.png' },
-        { label: 'Oracle',  image: 'assets/apps/sirh/oracle.png' },
-        { label: 'Lucca',   image: 'assets/apps/sirh/lucca.png' }
-      ] },
+    { id: 'iga',   label: 'IGA',              icon: 'shieldCheck' },
+    { id: 'ad',    label: 'Active Directory', icon: 'network' },
+    { id: 'hris',  label: 'HRIS',             icon: 'database' },
     /* Other: the user can type the type of application (categoryLabel). */
-    { id: 'other', label: 'Other', icon: 'package' }
+    { id: 'other', label: 'Other',            icon: 'package' }
   ],
 
   /* ---------- Applications ----------
@@ -70,11 +43,45 @@ window.IGA_CONFIG = {
    * stored in the browser and shared by all processes.
    * `image` (optional): path to a real logo (SVG or transparent PNG, square,
    * stored in assets/apps/). When it is set it replaces `icon`.
+   * `solutions` (optional): products the user may pick for the application
+   * in the Applications panel (JML Workflow). The choice is stored in each
+   * process. Applications added in the same category offer the same list.
    */
   applications: [
-    { id: 'sirh', label: 'SIRH',             category: 'hris',  icon: 'database' },
-    { id: 'iga',  label: 'IGA tool',         category: 'iga',   icon: 'shieldCheck' },
-    { id: 'ad',   label: 'Active Directory', category: 'ad',    icon: 'network' },
+    { id: 'sirh', label: 'SIRH',             category: 'hris',  icon: 'database',
+      /* Optional: the user may pick the SIRH (HR system) solution used (JML Workflow).
+         The application stays "SIRH". */
+      solutions: [
+        { id: 'workday', label: 'Workday', image: 'assets/apps/sirh/workday.png' },
+        { id: 'sap',     label: 'SAP',     image: 'assets/apps/sirh/sap.png' },
+        { id: 'oracle',  label: 'Oracle',  image: 'assets/apps/sirh/oracle.png' },
+        { id: 'lucca',   label: 'Lucca',   image: 'assets/apps/sirh/lucca.png' }
+      ] },
+    { id: 'iga',  label: 'IGA tool',         category: 'iga',   icon: 'shieldCheck',
+      /* Optional: the user may pick the IGA solution used (JML Workflow).
+         The application stays "IGA tool".
+         `image` = logo in assets/apps/iga/ (null => the IGA tool icon is kept). */
+      solutions: [
+        { id: 'memority',         label: 'Memority',         image: 'assets/apps/iga/memority.png' },
+        { id: 'sailpoint',        label: 'SailPoint',        image: 'assets/apps/iga/sailpoint.png' },
+        { id: 'saviynt',          label: 'Saviynt',          image: 'assets/apps/iga/saviynt.png' },
+        { id: 'netwrix-usercube', label: 'Netwrix UserCube', image: 'assets/apps/iga/netwrix-usercube.png' },
+        { id: 'omada',            label: 'Omada',            image: 'assets/apps/iga/omada.png' },
+        { id: 'one-identity',     label: 'One Identity',     image: 'assets/apps/iga/one-identity.png' },
+        { id: 'radiant-logic',    label: 'Radiant Logic',    image: 'assets/apps/iga/radiant-logic.png' },
+        { id: 'cyberark',         label: 'CyberArk',         image: 'assets/apps/iga/cyberark.png' },
+        { id: 'microsoft',        label: 'Microsoft',        image: 'assets/apps/iga/microsoft.png' },
+        { id: 'okta',             label: 'Okta',             image: 'assets/apps/iga/okta.png' }
+      ] },
+    { id: 'ad',   label: 'Active Directory', category: 'ad',    icon: 'network',
+      /* Optional: the directory / identity provider used (JML Workflow).
+         The application stays "Active Directory". */
+      solutions: [
+        { id: 'entra-id',              label: 'Microsoft Entra ID',    image: 'assets/apps/ad/microsoft-entra-id.svg' },
+        { id: 'okta',                  label: 'Okta',                  image: 'assets/apps/ad/okta.png' },
+        { id: 'google-cloud-identity', label: 'Google Cloud Identity', image: 'assets/apps/ad/google-cloud-identity.png' },
+        { id: 'aws',                   label: 'AWS',                   image: 'assets/apps/ad/aws.png' }
+      ] },
     { id: 'o365', label: 'Office 365',       category: 'other', categoryLabel: 'Collaboration',   icon: 'grid',   image: 'assets/apps/office-365.svg' },
     { id: 'mail', label: 'Mail Address',     category: 'other', categoryLabel: 'Messaging',       icon: 'mail',   image: 'assets/apps/outlook.png' },
     { id: 'card', label: 'Access card',      category: 'other', categoryLabel: 'Physical access', icon: 'idCard' }
