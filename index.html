@@ -237,8 +237,6 @@ button, input, select { font: inherit; color: inherit; }
 .process-item:hover .process-del, .process-del:focus-visible, .process-item:focus-within .process-del { opacity: 1; }
 .process-del:hover { background: #fdecec; }
 @media (hover: none) { .process-del { opacity: 1; } }
-/* JML Workflow: the side panel only holds the legend (doers, applications, transitions) */
-.jml .ex-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); }
 /* Right panel: add buttons, application groups, drag sources */
 .panel-add {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; min-height: 36px;
@@ -500,15 +498,9 @@ button.conn-desc--empty .ico { width: 13px; height: 13px; }
 }
 .trans-opt--manual:hover, .trans-opt--manual:focus-visible { border-color: var(--manual); background: var(--manual-bg); }
 .trans-opt--automatic:hover, .trans-opt--automatic:focus-visible { border-color: var(--auto); background: var(--auto-bg); }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
-  background: var(--surface); color: var(--primary-700); border: 1.5px dashed var(--primary-200);
-  font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-sm);
-  transition: background-color .15s, border-color .15s;
-}
-.pill:hover { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
-.pill[aria-disabled="true"] { color: #6f6a82; border-color: #d3cfdf; background: #f6f5f9; }
-.pill .ico { width: 16px; height: 16px; }
+/* "Add an action": label of the "+" button above it (not interactive) */
+.add-label { font-size: 13px; font-weight: 600; color: var(--primary-700); white-space: nowrap; cursor: default; user-select: none; -webkit-user-select: none; }
+.handle .add-label + .link-btn { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
 .round-btn {
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   background: var(--surface); color: var(--primary); border: 2px solid var(--primary); cursor: pointer;
@@ -546,6 +538,7 @@ button.conn-desc--empty .ico { width: 13px; height: 13px; }
 .panel-card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .panel-card h2 .count { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--primary-700); background: var(--primary-50); padding: 1px 8px; border-radius: 999px; }
 .legend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.legend-list--apps { grid-template-columns: 1fr 1fr; }
 .legend-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; font-size: 14px; font-weight: 500; min-width: 0; }
 .legend-item:hover { background: #f8f7fb; }
 .legend-item .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -876,6 +869,33 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 .x2-board .x2-col--activity .x2-col-count.is-low { color: #fde68a; }
 
 
+/* Applications panel: IGA, HRIS and Active Directory applications open the list of their solutions */
+.legend-item--menu { position: relative; grid-column: span 1; padding: 0; }
+.legend-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; border: 1.5px dashed var(--primary-200);
+  background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: inherit; cursor: pointer; text-align: left; min-width: 0;
+}
+.legend-btn:hover, .legend-item--menu.is-open .legend-btn { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
+.legend-btn .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend-btn .legend-sub { display: block; }
+.legend-chev { width: 15px; height: 15px; color: var(--muted); transition: transform .15s; flex: none; }
+.legend-item--menu.is-open .legend-chev { transform: rotate(180deg); }
+.sol-menu {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: 250px; max-height: 330px; overflow: auto;
+  list-style: none; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg);
+}
+/* items of the right column open their list towards the left, inside the panel */
+.legend-list--apps > .legend-item--menu:nth-child(even) .sol-menu { left: auto; right: 0; }
+.sol-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: left;
+}
+.sol-opt .legend-ico { width: 28px; height: 28px; }
+.sol-opt:hover, .sol-opt:focus-visible { background: var(--primary-50); }
+.sol-opt.is-current { background: var(--primary-50); color: var(--primary-700); font-weight: 700; }
+.sol-opt .legend-sub { display: block; font-weight: 400; }
+
+
 /* Collapsible instruction banner (Exercise 2) */
 .instruction-titlebar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .instruction-toggle {
@@ -930,7 +950,6 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
    ===================================================================== */
 @media (max-width: 1100px) {
   .ex-layout { grid-template-columns: 1fr; }
-  .jml .ex-layout { grid-template-columns: 1fr; }
   .panel { position: static; max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .canvas { height: 68vh; }
 }
@@ -952,6 +971,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
   .ex-layout { padding: 16px; }
   .grid-2, .choices { grid-template-columns: 1fr; }
   .check-hint, .canvas-hint { display: none; }
+  .legend-list--apps { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -974,7 +994,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <!-- Configuration files (catalog and Exercise 2 data) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
      or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04d"></script>
+<script src="config.js?v=2026-12-04e"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
 <script>
@@ -1113,6 +1133,7 @@ function initialState() {
       end: { id: 'end', type: 'end', x: CENTER_X - 110, y: 360 }
     },
     edges: [],
+    solutions: {},
     view: null,
     seq: 1
   };
@@ -1123,6 +1144,7 @@ function loadState(proc) {
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (!s || s.version !== 2 || !s.nodes || !s.nodes.start || !s.nodes.end || !Array.isArray(s.edges)) return null;
+    if (!s.solutions) s.solutions = legacySolutions();
     return moveCustomAppsToLibrary(s);
   } catch (e) { return null; }
 }
@@ -1163,7 +1185,7 @@ function moveCustomAppsToLibrary(s) {
 }
 let PROC = null;   // process currently displayed
 let S = null;      // workflow of the current process
-const UI = { relinkEdge: null, autoFit: true, focusName: false, paletteDrop: false };
+const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false, paletteDrop: false };
 
 /* =====================================================================
    4. CATALOG HELPERS
@@ -1189,11 +1211,39 @@ function appIcon(app) {
   if (app && app.image) return '<img class="app-logo" src="' + esc(app.image) + '" alt="">';
   return icon(app ? app.icon : 'package');
 }
-/** What a card shows for its application. */
+/* Optional solution chosen for an IGA / HRIS / Active Directory application
+   (IGA tool -> SailPoint…), from the Applications panel. Lists: config.js >
+   applications[].solutions. An added application of one of these categories
+   offers the list of the built-in application of its category. The choice is
+   stored per application in the current process (S.solutions): two IGA
+   applications can use two different solutions. */
+const LEGACY_SOLUTION_KEY = 'igaTools.jml.solutions.v1';   // former choice, shared by all processes
+function legacySolutions() {
+  try { return Object.assign({}, JSON.parse(localStorage.getItem(LEGACY_SOLUTION_KEY)) || {}); } catch (e) { return {}; }
+}
+function solutionsOf(a) {
+  if (!a) return null;
+  if (a.solutions) return a.solutions;
+  const base = CFG.applications.find(x => x.solutions && x.category === a.category);
+  return base ? base.solutions : null;
+}
+function chosenSolution(appId) {
+  const list = solutionsOf(appById(appId));
+  const id = S && S.solutions ? S.solutions[appId] : null;
+  return list && id ? list.find(x => x.id === id) || null : null;
+}
+function setSolution(appId, solId) {
+  if (!S.solutions) S.solutions = {};
+  if (solId) S.solutions[appId] = solId; else delete S.solutions[appId];
+  saveState();
+}
+const solutionOfNode = n => chosenSolution(n.app);
+/** What a card shows for its application: the chosen solution (name + logo) or the application itself. */
 function appDisplay(n) {
-  const a = appById(n.app);
+  const a = appById(n.app), sol = solutionOfNode(n);
   if (!a) return { label: n.app || 'Not set', icon: 'package', image: null, title: '' };
-  return { label: a.label, icon: a.icon, image: a.image || null, title: a.label + ' – ' + appCategoryLabel(a) };
+  if (!sol) return { label: a.label, icon: a.icon, image: a.image || null, title: a.label + ' – ' + appCategoryLabel(a) };
+  return { label: sol.label, icon: a.icon, image: sol.image || null, title: a.label + ' – ' + sol.label };
 }
 /* New doers and applications (shared library). Names must be unique. */
 const sameName = (a, b) => normalize(a) === normalize(b);
@@ -1206,10 +1256,7 @@ function addDoer(label) {
 }
 function addApp(label, category, categoryLabel) {
   const cat = categoryById(category);
-  // A known product name (config.js > appCategories[].suggestions) brings its logo.
-  const sug = (cat.suggestions || []).find(x => normalize(label).indexOf(normalize(x.label)) === 0);
   const app = { id: uid('app-'), label, category: cat.id, categoryLabel: cat.id === 'other' ? (categoryLabel || '') : '', icon: cat.icon || 'package', custom: true };
-  if (sug && sug.image) app.image = sug.image;
   LIB.apps.push(app); saveLibrary();
   return app;
 }
@@ -1402,8 +1449,8 @@ function arrowSample(type) {
    9. ACTION MODAL (create / edit)
    ===================================================================== */
 /* Action form: name, doer and application only. The previous step and the
-   transition are chosen when the arrow is drawn (drag, "Add an action",
-   "Add a connection") and changed on the arrow itself. */
+   transition are chosen with the "+" button of the previous step, or when an
+   arrow is drawn, and changed on the arrow itself. */
 function openActionModal(opts) {
   const editing = opts.mode === 'edit';
   const node = editing ? S.nodes[opts.nodeId] : null;
@@ -1481,9 +1528,7 @@ function openActionModal(opts) {
             toast('Action updated.', 'success');
           } else {
             const id = newId('a');
-            const p = opts.at
-              ? { x: snap(opts.at.x - DEFAULT_SIZE.action.w / 2), y: snap(opts.at.y) }   // released in empty space
-              : placeNew(parentId || null);
+            const p = placeNew(parentId || null);
             S.nodes[id] = { id, type: 'action', x: p.x, y: p.y, name, doer, app };
             if (parentId) S.edges.push({ id: newId('e'), from: parentId, to: id, type: transition || null });
             commit('node:' + id);
@@ -1530,8 +1575,8 @@ function placeNew(parentId) {
 /* =====================================================================
    10. CONNECT / EDGE / DELETE FLOWS
    ===================================================================== */
-/* "Add an action" / "Add a branch": choose the transition first (same
-   popover as when an arrow is drawn), then fill in the action. */
+/* "+" button of a step: choose the transition first (same popover as when an
+   arrow is drawn), then fill in the action. The only way to create an action. */
 function addAfter(fromId, btn) {
   const blocked = outgoingBlocked(fromId);
   if (blocked) { toast(blocked, 'error'); return; }
@@ -1544,25 +1589,19 @@ async function openConnectModal(fromId) {
   const from = S.nodes[fromId];
   if (from.type === 'end') { toast(MSG.fromEnd, 'error'); return; }
   const targets = Object.values(S.nodes).filter(n => n.id !== fromId && canConnect(fromId, n.id).ok).sort((a, b) => a.y - b.y || a.x - b.x);
+  if (!targets.length) { toast('No step available to connect to.', 'error'); return; }
   const body =
     '<p class="context-line">' + icon('workflow') + '<span>From: <strong>' + esc(nodeLabel(from)) + '</strong></span></p>' +
     '<fieldset class="field"><legend>1. Transition type<span class="req" aria-hidden="true">*</span></legend>' + transitionChoices('ctrans', '') + errorSlot('ctrans') + '</fieldset>' +
-    '<fieldset class="field"><legend>2. Next step</legend><div class="choices" style="grid-template-columns:1fr">' +
-      '<label class="choice"><input type="radio" name="cmode" value="new" checked><span class="radio"></span><span class="choice-text">Create a new action<small>Opens the action form</small></span></label>' +
-      '<label class="choice"><input type="radio" name="cmode" value="existing"' + (targets.length ? '' : ' disabled') + '><span class="radio"></span><span class="choice-text">Connect to an existing step<small>' + (targets.length ? 'Another action or END' : 'No valid step available') + '</small></span></label>' +
-    '</div></fieldset>' +
-    '<div class="field" id="c-target-wrap" hidden><label for="c-target">Existing step</label><select class="select" id="c-target" data-field="ctarget" aria-describedby="err-ctarget"><option value="">Select a step</option>' +
+    '<div class="field"><label for="c-target">2. Step to connect to<span class="req" aria-hidden="true">*</span></label><select class="select" id="c-target" data-field="ctarget" aria-describedby="err-ctarget"><option value="">Select a step</option>' +
       targets.map(n => '<option value="' + esc(n.id) + '">' + esc(n.type === 'action' ? nodeLabel(n) : nodeLabel(n) + ' node') + '</option>').join('') +
     '</select>' + errorSlot('ctarget') + '</div>';
   let result = null;
   await openDialog({
     title: 'Add a connection', icon: 'link', body,
     onMount(root) {
-      const sync = () => { $('#c-target-wrap', root).hidden = ($('input[name="cmode"]:checked', root) || {}).value !== 'existing'; };
-      $$('input[name="cmode"]', root).forEach(r => r.addEventListener('change', sync));
       $$('input[name="ctrans"]', root).forEach(r => r.addEventListener('change', () => setError(root, 'ctrans', '')));
       $('#c-target', root).addEventListener('change', () => setError(root, 'ctarget', ''));
-      sync();
       const firstRadio = $('input[name="ctrans"]', root); if (firstRadio) setTimeout(() => firstRadio.focus(), 0);
     },
     actions: [
@@ -1571,22 +1610,18 @@ async function openConnectModal(fromId) {
         label: 'Continue', variant: 'primary', submit: true, icon: 'arrowRight',
         onClick(root) {
           const tr = ($('input[name="ctrans"]:checked', root) || {}).value;
-          const mode = ($('input[name="cmode"]:checked', root) || {}).value;
           const target = $('#c-target', root).value;
           let ok = true;
           if (!tr) { setError(root, 'ctrans', 'Please select a transition type.'); ok = false; }
-          if (mode === 'existing') {
-            if (!target) { setError(root, 'ctarget', 'Please select the step to connect to.'); ok = false; }
-            else { const r = canConnect(fromId, target); if (!r.ok) { setError(root, 'ctarget', r.reason); ok = false; } }
-          }
+          if (!target) { setError(root, 'ctarget', 'Please select the step to connect to.'); ok = false; }
+          else { const r = canConnect(fromId, target); if (!r.ok) { setError(root, 'ctarget', r.reason); ok = false; } }
           if (!ok) return false;
-          result = { tr, mode, target };
+          result = { tr, target };
         }
       }
     ]
   });
   if (!result) return;
-  if (result.mode === 'new') { openActionModal({ mode: 'create', parentId: fromId, transition: result.tr }); return; }
   S.edges.push({ id: newId('e'), from: fromId, to: result.target, type: result.tr });
   commit();
   toast('Connection added: ' + transLabel(result.tr).toLowerCase() + '.', 'success');
@@ -1904,9 +1939,27 @@ function showHowItWorks() {
 function renderPanel() {
   const panel = $('#panel');
   const doers = allDoers(), apps = allApps();
-  const appItem = a => '<li class="legend-item" title="' + esc(a.label + ' – ' + appCategoryLabel(a)) + '">' +
-    '<span class="legend-ico legend-ico--app' + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span>' +
-    '<span class="txt">' + esc(a.label) + (a.category === 'other' && a.categoryLabel ? '<span class="legend-sub">' + esc(a.categoryLabel) + '</span>' : '') + '</span></li>';
+  const appItem = a => {
+    const sols = solutionsOf(a);
+    if (sols) {
+      // IGA / HRIS / Active Directory: the button opens the list of solutions
+      const sol = chosenSolution(a.id), open = UI.solMenu === a.id;
+      const shown = sol ? { image: sol.image, icon: a.icon } : a;
+      return '<li class="legend-item legend-item--menu' + (open ? ' is-open' : '') + '">' +
+        '<button type="button" class="legend-btn" data-act="sol-menu" data-app="' + esc(a.id) + '" data-key="sol:' + esc(a.id) + '" aria-haspopup="listbox" aria-expanded="' + open + '" title="Choose the ' + esc(a.label) + ' solution (optional)">' +
+          '<span class="legend-ico legend-ico--app' + (shown.image ? ' has-logo' : '') + '">' + appIcon(shown) + '</span>' +
+          '<span class="txt">' + esc(sol ? sol.label : a.label) + (sol ? '<span class="legend-sub">' + esc(a.label) + '</span>' : '') + '</span>' + icon('chevronDown', 'legend-chev') + '</button>' +
+        (open ? '<ul class="sol-menu" role="listbox" aria-label="' + esc(a.label) + ' solutions">' +
+          '<li><button type="button" role="option" class="sol-opt' + (sol ? '' : ' is-current') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="" aria-selected="' + !sol + '">' +
+            '<span class="legend-ico legend-ico--app">' + appIcon(a) + '</span><span>' + esc(a.label) + '<span class="legend-sub">No specific solution</span></span></button></li>' +
+          sols.map(x => '<li><button type="button" role="option" class="sol-opt' + (sol && sol.id === x.id ? ' is-current' : '') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="' + esc(x.id) + '" aria-selected="' + !!(sol && sol.id === x.id) + '">' +
+            '<span class="legend-ico legend-ico--app' + (x.image ? ' has-logo' : '') + '">' + appIcon(x.image ? x : a) + '</span><span>' + esc(x.label) + '</span></button></li>').join('') +
+        '</ul>' : '') + '</li>';
+    }
+    return '<li class="legend-item" title="' + esc(a.label + ' – ' + appCategoryLabel(a)) + '">' +
+      '<span class="legend-ico legend-ico--app' + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span>' +
+      '<span class="txt">' + esc(a.label) + (a.category === 'other' && a.categoryLabel ? '<span class="legend-sub">' + esc(a.categoryLabel) + '</span>' : '') + '</span></li>';
+  };
   panel.innerHTML =
     '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
       '<ul class="legend-list">' + doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul>' +
@@ -1914,7 +1967,7 @@ function renderPanel() {
     '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
       appCategories().map(c => {
         const list = apps.filter(a => categoryById(a.category).id === c.id);
-        return list.length ? '<div class="legend-group"><p class="legend-group-title">' + esc(c.label) + '</p><ul class="legend-list">' + list.map(appItem).join('') + '</ul></div>' : '';
+        return list.length ? '<div class="legend-group"><p class="legend-group-title">' + esc(c.label) + '</p><ul class="legend-list legend-list--apps">' + list.map(appItem).join('') + '</ul></div>' : '';
       }).join('') +
       '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button></section>' +
     '<section class="panel-card" aria-labelledby="p-conn"><h2 id="p-conn">' + icon('split') + 'Connectors</h2>' +
@@ -1957,16 +2010,12 @@ function openAddApp() {
       '<div class="field" id="f-app-type-wrap" hidden><label for="f-app-type">Type of application</label>' +
         '<input class="input" id="f-app-type" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Ticketing tool, CRM, Badge system"></div>' +
       '<div class="field"><label for="f-app-name">Application name<span class="req" aria-hidden="true">*</span></label>' +
-        '<input class="input" id="f-app-name" data-field="appname" type="text" maxlength="40" autocomplete="off" list="f-app-sugg" placeholder="e.g. SailPoint IdentityIQ" required aria-required="true" aria-describedby="err-appname help-appname">' +
-        '<datalist id="f-app-sugg"></datalist>' +
-        '<p class="help" id="help-appname">You can add several applications of the same category, e.g. two IGA tools or several directories.</p>' +
+        '<input class="input" id="f-app-name" data-field="appname" type="text" maxlength="40" autocomplete="off" placeholder="e.g. IGA tool (Europe), Directory 2" required aria-required="true" aria-describedby="err-appname help-appname">' +
+        '<p class="help" id="help-appname">You can add several applications of the same category, e.g. two IGA tools or several directories. For IGA, HRIS and Active Directory, choose the solution in the Applications panel.</p>' +
         errorSlot('appname') + '</div>',
     onMount(root) {
       const cat = $('#f-app-cat', root), wrap = $('#f-app-type-wrap', root), name = $('#f-app-name', root);
-      const sync = () => {
-        wrap.hidden = cat.value !== 'other';
-        $('#f-app-sugg', root).innerHTML = (categoryById(cat.value).suggestions || []).map(x => '<option value="' + esc(x.label) + '">').join('');
-      };
+      const sync = () => { wrap.hidden = cat.value !== 'other'; };
       cat.addEventListener('change', sync); sync();
       name.addEventListener('input', () => setError(root, 'appname', ''));
       setTimeout(() => name.focus(), 0);
@@ -2004,11 +2053,12 @@ function renderCanvas() {
   renderSheet();
   renderEdges();
 }
-/* "Add an action" pill and link button under a step that has no next step yet. */
+/* Under a step that has no next step yet: the "Add an action" label (text only,
+   it explains the "+" button above it) and the link button (connection to an existing step). */
 function nextStepHandle(n, name, outs) {
   return portHTML(n, name) + (outs ? '' :
-    '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '" aria-label="Add an action after ' + esc(name) + '">' + icon('plus') + 'Add an action</button>' +
-    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step or choose a transition" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
+    '<div class="handle"><span class="add-label" aria-hidden="true">Add an action</span>' +
+    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
 }
 /* Connectors (AND, OR, WHILE, TRIGGER): standalone blocks, like Start and END,
    but movable and deletable. Visual modelling only. */
@@ -2042,7 +2092,7 @@ function nodeHTML(n, g, fromStart) {
       : '<div class="ports ports--bottom"><span class="port' + (outs ? ' is-used' : '') + '" style="left:50%"></span></div>';
     let handle = '';
     if (n.type === 'start' && !outs) {
-      handle = portHTML(n, label) + '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="start" data-key="add:start">' + icon('plus') + 'Add an action</button></div>';
+      handle = portHTML(n, label) + '<div class="handle"><span class="add-label" aria-hidden="true">Add an action</span></div>';
     }
     const aria = label + (n.type === 'start' ? ', start of the workflow' : ', end of the workflow') + '. Fixed step.';
     return '<div class="node node--fixed node--' + n.type + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
@@ -2074,12 +2124,12 @@ function nodeHTML(n, g, fromStart) {
     '</ul></div>' + handle + '</div>';
 }
 
-/* Connection port: drag it onto another step (or into empty space) to draw an arrow,
-   or click / press Enter to open the connection dialog. */
+/* "+" button at the bottom of a step: click / Enter adds an action after it
+   (choice Manual / Automatic operation first); dragging it onto another step draws an arrow. */
 function portHTML(n, name) {
-  return '<button type="button" class="port-btn" data-act="connect" data-port="' + esc(n.id) + '" data-id="' + esc(n.id) + '" data-key="port:' + esc(n.id) + '"' +
-    ' aria-label="Add a connection from ' + esc(name) + '. Drag onto another step, or press Enter to choose"' +
-    ' title="Drag to another step to draw an arrow (or into empty space to create a new action). Click to choose from a list.">' + icon('plus') + '</button>';
+  return '<button type="button" class="port-btn" data-act="add-after" data-port="' + esc(n.id) + '" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '"' +
+    ' aria-label="Add an action after ' + esc(name) + '"' +
+    ' title="Click to add an action. Drag onto another step to draw an arrow.">' + icon('plus') + '</button>';
 }
 /** Polyline with right angles; the label goes in the middle of the longest vertical segment. */
 function orthoPath(pts) {
@@ -2317,7 +2367,7 @@ function bindCanvas() {
       const d = drag; drag = null;
       try { canvasEl.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       if (!d.moved) {   // simple click
-        if (d.kind === 'link') openConnectModal(d.from); else openEdgeModal(d.edge.id);
+        if (d.kind === 'link') addAfter(d.from, d.el); else openEdgeModal(d.edge.id);
         return;
       }
       finishLink(d, ev.type === 'pointercancel' ? null : ev);
@@ -2356,8 +2406,12 @@ function bindCanvas() {
     else if (ev.key === 'Enter' && isConnector(n) && connectorById(n.type).hasDescription) { ev.preventDefault(); editConnectorDescription(n.id); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && isRemovable(n)) { ev.preventDefault(); deleteNode(n.id); }
   });
+  document.addEventListener('pointerdown', ev => {
+    if (UI.solMenu && !ev.target.closest('.legend-item--menu')) { UI.solMenu = null; if (inJml()) renderPanel(); }
+  });
   document.addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
+    if (UI.solMenu) { const k = 'sol:' + UI.solMenu; UI.solMenu = null; renderPanel(); const f = $('[data-key="' + k + '"]'); if (f) f.focus(); return; }
     if (drag && (drag.kind === 'link' || drag.kind === 'relink')) { const d = drag; drag = null; cancelLink(d); }
     else if (transPop) { ev.preventDefault(); closeTransPop(true); }
   });
@@ -2512,9 +2566,7 @@ function updateLink(d, ev) {
   } else if (d.kind === 'relink') {
     tip = 'Release on a step to move this arrow';
   } else {
-    const blocked = outgoingBlocked(d.from);
-    tip = blocked || 'Release to create a new action here';
-    cls = blocked ? 'is-bad' : '';
+    tip = 'Release on a step to connect it';
   }
   d.tip.textContent = tip;
   d.tip.className = 'link-tip ' + cls;
@@ -2562,13 +2614,7 @@ function finishLink(d, ev) {
     });
     return;
   }
-  const blocked = outgoingBlocked(d.from);
-  if (blocked) { clearLinkVisuals(d); toast(blocked, 'error'); return; }
-  const at = toWorld(ev);
-  clearLinkVisuals(d, true);
-  openTransPop(ev, 'New action here', type => {
-    if (type) openActionModal({ mode: 'create', parentId: d.from, transition: type, at: { x: at.x, y: at.y } });
-  });
+  clearLinkVisuals(d);   // released in empty space: no connection
 }
 /** Small popover asking for the transition type; cb(type | null). */
 function openTransPop(ev, title, cb) {
@@ -2632,6 +2678,14 @@ async function onJmlClick(ev) {
     }
     case 'new-process': newProcess(); break;
     case 'help': showHowItWorks(); break;
+    case 'sol-menu': UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
+    case 'sol-pick': {
+      setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
+      renderJml('sol:' + b.dataset.app);
+      const sol = chosenSolution(b.dataset.app), ap = appById(b.dataset.app);
+      toast(sol ? ap.label + ': ' + sol.label + ' selected.' : 'No specific ' + ap.label + ' solution: “' + ap.label + '” is kept.', 'success');
+      break;
+    }
     case 'reset': {
       const ok = await confirmDialog('Reset workflow', 'Are you sure you want to reset <strong>' + esc(processName(PROC)) + '</strong>? Its workflow and custom applications will be deleted. Your other processes are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
       if (!ok) return;

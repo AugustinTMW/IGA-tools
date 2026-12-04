@@ -65,8 +65,12 @@ Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/
   - **Doers** : liste et bouton **+ Add Doer** (nom obligatoire, pas de doublon, nombre illimité) ;
   - **Applications** : groupées par catégorie (*IGA*, *Active Directory*, *HRIS*, *Other*) et bouton
     **+ Add Application** (nom obligatoire et unique, catégorie ; pour *Other*, type libre). Plusieurs
-    applications d'une même catégorie peuvent coexister, chacune avec son propre `id`. Un nom commençant
-    par une solution connue (SailPoint, Workday…) reprend son logo ;
+    applications d'une même catégorie peuvent coexister, chacune avec son propre `id`.
+    Les applications *IGA*, *HRIS* (SIRH) et *Active Directory* sont des boutons : un clic ouvre la
+    liste de leurs solutions (ex. *IGA tool* → SailPoint, Saviynt…). La solution choisie remplace le nom
+    et le logo de l'application dans le panneau et sur les cartes concernées. Elle est enregistrée dans
+    le processus affiché, application par application : deux applications IGA peuvent utiliser deux
+    solutions différentes. Une application ajoutée dans l'une de ces catégories propose la même liste ;
   - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Seuls les connecteurs se glissent dans le
     workflow (ou s'ajoutent au centre de la vue par clic / Entrée). Ce sont des blocs autonomes, comme
     *Start* / *END* : déplaçables, supprimables, reliés par les flèches existantes (plusieurs entrées et
@@ -115,6 +119,7 @@ Le script est découpé en sections numérotées (repérables par les bandeaux d
     end:   { type: 'end', x, y }
   },
   edges: [ { id, from, to, type: 'manual' | 'automatic' } ],
+  solutions: { <applicationId>: <solutionId> },   // solution choisie (IGA, HRIS, Active Directory)
   view, seq
 }
 ```
@@ -143,15 +148,17 @@ Tout se trouve dans **`config.js`** :
 - `tools` : cartes de la page d'accueil, une par outil / processus IGA (`id` = route `#/<id>`, `route`
   facultatif, `title`, `description`, `icon`, `available`). Pour ajouter un outil, ajouter une entrée.
 - `doers` : doers intégrés (`id`, `label`, `icon`).
-- `appCategories` : catégories d'applications (`id`, `label`, `icon`) et `suggestions` facultatives
-  (`label`, `image`) proposées dans *Add Application* :
-  - *IGA* : Memority, SailPoint, Saviynt, Netwrix UserCube, Omada, One Identity, Radiant Logic,
-    CyberArk, Microsoft, Okta (logos dans `assets/apps/iga/`) ;
-  - *Active Directory* : Microsoft Entra ID, Okta, Google Cloud Identity, AWS (`assets/apps/ad/`) ;
-  - *HRIS* : Workday, SAP, Oracle, Lucca (`assets/apps/sirh/`) ;
-  - *Other* : type saisi librement.
+- `appCategories` : catégories d'applications (`id`, `label`, `icon`) : *IGA*, *Active Directory*,
+  *HRIS* et *Other* (type saisi librement).
 - `applications` : applications intégrées (`id`, `label`, `category`, `categoryLabel` pour *Other*,
   `icon`, et `image` facultatif : logo SVG ou PNG transparent carré rangé dans `assets/apps/`).
+- `applications[].solutions` : solutions proposées pour une application, au choix facultatif :
+  - *IGA tool* : Memority, SailPoint, Saviynt, Netwrix UserCube, Omada, One Identity, Radiant Logic,
+    CyberArk, Microsoft, Okta (logos dans `assets/apps/iga/`) ;
+  - *SIRH* : Workday, SAP, Oracle, Lucca (logos dans `assets/apps/sirh/`) ;
+  - *Active Directory* : Microsoft Entra ID, Okta, Google Cloud Identity, AWS (logos dans `assets/apps/ad/`).
+
+  `image: null` = icône de l'application.
 - `connectors` : connecteurs du panneau (`id`, `label`, `icon`, `hint`, `hasDescription`, `placeholder`).
 - `transitions` : libellés des opérations manuelle / automatique.
 - `jml` : réglages du JML Workflow : `title`, `defaultProcessName`, `startLabel` / `startIcon` (bloc de
@@ -189,16 +196,21 @@ Pour en ajouter une, insérer son tracé SVG (24×24) dans l'objet `ICONS` de `i
   la vue, elle n'est plus réajustée automatiquement au redimensionnement.
 
 - **Fenêtre d'action :** elle ne contient que le nom, le doer et l'application. L'étape précédente
-  et le type de transition se choisissent sur la flèche : en la traçant, via « Add an action » (petit
+  et le type de transition se choisissent sur la flèche : en la traçant, via le bouton « + » (petit
   menu Manual / Automatic avant la fenêtre), en cliquant sur son étiquette ou en déplaçant son bout.
-- **Tracer une flèche à la souris :** attraper le point rond « + » sous un bloc et le glisser
+- **Ajouter une action :** cliquer sur le bouton rond « + » en bas d'un bloc (ou <kbd>Entrée</kbd>
+  dessus) : un petit menu demande *Manual operation* ou *Automatic operation*, puis la fenêtre
+  d'action s'ouvre. C'est le seul point d'entrée ; le texte « Add an action » affiché sous le « + »
+  est un simple libellé, non cliquable.
+- **Tracer une flèche à la souris :** attraper le bouton rond « + » sous un bloc et le glisser
   - sur un autre bloc : il s'entoure de vert (connexion valide) ou de rouge (refusée, avec la raison) ;
     au relâchement, un petit menu demande *Manual operation* ou *Automatic operation* ;
-  - dans le vide : même menu, puis la fenêtre de création d'action, la nouvelle action étant placée à cet endroit.
+  - dans le vide : rien n'est créé (tracer une flèche ne crée jamais d'action).
 - **Rebrancher une flèche :** attraper le bout de la flèche (petit rond qui apparaît au survol) et le
   déposer sur un autre bloc. Le type de transition est conservé.
-- Un simple clic sur le point « + » ouvre toujours la fenêtre « Add a connection » ; la fenêtre d'une
-  flèche (clic sur son étiquette) permet aussi de changer sa cible (« Connected to »), utile au clavier.
+- Le bouton lien (chaîne) à côté de « Add an action » ouvre la fenêtre « Add a connection » (relier à
+  une étape existante, utile au clavier) ; la fenêtre d'une flèche (clic sur son étiquette) permet
+  aussi de changer sa cible (« Connected to »).
 
 - Navigation complète au clavier : <kbd>Tab</kbd> pour sélectionner un bloc, flèches pour le
   déplacer (<kbd>Maj</kbd> pour aller plus vite), <kbd>Entrée</kbd> pour le modifier, <kbd>Suppr</kbd>
