@@ -549,6 +549,22 @@ button.conn-desc--empty .ico { width: 13px; height: 13px; }
 .meta-ico .app-logo { width: 16px; height: 16px; }
 .legend-ico .ico { width: 17px; height: 17px; }
 .legend-ico--custom { background: #fff; border: 1.5px dashed #8d97d8; }
+/* Small corner action of a panel item: trash (doers / applications added by the
+   user) or ×2 (duplicate SIRH, IGA tool, Active Directory). Shown on hover or
+   keyboard focus; always visible on touch screens. */
+.legend-item.has-tool { position: relative; }
+.legend-tool {
+  position: absolute; top: -7px; right: -7px; z-index: 3; height: 22px; min-width: 22px; padding: 0 6px; border-radius: 999px;
+  display: grid; place-items: center; font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; cursor: pointer;
+  background: #fff; border: 1px solid var(--line-2); box-shadow: var(--shadow-sm); opacity: 0; transition: opacity .15s, background-color .15s, border-color .15s;
+}
+.legend-tool .ico { width: 12px; height: 12px; }
+.legend-tool--del { width: 22px; padding: 0; color: var(--danger); }
+.legend-tool--del:hover { background: #fdecec; }
+.legend-tool--dup { color: var(--primary-700); }
+.legend-tool--dup:hover { background: var(--primary-50); border-color: var(--primary); }
+.legend-item.has-tool:hover .legend-tool, .legend-item.has-tool:focus-within .legend-tool { opacity: 1; }
+@media (hover: none) { .legend-tool { opacity: 1; } }
 .legend-item .custom { font-size: 10px; font-weight: 700; color: var(--primary-700); background: var(--primary-50); padding: 0 6px; border-radius: 999px; text-transform: uppercase; margin-left: auto; }
 .arrow-sample { width: 52px; height: 16px; flex: none; }
 .legend-sub { font-size: 12px; color: var(--muted); display: block; font-weight: 400; }
@@ -1258,6 +1274,45 @@ function addApp(label, category, categoryLabel) {
   LIB.apps.push(app); saveLibrary();
   return app;
 }
+/** ×2: new independent instance of SIRH, IGA tool or Active Directory (own id, own solution). */
+function duplicateApp(baseId) {
+  const base = CFG.applications.find(a => a.id === baseId && a.solutions);
+  if (!base) return null;
+  const app = { id: uid('app-'), label: base.label, category: base.category, icon: base.icon, base: base.id, custom: true };
+  LIB.apps.push(app); saveLibrary();
+  return app;
+}
+/* Removes every action using a deleted doer / application, in every process
+   (the library is shared), with the arrows attached to them. Returns the count. */
+function purgeFromWorkflows(field, id) {
+  let removed = 0;
+  PROCESSES.forEach(proc => {
+    const st = proc === PROC ? S : loadState(proc);
+    if (!st) return;
+    const gone = new Set(Object.values(st.nodes).filter(n => n.type === 'action' && n[field] === id).map(n => n.id));
+    const hadSolution = field === 'app' && st.solutions && id in st.solutions;
+    if (!gone.size && !hadSolution) return;
+    gone.forEach(g => { delete st.nodes[g]; });
+    st.edges = st.edges.filter(e => !gone.has(e.from) && !gone.has(e.to));
+    if (hadSolution) delete st.solutions[id];
+    removed += gone.size;
+    if (proc !== PROC) { try { localStorage.setItem(processKey(proc.id), JSON.stringify(st)); } catch (e) { /* ignore */ } }
+  });
+  return removed;
+}
+/** Trash of a doer / an application added by the user (after confirmation). */
+async function deleteLibraryItem(kind, id) {
+  const isDoer = kind === 'doer', list = isDoer ? LIB.doers : LIB.apps;
+  const item = list.find(x => x.id === id);
+  if (!item) return;
+  const ok = await confirmDialog(isDoer ? 'Delete Doer?' : 'Delete Application?', 'Are you sure you want to delete "<strong>' + esc(item.label) + '</strong>"?', 'Delete', 'danger');
+  if (!ok || list.indexOf(item) < 0) return;
+  const removed = purgeFromWorkflows(isDoer ? 'doer' : 'app', id);
+  list.splice(list.indexOf(item), 1); saveLibrary();
+  if (UI.solMenu === id) UI.solMenu = null;
+  commit(isDoer ? 'add-doer' : 'add-app');
+  toast((isDoer ? 'Doer' : 'Application') + ' “' + item.label + '” deleted' + (removed ? ', with the ' + removed + ' action' + (removed > 1 ? 's' : '') + ' using it.' : '.'));
+}
 function nodeLabel(n) {
   if (!n) return '';
   if (n.type === 'start') return startLabel();
@@ -1456,6 +1511,9 @@ function openActionModal(opts) {
   const parentId = editing ? (firstIn ? firstIn.from : '') : (opts.parentId || '');
   const transition = editing ? (firstIn ? firstIn.type : '') : (opts.transition || '');
   const apps = allApps();
+  // Option text: application + chosen solution; identical texts (duplicates) are numbered.
+  const appText = {}, seen = {};
+  apps.forEach(a => { const sol = chosenSolution(a.id), t = a.label + (sol ? ' – ' + sol.label : ''); seen[t] = (seen[t] || 0) + 1; appText[a.id] = seen[t] > 1 ? t + ' (' + seen[t] + ')' : t; });
   const preDoer = node ? node.doer : '', preApp = node ? node.app : '';
   const sugg = JML.actionSuggestions || [];
   const parentNode = S.nodes[parentId];
@@ -1478,7 +1536,7 @@ function openActionModal(opts) {
       '<div class="field"><label for="f-app">Application<span class="req" aria-hidden="true">*</span></label>' +
         '<select class="select" id="f-app" data-field="app" required aria-required="true" aria-describedby="err-app"><option value="">Select an application</option>' +
         appCategories().map(c => { const list = apps.filter(a => categoryById(a.category).id === c.id);
-          return list.length ? '<optgroup label="' + esc(c.label) + '">' + list.map(a => '<option value="' + esc(a.id) + '"' + (preApp === a.id ? ' selected' : '') + '>' + esc(a.label) + '</option>').join('') + '</optgroup>' : ''; }).join('') +
+          return list.length ? '<optgroup label="' + esc(c.label) + '">' + list.map(a => '<option value="' + esc(a.id) + '"' + (preApp === a.id ? ' selected' : '') + '>' + esc(appText[a.id]) + '</option>').join('') + '</optgroup>' : ''; }).join('') +
         '<option value="__other">Other…</option></select>' + errorSlot('app') + '</div>' +
     '</div>' +
     '<div class="field" id="f-other-wrap" hidden><label for="f-other">New application name<span class="req" aria-hidden="true">*</span></label>' +
@@ -1936,14 +1994,20 @@ function showHowItWorks() {
 /* ---------- Side panel ---------- */
 function renderPanel() {
   const panel = $('#panel');
-  const doers = allDoers(), apps = allApps();
+  const doers = allDoers();
+  // Duplicates (×2) are listed right after the application they copy.
+  const apps = [];
+  allApps().filter(a => !a.base).forEach(a => { apps.push(a); allApps().filter(d => d.base === a.id).forEach(d => apps.push(d)); });
+  const appTool = a => a.solutions
+    ? '<button type="button" class="legend-tool legend-tool--dup" data-act="dup-app" data-id="' + esc(a.id) + '" data-key="dup:' + esc(a.id) + '" aria-label="Duplicate ' + esc(a.label) + '" title="Duplicate">×2</button>'
+    : a.custom ? '<button type="button" class="legend-tool legend-tool--del" data-act="delete-app" data-id="' + esc(a.id) + '" data-key="del-app:' + esc(a.id) + '" aria-label="Delete application ' + esc(a.label) + '" title="Delete">' + icon('trash') + '</button>' : '';
   const appItem = a => {
-    const sols = solutionsOf(a);
+    const sols = solutionsOf(a), tool = appTool(a);
     if (sols) {
       // IGA / HRIS / Active Directory: the button opens the list of solutions
       const sol = chosenSolution(a.id), open = UI.solMenu === a.id;
       const shown = sol ? { image: sol.image, icon: a.icon } : a;
-      return '<li class="legend-item legend-item--menu' + (open ? ' is-open' : '') + '">' +
+      return '<li class="legend-item legend-item--menu' + (tool ? ' has-tool' : '') + (open ? ' is-open' : '') + '">' +
         '<button type="button" class="legend-btn" data-act="sol-menu" data-app="' + esc(a.id) + '" data-key="sol:' + esc(a.id) + '" aria-haspopup="listbox" aria-expanded="' + open + '" title="Choose the ' + esc(a.label) + ' solution (optional)">' +
           '<span class="legend-ico legend-ico--app' + (shown.image ? ' has-logo' : '') + '">' + appIcon(shown) + '</span>' +
           '<span class="txt">' + esc(sol ? sol.label : a.label) + (sol ? '<span class="legend-sub">' + esc(a.label) + '</span>' : '') + '</span>' + icon('chevronDown', 'legend-chev') + '</button>' +
@@ -1952,13 +2016,14 @@ function renderPanel() {
             '<span class="legend-ico legend-ico--app">' + appIcon(a) + '</span><span>' + esc(a.label) + '<span class="legend-sub">No specific solution</span></span></button></li>' +
           sols.map(x => '<li><button type="button" role="option" class="sol-opt' + (sol && sol.id === x.id ? ' is-current' : '') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="' + esc(x.id) + '" aria-selected="' + !!(sol && sol.id === x.id) + '">' +
             '<span class="legend-ico legend-ico--app' + (x.image ? ' has-logo' : '') + '">' + appIcon(x.image ? x : a) + '</span><span>' + esc(x.label) + '</span></button></li>').join('') +
-        '</ul>' : '') + '</li>';
+        '</ul>' : '') + tool + '</li>';
     }
-    return '<li class="legend-item" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '"><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + '</li>';
+    return '<li class="legend-item' + (tool ? ' has-tool' : '') + '" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '"><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + tool + '</li>';
   };
   panel.innerHTML =
     '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
-      '<ul class="legend-list">' + doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul>' +
+      '<ul class="legend-list">' + doers.map(d => '<li class="legend-item' + (d.custom ? ' has-tool' : '') + '"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span>' +
+        (d.custom ? '<button type="button" class="legend-tool legend-tool--del" data-act="delete-doer" data-id="' + esc(d.id) + '" data-key="del-doer:' + esc(d.id) + '" aria-label="Delete doer ' + esc(d.label) + '" title="Delete">' + icon('trash') + '</button>' : '') + '</li>').join('') + '</ul>' +
       '<button type="button" class="panel-add" data-act="add-doer" data-key="add-doer">' + icon('plus') + 'Add Doer</button></section>' +
     '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
       '<ul class="legend-list legend-list--apps">' + apps.map(appItem).join('') + '</ul>' +
@@ -2658,6 +2723,17 @@ async function onJmlClick(ev) {
     case 'add-doer': openAddDoer(); break;
     case 'add-app': openAddApp(); break;
     case 'delete-process': deleteProcess(id); break;
+    case 'delete-doer': deleteLibraryItem('doer', id); break;
+    case 'delete-app': deleteLibraryItem('app', id); break;
+    case 'dup-app': {
+      const app = duplicateApp(id);
+      if (!app) break;
+      UI.solMenu = null;
+      renderPanel();
+      const f = $('[data-key="sol:' + app.id + '"]'); if (f) f.focus();
+      toast('New ' + app.label + ' added. Choose its solution in the Applications panel.', 'success');
+      break;
+    }
     case 'edge': openEdgeModal(b.dataset.edgeId); break;
     case 'zoom-in': UI.autoFit = false; zoomAt(1.2); break;
     case 'zoom-out': UI.autoFit = false; zoomAt(1 / 1.2); break;
