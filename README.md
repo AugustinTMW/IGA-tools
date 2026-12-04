@@ -37,7 +37,7 @@ puis ouvrir <http://localhost:8000>.
 | `exercise2-data.js` | Entitlement Modeling : secteurs, cartes (acteurs, activités, droits fins) et relations correctes. |
 | `assets/wavestone-symbol.svg` | Logo affiché en haut à gauche (cadre blanc à contour violet). |
 | `assets/wavestone-logotype.svg` | Logotype Wavestone, dans le coin en haut à droite de la barre blanche, sur toutes les pages. |
-| `assets/apps/` | Logos des applications (Office 365, Outlook pour *Mail Address*) et des solutions (`iga/`, `sirh/`, `ad/`). |
+| `assets/apps/` | Logos des applications (Office 365, Outlook pour *Mail Address*) et des solutions proposées par catégorie (`iga/`, `sirh/`, `ad/`). |
 
 Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/`).
 
@@ -54,11 +54,28 @@ Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/
 - **Navigation entre processus** : un onglet par processus dans le bandeau, à droite. Le bouton **+**
   crée un nouveau processus vierge (bloc *Start* et bloc *END*), l'ouvre et place le curseur dans
   son nom. Le nombre de processus n'est pas limité.
+- **Suppression d'un processus** : icône corbeille sur l'onglet (au survol ou au focus clavier ; toujours
+  visible sur écran tactile), puis confirmation *Delete process?*. Le workflow, ses étapes, connexions
+  et descriptions sont supprimés. Si c'était le processus affiché, le voisin s'ouvre ; si c'était le
+  dernier, un nouveau processus vierge est créé.
 - **Barre d'actions** : *Back to home*, **Reset Workflow** (vide uniquement le workflow du processus
   affiché, après confirmation ; son nom et les autres processus sont conservés) et **How It Works**
   (fenêtre d'explications).
-- **Panneau latéral** : légende des doers, des applications (avec choix facultatif de la solution) et
-  des transitions.
+- **Panneau latéral** :
+  - **Doers** : liste et bouton **+ Add Doer** (nom obligatoire, pas de doublon, nombre illimité) ;
+  - **Applications** : groupées par catégorie (*IGA*, *Active Directory*, *HRIS*, *Other*) et bouton
+    **+ Add Application** (nom obligatoire et unique, catégorie ; pour *Other*, type libre). Plusieurs
+    applications d'une même catégorie peuvent coexister, chacune avec son propre `id`. Un nom commençant
+    par une solution connue (SailPoint, Workday…) reprend son logo ;
+  - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Seuls les connecteurs se glissent dans le
+    workflow (ou s'ajoutent au centre de la vue par clic / Entrée). Ce sont des blocs autonomes, comme
+    *Start* / *END* : déplaçables, supprimables, reliés par les flèches existantes (plusieurs entrées et
+    sorties). WHILE et TRIGGER portent une description facultative (120 caractères max., compteur),
+    modifiable avec le crayon. Représentation visuelle uniquement : rien n'est exécuté ;
+  - **Transitions** : légende des flèches.
+
+  Les doers et applications ajoutés forment une bibliothèque commune à tous les processus ; ils se
+  choisissent dans le formulaire de chaque action.
 
 Aucune correction ni évaluation : le workflow est libre.
 
@@ -71,13 +88,13 @@ Le script est découpé en sections numérotées (repérables par les bandeaux d
 | 1. Configuration | Lecture de `config.js` (`CFG`, `JML`), constantes, messages des règles de connexion. |
 | 2. Icons | Icônes SVG au style Lucide (`ICONS`) et helper `icon(name)`. |
 | 3. State & persistence | Liste des processus (`PROCESSES`, `createProcess`), workflow du processus affiché (`PROC`, `S`), sauvegarde `localStorage`. |
-| 4–5. Catalog / Graph helpers | Recherche des doers/applications, solutions choisies, parcours du graphe, règles de connexion (`canConnect`). |
+| 4–5. Catalog / Graph helpers | Doers/applications (config + bibliothèque), connecteurs, parcours du graphe, règles de connexion (`canConnect`). |
 | 6. Automatic layout | Disposition automatique en couches (bouton « Tidy up »). |
 | 7–8. Toasts / Dialog | Notifications et fenêtres modales accessibles (élément `<dialog>`). |
 | 9. Action modal | Création / modification d'une action, champ « Other », placement automatique. |
 | 10. Connect / edge / delete | Ajout de connexions, modification du type de transition, suppression (simple ou en cascade). |
 | 11. Router & render | Navigation par hash, page d'accueil, bandeau (nom + onglets des processus), barre d'actions, *How It Works*, panneau latéral. |
-| 12. Canvas rendering | Rendu des blocs, des cartes d'action et des flèches (SVG). |
+| 12. Canvas rendering | Rendu des blocs, des connecteurs, des cartes d'action et des flèches (SVG). |
 | 13–14. View & interactions | Zoom, déplacement, recentrage, glisser-déposer avec alignement magnétique, raccourcis clavier. |
 | 15. Exercise 2 | Entitlement Modeling (voir §5). |
 | 16–17. Workspace / Boot | Hauteur de la zone de travail, démarrage. |
@@ -94,16 +111,24 @@ Le script est découpé en sections numérotées (repérables par les bandeaux d
   nodes: {
     start: { type: 'start', x, y },
     a1:    { type: 'action', x, y, name, doer, app },
+    a2:    { type: 'and' | 'or' | 'while' | 'trigger', x, y, description },   // connecteur
     end:   { type: 'end', x, y }
   },
   edges: [ { id, from, to, type: 'manual' | 'automatic' } ],
-  customApps: [ { id, label, icon } ],   // applications ajoutées via « Other »
   view, seq
 }
 ```
 
-La solution choisie pour une application (SailPoint pour *IGA tool*, etc.) est commune à tous les
-processus (clé `igaTools.jml.solutions.v1`).
+Les doers et applications ajoutés par l'utilisateur sont communs à tous les processus :
+
+```js
+// localStorage['igaTools.jml.library.v1']
+{ doers: [ { id: 'doer-…', label, icon } ],
+  apps:  [ { id: 'app-…', label, category, categoryLabel, icon, image? } ] }
+```
+
+Les anciennes applications « Other » enregistrées dans un workflow (`customApps`) y sont migrées
+automatiquement.
 
 ### Règles du workflow
 
@@ -117,25 +142,24 @@ Tout se trouve dans **`config.js`** :
 
 - `tools` : cartes de la page d'accueil, une par outil / processus IGA (`id` = route `#/<id>`, `route`
   facultatif, `title`, `description`, `icon`, `available`). Pour ajouter un outil, ajouter une entrée.
-- `doers` : liste des doers (`id`, `label`, `icon`).
-- `applications` : liste des applications (`id`, `label`, `icon`, et `image` facultatif : chemin vers un vrai
-  logo SVG ou PNG transparent carré, rangé dans `assets/apps/`, qui remplace alors l'icône).
-- `applications[].solutions` : solutions proposées pour une application, au choix facultatif.
-  - *IGA tool* : Memority, SailPoint, Saviynt, Netwrix UserCube, Omada, One Identity, Radiant Logic,
+- `doers` : doers intégrés (`id`, `label`, `icon`).
+- `appCategories` : catégories d'applications (`id`, `label`, `icon`) et `suggestions` facultatives
+  (`label`, `image`) proposées dans *Add Application* :
+  - *IGA* : Memority, SailPoint, Saviynt, Netwrix UserCube, Omada, One Identity, Radiant Logic,
     CyberArk, Microsoft, Okta (logos dans `assets/apps/iga/`) ;
-  - *SIRH* : Workday, SAP, Oracle, Lucca (logos dans `assets/apps/sirh/`).
-  - *Active Directory* : Microsoft Entra ID, Okta, Google Cloud Identity, AWS (logos dans `assets/apps/ad/`).
-
-  Un clic sur l'application dans le panneau **Applications** ouvre une liste déroulante. Le choix
-  remplace le nom et le logo de l'application dans le panneau et sur toutes les cartes concernées.
-  `image: null` = icône de l'application.
+  - *Active Directory* : Microsoft Entra ID, Okta, Google Cloud Identity, AWS (`assets/apps/ad/`) ;
+  - *HRIS* : Workday, SAP, Oracle, Lucca (`assets/apps/sirh/`) ;
+  - *Other* : type saisi librement.
+- `applications` : applications intégrées (`id`, `label`, `category`, `categoryLabel` pour *Other*,
+  `icon`, et `image` facultatif : logo SVG ou PNG transparent carré rangé dans `assets/apps/`).
+- `connectors` : connecteurs du panneau (`id`, `label`, `icon`, `hint`, `hasDescription`, `placeholder`).
 - `transitions` : libellés des opérations manuelle / automatique.
 - `jml` : réglages du JML Workflow : `title`, `defaultProcessName`, `startLabel` / `startIcon` (bloc de
   départ) et `actionSuggestions` (suggestions facultatives d'intitulés d'action, autocomplétion du
   champ « Action name »).
 
 Icônes disponibles : `users`, `bot`, `database`, `shieldCheck`, `grid`, `network`, `mail`, `idCard`,
-`package`, `userPlus`, `userMinus`, `key`, `server`, `cloud`, `building`, `laptop`, `workflow`…
+`package`, `split`, `branch`, `repeat`, `bell`, `userPlus`, `userMinus`, `key`, `server`, `cloud`, `building`, `laptop`, `workflow`…
 Pour en ajouter une, insérer son tracé SVG (24×24) dans l'objet `ICONS` de `index.html`.
 
 > Les `id` sont enregistrés dans les workflows sauvegardés. On peut modifier un libellé librement,

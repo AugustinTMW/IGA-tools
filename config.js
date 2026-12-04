@@ -15,58 +15,83 @@
  * Change a label freely, but keep ids stable.
  */
 window.IGA_CONFIG = {
-  /* ---------- Doers (who performs an action) ---------- */
+  /* ---------- Doers (who performs an action) ----------
+   * Built-in doers. Users add their own with "+ Add Doer" (JML Workflow);
+   * those are stored in the browser and shared by all processes.
+   */
   doers: [
     { id: 'hr',   label: 'HR team',             icon: 'users' },
     { id: 'auto', label: 'Automatic operation', icon: 'bot' }
   ],
 
+  /* ---------- Application categories ----------
+   * Every application belongs to one category. Several applications of the
+   * same category can be used side by side (e.g. two IGA tools).
+   * `suggestions` (optional): names proposed when adding an application of
+   * this category. When the name of a new application starts with one of
+   * them, its logo (`image`, stored in assets/apps/) is used.
+   */
+  appCategories: [
+    { id: 'iga', label: 'IGA', icon: 'shieldCheck',
+      suggestions: [
+        { label: 'Memority',         image: 'assets/apps/iga/memority.png' },
+        { label: 'SailPoint',        image: 'assets/apps/iga/sailpoint.png' },
+        { label: 'Saviynt',          image: 'assets/apps/iga/saviynt.png' },
+        { label: 'Netwrix UserCube', image: 'assets/apps/iga/netwrix-usercube.png' },
+        { label: 'Omada',            image: 'assets/apps/iga/omada.png' },
+        { label: 'One Identity',     image: 'assets/apps/iga/one-identity.png' },
+        { label: 'Radiant Logic',    image: 'assets/apps/iga/radiant-logic.png' },
+        { label: 'CyberArk',         image: 'assets/apps/iga/cyberark.png' },
+        { label: 'Microsoft',        image: 'assets/apps/iga/microsoft.png' },
+        { label: 'Okta',             image: 'assets/apps/iga/okta.png' }
+      ] },
+    { id: 'ad', label: 'Active Directory', icon: 'network',
+      suggestions: [
+        { label: 'Microsoft Entra ID',    image: 'assets/apps/ad/microsoft-entra-id.svg' },
+        { label: 'Okta',                  image: 'assets/apps/ad/okta.png' },
+        { label: 'Google Cloud Identity', image: 'assets/apps/ad/google-cloud-identity.png' },
+        { label: 'AWS',                   image: 'assets/apps/ad/aws.png' }
+      ] },
+    { id: 'hris', label: 'HRIS', icon: 'database',
+      suggestions: [
+        { label: 'Workday', image: 'assets/apps/sirh/workday.png' },
+        { label: 'SAP',     image: 'assets/apps/sirh/sap.png' },
+        { label: 'Oracle',  image: 'assets/apps/sirh/oracle.png' },
+        { label: 'Lucca',   image: 'assets/apps/sirh/lucca.png' }
+      ] },
+    /* Other: the user can type the type of application (categoryLabel). */
+    { id: 'other', label: 'Other', icon: 'package' }
+  ],
+
   /* ---------- Applications ----------
-   * Users can also add their own application with "Other";
-   * custom applications are stored with their progress in the browser.
+   * Built-in applications, each an independent element: id, label,
+   * category (see appCategories) and, for category 'other', an optional
+   * categoryLabel. Users add their own with "+ Add Application"; those are
+   * stored in the browser and shared by all processes.
    * `image` (optional): path to a real logo (SVG or transparent PNG, square,
    * stored in assets/apps/). When it is set it replaces `icon`.
-   * `solutions` (optional): products the participant can choose for this
-   * application (shown as a second drop-down list in the action form).
    */
   applications: [
-    { id: 'sirh', label: 'SIRH',             icon: 'database',
-      /* Optional: the user may pick the SIRH (HR system) solution used (JML Workflow).
-         The application stays "SIRH". */
-      solutions: [
-        { id: 'workday', label: 'Workday', image: 'assets/apps/sirh/workday.png' },
-        { id: 'sap',     label: 'SAP',     image: 'assets/apps/sirh/sap.png' },
-        { id: 'oracle',  label: 'Oracle',  image: 'assets/apps/sirh/oracle.png' },
-        { id: 'lucca',   label: 'Lucca',   image: 'assets/apps/sirh/lucca.png' }
-      ] },
-    { id: 'iga',  label: 'IGA tool',         icon: 'shieldCheck',
-      /* Optional: the user may pick the IGA solution used (JML Workflow).
-         The application stays "IGA tool".
-         `image` = logo in assets/apps/iga/ (null => the IGA tool icon is kept). */
-      solutions: [
-        { id: 'memority',         label: 'Memority',         image: 'assets/apps/iga/memority.png' },
-        { id: 'sailpoint',        label: 'SailPoint',        image: 'assets/apps/iga/sailpoint.png' },
-        { id: 'saviynt',          label: 'Saviynt',          image: 'assets/apps/iga/saviynt.png' },
-        { id: 'netwrix-usercube', label: 'Netwrix UserCube', image: 'assets/apps/iga/netwrix-usercube.png' },
-        { id: 'omada',            label: 'Omada',            image: 'assets/apps/iga/omada.png' },
-        { id: 'one-identity',     label: 'One Identity',     image: 'assets/apps/iga/one-identity.png' },
-        { id: 'radiant-logic',    label: 'Radiant Logic',    image: 'assets/apps/iga/radiant-logic.png' },
-        { id: 'cyberark',         label: 'CyberArk',         image: 'assets/apps/iga/cyberark.png' },
-        { id: 'microsoft',        label: 'Microsoft',        image: 'assets/apps/iga/microsoft.png' },
-        { id: 'okta',             label: 'Okta',             image: 'assets/apps/iga/okta.png' }
-      ] },
-    { id: 'o365', label: 'Office 365',       icon: 'grid',        image: 'assets/apps/office-365.svg' },
-    { id: 'ad',   label: 'Active Directory', icon: 'network',
-      /* Optional: the directory / identity provider used (JML Workflow).
-         The application stays "Active Directory". */
-      solutions: [
-        { id: 'entra-id',              label: 'Microsoft Entra ID',    image: 'assets/apps/ad/microsoft-entra-id.svg' },
-        { id: 'okta',                  label: 'Okta',                  image: 'assets/apps/ad/okta.png' },
-        { id: 'google-cloud-identity', label: 'Google Cloud Identity', image: 'assets/apps/ad/google-cloud-identity.png' },
-        { id: 'aws',                   label: 'AWS',                   image: 'assets/apps/ad/aws.png' }
-      ] },
-    { id: 'mail', label: 'Mail Address',     icon: 'mail',        image: 'assets/apps/outlook.png' },
-    { id: 'card', label: 'Access card',      icon: 'idCard' }
+    { id: 'sirh', label: 'SIRH',             category: 'hris',  icon: 'database' },
+    { id: 'iga',  label: 'IGA tool',         category: 'iga',   icon: 'shieldCheck' },
+    { id: 'ad',   label: 'Active Directory', category: 'ad',    icon: 'network' },
+    { id: 'o365', label: 'Office 365',       category: 'other', categoryLabel: 'Collaboration',   icon: 'grid',   image: 'assets/apps/office-365.svg' },
+    { id: 'mail', label: 'Mail Address',     category: 'other', categoryLabel: 'Messaging',       icon: 'mail',   image: 'assets/apps/outlook.png' },
+    { id: 'card', label: 'Access card',      category: 'other', categoryLabel: 'Physical access', icon: 'idCard' }
+  ],
+
+  /* ---------- Connectors (JML Workflow) ----------
+   * Logical blocks the user drags into a workflow. Visual modelling only:
+   * nothing is executed or validated.
+   * `hasDescription`: the block carries a short, optional description.
+   */
+  connectors: [
+    { id: 'and',     label: 'AND',     icon: 'split',  hint: 'All branches apply' },
+    { id: 'or',      label: 'OR',      icon: 'branch', hint: 'Alternative branches' },
+    { id: 'while',   label: 'WHILE',   icon: 'repeat', hint: 'Repeats while a condition holds', hasDescription: true,
+      placeholder: 'e.g. While the employee remains on long-term leave' },
+    { id: 'trigger', label: 'TRIGGER', icon: 'bell',   hint: 'Starts on an event', hasDescription: true,
+      placeholder: 'e.g. Contract end date reached' }
   ],
 
   /* ---------- Transitions (arrow types) ---------- */
