@@ -72,6 +72,14 @@ Ces fichiers doivent rester dans le même dossier (avec le sous-dossier `assets/
     et le logo de l'application dans le panneau et sur les cartes concernées. Elle est enregistrée dans
     le processus affiché, application par application : deux applications IGA peuvent utiliser deux
     solutions différentes. Une application ajoutée dans l'une de ces catégories propose la même liste ;
+  - **×2** (au survol de *SIRH*, *IGA tool* et *Active Directory*) : crée une nouvelle instance
+    indépendante de la même application (identifiant unique, solution choisie séparément ; la même
+    solution peut être choisie plusieurs fois). Utilisable sans limite. Dans le formulaire d'action, les
+    instances sont distinguées par leur solution (et un numéro si elles sont identiques) ;
+  - **Poubelle** (au survol d'un doer ou d'une application ajoutés par l'utilisateur, y compris une
+    instance créée par ×2) : après confirmation (*Delete Doer?* / *Delete Application?*), l'élément est
+    retiré de la bibliothèque, ainsi que, dans tous les processus, les actions qui l'utilisent et leurs
+    flèches. Les doers et applications standards n'ont pas de poubelle ;
   - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Seuls les connecteurs se glissent dans le
     workflow (ou s'ajoutent au centre de la vue par clic / Entrée). Ce sont des blocs autonomes, comme
     *Start* / *END* : déplaçables, supprimables, reliés par les flèches existantes (plusieurs entrées et
@@ -130,7 +138,8 @@ Les doers et applications ajoutés par l'utilisateur sont communs à tous les pr
 ```js
 // localStorage['igaTools.jml.library.v1']
 { doers: [ { id: 'doer-…', label, icon } ],
-  apps:  [ { id: 'app-…', label, category, categoryLabel, icon, image? } ] }
+  apps:  [ { id: 'app-…', label, category, categoryLabel, icon, image? },
+           { id: 'app-…', label: 'IGA tool', category: 'iga', icon, base: 'iga' } ] }   // instance créée par ×2
 ```
 
 Les anciennes applications « Other » enregistrées dans un workflow (`customApps`) y sont migrées
