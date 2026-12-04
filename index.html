@@ -202,9 +202,39 @@ button, input, select { font: inherit; color: inherit; }
 .part-tab-state { position: relative; }
 .part-tab-done { position: absolute; right: -5px; bottom: -5px; width: 15px; height: 15px; border-radius: 50%; background: var(--success); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
 .part-tab-done .ico { width: 9px; height: 9px; stroke-width: 3.5; }
-.completed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.completed-list li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--success-bg); color: #0e5a2a; font-size: 15px; }
-.completed-list li .ico { width: 22px; height: 22px; color: var(--success); }
+/* JML Workflow banner: editable process name + navigation between processes */
+.jml-banner .instruction-inner { align-items: center; }
+.jml-banner .instruction-text { display: grid; gap: 2px; }
+.process-name { position: relative; display: block; max-width: 520px; }
+.process-name input {
+  width: 100%; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff;
+  background: transparent; border: 1px dashed transparent; border-radius: 8px; padding: 2px 34px 2px 8px; margin-left: -9px;
+  transition: background-color .15s, border-color .15s;
+}
+.process-name input::placeholder { color: #cdb9f5; font-weight: 600; }
+.process-name input:hover { border-color: rgba(255,255,255,.4); }
+.process-name input:focus { outline: none; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.7); box-shadow: none; }
+.process-name-ico { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #d9c8ff; pointer-events: none; }
+.process-nav { display: flex; align-items: center; flex: 0 1 auto; max-width: 60%; min-width: 0; }
+.process-tabs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+.process-tabs li { min-width: 0; }
+.process-tab { max-width: 240px; }
+.process-tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.process-add {
+  flex: none; width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; padding: 0;
+  color: #fff; background: rgba(255,255,255,.08); border: 1px dashed rgba(255,255,255,.5); transition: background-color .15s;
+}
+.process-add:hover { background: rgba(255,255,255,.2); }
+.process-add .ico { width: 20px; height: 20px; }
+/* JML Workflow: the side panel only holds the legend (doers, applications, transitions) */
+.jml .ex-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); }
+.help-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+.help-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; row-gap: 2px; color: var(--ink-2); }
+.help-steps li::before {
+  content: counter(step); grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--primary-50); color: var(--primary-700); font-weight: 700; font-size: 13px;
+}
+.help-steps strong { color: var(--ink); }
 
 .ex-layout {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr); gap: 20px;
@@ -255,7 +285,6 @@ button, input, select { font: inherit; color: inherit; }
   box-shadow: inset 0 1px 3px rgba(29,22,48,.04);
 }
 .canvas.is-panning { cursor: grabbing; }
-.canvas.is-correction { background-color: #f7fcf9; }
 .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .edges { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 .edges .edge-hit { pointer-events: stroke; cursor: pointer; }
@@ -292,7 +321,6 @@ span.edge-badge { cursor: default; }
 .node--fixed .node-icon .ico { width: 18px; height: 18px; }
 .node--fixed .lock { position: absolute; right: 8px; top: 6px; opacity: .65; }
 .node--fixed .lock .ico { width: 12px; height: 12px; }
-.node--and .node-icon .ico { transform: rotate(180deg); }
 .ports { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
 .ports--top { top: 0; }
 .ports--bottom { bottom: 0; }
@@ -313,8 +341,6 @@ span.edge-badge { cursor: default; }
 .node--action.in-manual .card { border-top-color: var(--manual); }
 .node--action.in-automatic .card { border-top-color: var(--auto); }
 .node--action.is-isolated .card { border-style: dashed; border-top-style: solid; background: #fdfcff; }
-.node--action.has-issue .card { border-color: var(--warning-line); box-shadow: 0 0 0 3px #ffe2b3, var(--shadow); }
-.node--fixed.has-issue { box-shadow: 0 0 0 4px #ffc56b, var(--shadow); }
 .card { position: relative; }
 /* Edit / delete buttons float in the top-right corner (no transition label above the name) */
 .card-head { position: absolute; top: -15px; right: 10px; z-index: 5; display: flex; align-items: center; gap: 6px; }
@@ -326,7 +352,6 @@ span.edge-badge { cursor: default; }
 .incoming--manual { background: var(--manual-bg); color: var(--manual); }
 .incoming--automatic { background: var(--auto-bg); color: var(--auto); }
 .incoming--none { background: #f1f0f5; color: var(--muted); }
-.incoming--required { background: var(--primary-50); color: var(--primary-700); }
 .card-tools { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow-sm); padding: 1px; }
 .node--action:hover .card-tools, .node--action:focus-within .card-tools, .node--action:focus .card-tools { opacity: 1; }
 @media (hover: none) { .card-tools { opacity: 1; } }
@@ -342,21 +367,6 @@ span.edge-badge { cursor: default; }
 .meta-ico .ico { width: 14px; height: 14px; }
 .meta-ico--app { background: #eef2ff; color: #3343a8; }
 .meta-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; width: 34px; flex: none; }
-.card-issue {
-  display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600;
-  background: var(--warning-bg); color: #7a3a04; border-top: 1px solid #f6d29e;
-}
-.card-issue .ico { width: 14px; height: 14px; }
-.card-status { display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; border-top: 1px solid; }
-.card-status .ico { width: 14px; height: 14px; }
-.card-status--ok { background: var(--success-bg); color: var(--success); border-color: #bfe5cb; }
-.card-status--partial { background: var(--warning-bg); color: #7a3a04; border-color: #f6d29e; }
-.card-status--missing { background: #fdecec; color: var(--danger); border-color: #f6c4c4; }
-.node--expected .card { border-color: #7fcf9b; border-style: solid; }
-.node--expected .card-head .expected-tag {
-  font-size: 10.5px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: .04em; background: #fff; padding: 1px 6px; border-radius: 999px;
-}
-.node--readonly { cursor: default; }
 
 /* Handles under nodes */
 .handle { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; margin-top: 14px; z-index: 4; }
@@ -412,7 +422,6 @@ span.edge-badge { cursor: default; }
 }
 .trans-opt--manual:hover, .trans-opt--manual:focus-visible { border-color: var(--manual); background: var(--manual-bg); }
 .trans-opt--automatic:hover, .trans-opt--automatic:focus-visible { border-color: var(--auto); background: var(--auto-bg); }
-.handle--side { left: 100%; top: 50%; transform: translateY(-50%); margin: 0 0 0 16px; flex-direction: column; align-items: flex-start; gap: 6px; }
 .pill {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
   background: var(--surface); color: var(--primary-700); border: 1.5px dashed var(--primary-200);
@@ -422,7 +431,6 @@ span.edge-badge { cursor: default; }
 .pill:hover { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
 .pill[aria-disabled="true"] { color: #6f6a82; border-color: #d3cfdf; background: #f6f5f9; }
 .pill .ico { width: 16px; height: 16px; }
-.pill-count { font-size: 11px; background: var(--primary-50); color: var(--primary-700); padding: 1px 6px; border-radius: 999px; }
 .round-btn {
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   background: var(--surface); color: var(--primary); border: 2px solid var(--primary); cursor: pointer;
@@ -436,9 +444,6 @@ span.edge-badge { cursor: default; }
 }
 .link-btn:hover { color: var(--primary-700); border-color: var(--primary-200); background: var(--primary-50); }
 .link-btn .ico { width: 15px; height: 15px; }
-.and-hint { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
-.and-hint .ico { width: 13px; height: 13px; }
-.handle-row { display: flex; gap: 6px; align-items: center; }
 
 /* Canvas overlays */
 .canvas-controls {
@@ -479,19 +484,6 @@ span.edge-badge { cursor: default; }
 .legend-item .custom { font-size: 10px; font-weight: 700; color: var(--primary-700); background: var(--primary-50); padding: 0 6px; border-radius: 999px; text-transform: uppercase; margin-left: auto; }
 .arrow-sample { width: 52px; height: 16px; flex: none; }
 .legend-sub { font-size: 12px; color: var(--muted); display: block; font-weight: 400; }
-.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.checklist li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); }
-.checklist li .ico { width: 18px; height: 18px; margin-top: 1px; color: #a7a2b8; }
-.checklist li.is-ok { color: var(--ink); }
-.checklist li.is-ok .ico { color: var(--success); }
-.progress { height: 6px; background: #eeecf3; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
-.progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), #7c4ae0); border-radius: 999px; transition: width .3s; }
-.tips { font-size: 13px; color: var(--ink-2); }
-.tips summary { cursor: pointer; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 8px; border-radius: 6px; }
-.tips summary::-webkit-details-marker { display: none; }
-.tips summary .chev { margin-left: auto; transition: transform .2s; }
-.tips[open] summary .chev { transform: rotate(180deg); }
-.tips ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; }
 kbd { font-family: inherit; font-size: 11px; font-weight: 700; background: #f1f0f5; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
 
 /* =====================================================================
@@ -560,12 +552,6 @@ fieldset.field > legend { margin-bottom: 6px; }
 .context-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); background: #f6f5fa; border-radius: 10px; padding: 8px 12px; }
 .context-line .ico { width: 15px; height: 15px; color: var(--primary); }
 .context-line strong { color: var(--ink); }
-.feedback-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.feedback-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #fffaf2; border: 1px solid #f6dcb4; }
-.feedback-list li .ico { color: var(--warning); margin-top: 2px; }
-.feedback-list .fb-body { flex: 1; display: grid; gap: 2px; }
-.feedback-list .fb-msg { font-weight: 600; color: #4f2703; font-size: 14px; }
-.feedback-list .fb-target { font-size: 12.5px; color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .stat { background: #f6f5fa; border-radius: 12px; padding: 12px; text-align: center; }
 .stat strong { display: block; font-size: 24px; color: var(--primary-700); line-height: 1.2; }
@@ -722,65 +708,6 @@ fieldset.field > legend { margin-bottom: 6px; }
 
 
 /* =====================================================================
-   EXERCISE 1 – COMPARISON WITH THE PROPOSED CORRECTION
-   ===================================================================== */
-.ex-layout.is-comparing { grid-template-columns: minmax(0, 1fr); }
-.ex-layout.is-comparing .panel, .ex-layout.is-comparing #canvas { display: none; }
-.compare { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.cmp-summary {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow-sm); font-size: 13px; color: var(--ink-2);
-}
-.cmp-summary strong { color: var(--ink); }
-.cmp-chips, .cmp-legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.cmp-legend { margin-left: auto; color: var(--muted); }
-.cmp-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1.5px solid transparent; }
-.cmp-chip .ico { width: 14px; height: 14px; }
-.cmp-chip--ok { background: var(--success-bg); color: var(--success); }
-.cmp-chip--diff { background: #fff1dc; color: #8a4b00; }
-.cmp-chip--missing { background: #fff; color: #8a4b00; border-style: dashed; border-color: #e8a33d; }
-.cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-.cmp-pane { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
-.cmp-pane--ref { border-color: #d6c4f7; }
-.cmp-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
-.cmp-pane--ref .cmp-head { background: var(--primary-50); }
-.cmp-head h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.cmp-head h2 .ico { width: 18px; height: 18px; color: var(--primary); }
-.cmp-head p { font-size: 13px; color: var(--ink-2); }
-.cmp-head .cmp-note { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; }
-.cmp-head .cmp-note .ico { width: 14px; height: 14px; margin-top: 2px; flex: none; }
-.cmp-body {
-  position: relative; overflow: auto; height: 520px; background-color: #fcfcfe;
-  background-image: radial-gradient(circle, #d4cfe2 1.1px, transparent 1.2px); background-size: 20px 20px;
-}
-.cmp-sizer { position: relative; }
-.cmp-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.cmp-world .node, .cmp-world .node--action { cursor: default; }
-.cmp-f { position: relative; }
-.card-title.cmp-f { display: flex; gap: 6px; align-items: flex-start; }
-.card-title.cmp-f .cmp-text { flex: 1; }
-.card-meta li.cmp-f { border-radius: 6px; padding: 2px 4px; margin: 0 -4px; }
-.cmp-ok { background: #e7f6ec; }
-.cmp-diff { background: #fff1dc; }
-.cmp-mark { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; margin-left: auto; }
-.cmp-mark .ico { width: 11px; height: 11px; stroke-width: 3; }
-.cmp-mark--ok { background: var(--success); color: #fff; }
-.cmp-mark--diff { background: #e8a33d; color: #fff; }
-.cmp-card--ok .card { border-color: #86cfa0; box-shadow: 0 0 0 2px #d3f0dc, var(--shadow); }
-.cmp-card--partial .card { border-color: #f0b25a; box-shadow: 0 0 0 2px #ffe7c2, var(--shadow); }
-.cmp-card--extra .card, .cmp-card--missing .card { border: 2px dashed #e8a33d; box-shadow: none; }
-.cmp-card--missing .card { background: #fffaf2; }
-.cmp-num {
-  position: absolute; top: -11px; left: -11px; z-index: 6; min-width: 24px; height: 24px; border-radius: 999px; padding: 0 6px;
-  background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; box-shadow: var(--shadow-sm);
-}
-.card-status--diff { background: #fff4e0; color: #7a3a04; border-color: #f6d29e; }
-.card-note { display: flex; gap: 6px; align-items: center; padding: 6px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid #efedf4; background: #fbfafd; }
-.card-note .ico { width: 13px; height: 13px; }
-@media (max-width: 900px) { .cmp-grid { grid-template-columns: minmax(0, 1fr); } .cmp-legend { margin-left: 0; } }
-
-
-/* =====================================================================
    EXERCISE 2 – fixed table, two successive parts
    ===================================================================== */
 .x2-board {
@@ -859,7 +786,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 1100px) { .x2-table { grid-template-columns: minmax(180px, 1fr) minmax(250px, 1.5fr) minmax(300px, 2fr); } }
 
 
-/* Exercise 1 work sheet (delimited, adaptive): a single white dotted background everywhere;
+/* JML Workflow work sheet (delimited, adaptive): a single white dotted background everywhere;
    the sheet itself is invisible, it only defines the limits of the view and of the steps. */
 .ws-sheet { position: absolute; z-index: 0; pointer-events: none; }
 
@@ -953,6 +880,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
    ===================================================================== */
 @media (max-width: 1100px) {
   .ex-layout { grid-template-columns: 1fr; }
+  .jml .ex-layout { grid-template-columns: 1fr; }
   .panel { position: static; max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .canvas { height: 68vh; }
 }
@@ -968,6 +896,9 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
   .instruction { padding: 16px; }
   .instruction-inner { flex-wrap: wrap; }
   .part-tabs { flex-direction: row; flex-wrap: wrap; width: 100%; }
+  .process-nav { max-width: none; width: 100%; }
+  .process-tabs { justify-content: flex-start; }
+  .process-name input { font-size: 18px; }
   .ex-layout { padding: 16px; }
   .grid-2, .choices { grid-template-columns: 1fr; }
   .check-hint, .canvas-hint { display: none; }
@@ -991,11 +922,10 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <dialog class="dialog" id="dialog"></dialog>
 <div class="toast-region" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
-<!-- Configuration files (catalog and expected answer) -->
-<!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js,
-     correction.js or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04b"></script>
-<script src="correction.js?v=2026-12-04"></script>
+<!-- Configuration files (catalog and Exercise 2 data) -->
+<!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
+     or exercise2-data.js change (see README). -->
+<script src="config.js?v=2026-12-04c"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
 <script>
@@ -1006,46 +936,19 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
    1. CONFIGURATION
    ===================================================================== */
 const CFG = window.IGA_CONFIG;
-const EX = CFG && CFG.exercise1;
-const PARTS = EX ? EX.parts : [];
-/* Current part of the exercise: all components below read PART / CORR,
-   so the same engine serves "Employee arrival" and "Employee departure". */
-let PART = null;
-let CORR = null;
-const solutionOf = part => (window.IGA_CORRECTION && window.IGA_CORRECTION[part.solutionKey]) || null;
-const partById = id => PARTS.find(p => p.id === id);
-function setPart(id) {
-  PART = partById(id) || PARTS[0];
-  CORR = solutionOf(PART);
-}
-const startLabel = () => (PART ? PART.startLabel : 'The start step');
+const JML = (CFG && CFG.jml) || {};
+const startLabel = () => JML.startLabel || 'Start';
 const GRID = 20;          // visual grid
 const SNAP = 10;          // magnetic snapping step
 const CENTER_X = 420;     // horizontal axis of the default workflow
 const DEFAULT_SIZE = { fixed: { w: 220, h: 56 }, action: { w: 260, h: 124 } };
-const MAX_BRANCHES = 3;
 const MSG = {
-  maxBranches: 'You can add a maximum of three branches after the AND node.',
   self: 'An action cannot be connected to itself.',
   fromEnd: 'The END node cannot have outgoing connections.',
   get toStart() { return startLabel() + ' cannot have incoming connections.'; },
   duplicate: 'These two steps are already connected.',
   loop: 'This connection would create a loop in the workflow.',
-  get startOnce() { return startLabel() + ' can only lead to one action.'; },
-  andToEnd: 'Each AND branch must contain at least one action before END.',
-  required: 'This action starts the workflow and cannot be deleted.',
-  // Pedagogical feedback
-  missing: 'One or more actions are missing.',
-  extra: 'This action does not seem to match an expected step. Check its name.',
-  extraGlobal: 'Some actions do not match the expected process.',
-  app: 'Check the application associated with this action.',
-  doer: 'Check the doer associated with this action.',
-  transition: 'Check the transition type.',
-  placement: 'Check where this action is placed in the workflow.',
-  andPosition: 'Check whether this action happens before or after the AND node.',
-  andBranch: 'One of the AND branches is incomplete.',
-  andParent: 'Check which action leads to the AND node.',
-  notToEnd: 'Some actions are not connected to the END node.'
+  get startOnce() { return startLabel() + ' can only lead to one action.'; }
 };
 
 /* =====================================================================
@@ -1118,73 +1021,66 @@ const snap = v => Math.round(v / SNAP) * SNAP;
 /* =====================================================================
    3. STATE & PERSISTENCE
    ===================================================================== */
+/* JML processes: the user creates as many processes as needed. The list
+   (id + name) is stored under JML_INDEX_KEY; the workflow of each process is
+   stored separately (processKey), so every process has its own content. */
+const JML_INDEX_KEY = 'igaTools.jml.processes.v1';
+const processKey = id => 'igaTools.jml.process.' + id + '.v1';
+const defaultProcessName = () => JML.defaultProcessName || 'Untitled process';
+function loadProcesses() {
+  try {
+    const list = JSON.parse(localStorage.getItem(JML_INDEX_KEY));
+    if (Array.isArray(list)) return list.filter(p => p && typeof p.id === 'string');
+  } catch (e) { /* ignore */ }
+  return [];
+}
+let PROCESSES = [];
+function saveProcesses() {
+  try { localStorage.setItem(JML_INDEX_KEY, JSON.stringify(PROCESSES)); } catch (e) { /* storage unavailable: keep working in memory */ }
+}
+const processById = id => PROCESSES.find(p => p.id === id);
+const processName = p => (p && p.name && p.name.trim()) || defaultProcessName();
+/** New process with a blank workflow; returns it. */
+function createProcess() {
+  const names = new Set(PROCESSES.map(processName));
+  const base = defaultProcessName();
+  let name = base, n = 1;
+  while (names.has(name)) name = base + ' ' + (++n);
+  const proc = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name };
+  PROCESSES.push(proc);
+  saveProcesses();
+  try { localStorage.setItem(processKey(proc.id), JSON.stringify(initialState())); } catch (e) { /* ignore */ }
+  return proc;
+}
+/** Blank workflow: the start block and the END block. */
 function initialState() {
-  const fa = PART.firstAction;
   return {
-    version: 1,
+    version: 2,
     nodes: {
       start: { id: 'start', type: 'start', x: CENTER_X - 110, y: 40 },
-      a1: { id: 'a1', type: 'action', x: CENTER_X - 130, y: 160, name: fa.name, doer: fa.doer || '', app: fa.application || '', required: true },
-      end: { id: 'end', type: 'end', x: CENTER_X - 110, y: 520 }
+      end: { id: 'end', type: 'end', x: CENTER_X - 110, y: 360 }
     },
-    edges: [{ id: 'e1', from: 'start', to: 'a1', type: fa.transition || null, locked: true }],
+    edges: [],
     customApps: [],
-    attempts: 0,
-    solved: false,
-    feedback: null,
     view: null,
-    seq: 2,
-    firstActionCfg: Object.assign({}, fa)
+    seq: 1
   };
 }
-/* A trainer may update the pre-filled action in config.js after participants
-   have started. Saved progress must not hide that update: every field that is
-   still empty, or still equal to the previous configuration, takes the new
-   configured value. Fields the participant changed themselves are kept. */
-function syncFirstAction(s, part) {
-  const cfg = part.firstAction || {};
-  const old = s.firstActionCfg || {};
-  const a1 = Object.values(s.nodes).find(n => n.required);
-  if (a1) {
-    [['name', 'name'], ['doer', 'doer'], ['app', 'application']].forEach(([f, c]) => {
-      if (cfg[c] && (!a1[f] || a1[f] === old[c])) a1[f] = cfg[c];
-    });
-    const e = s.edges.find(x => x.from === 'start' && x.to === a1.id);
-    if (e && cfg.transition && (!e.type || e.type === old.transition)) e.type = cfg.transition;
-  }
-  s.firstActionCfg = Object.assign({}, cfg);
-  return s;
-}
-/* The AND block was removed from Exercise 1. Progress saved before keeps the
-   participant's work: each step that led to AND is connected to each step that
-   followed it (with the transition that left AND), then the AND block is removed. */
-function removeAndNode(s) {
-  if (!s.nodes.and) return s;
-  const ins = s.edges.filter(e => e.to === 'and'), outs = s.edges.filter(e => e.from === 'and');
-  s.edges = s.edges.filter(e => e.to !== 'and' && e.from !== 'and');
-  let n = 0;
-  ins.forEach(i => outs.forEach(o => {
-    if (i.from === o.to || s.edges.some(e => e.from === i.from && e.to === o.to)) return;
-    s.edges.push({ id: 'em' + (++n) + '-' + (s.seq || 0), from: i.from, to: o.to, type: o.type || i.type || null });
-  }));
-  delete s.nodes.and;
-  if (s.feedback && s.feedback.nodes) delete s.feedback.nodes.and;
-  return s;
-}
-function loadState(part) {
+function loadState(proc) {
   try {
-    const raw = localStorage.getItem((part || PART).storageKey);
+    const raw = localStorage.getItem(processKey((proc || PROC).id));
     if (!raw) return null;
     const s = JSON.parse(raw);
-    if (!s || s.version !== 1 || !s.nodes || !s.nodes.start || !s.nodes.end || !Array.isArray(s.edges)) return null;
-    return syncFirstAction(removeAndNode(s), part || PART);
+    if (!s || s.version !== 2 || !s.nodes || !s.nodes.start || !s.nodes.end || !Array.isArray(s.edges)) return null;
+    return s;
   } catch (e) { return null; }
 }
 function saveState() {
-  try { localStorage.setItem(PART.storageKey, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep working in memory */ }
+  try { localStorage.setItem(processKey(PROC.id), JSON.stringify(S)); } catch (e) { /* storage unavailable: keep working in memory */ }
 }
-let S = null;   // state of the current part (set when the part is opened)
-const UI = { mode: 'mine', correction: null, tipsOpen: false, relinkEdge: null, autoFit: true, solMenu: null };
+let PROC = null;   // process currently displayed
+let S = null;      // workflow of the current process
+const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false };
 
 /* =====================================================================
    4. CATALOG HELPERS
@@ -1202,8 +1098,8 @@ function appIcon(app) {
   return icon(app ? app.icon : 'package');
 }
 /* Optional product chosen for an application with `solutions` (IGA tool -> SailPoint…).
-   Chosen from the Applications panel; one choice for the whole Exercise 1 (Parts 1 and 2). */
-const SOLUTION_KEY = 'cyberAcademy.iga.exercise1.solutions.v1';
+   Chosen from the Applications panel; one choice shared by all JML processes. */
+const SOLUTION_KEY = 'igaTools.jml.solutions.v1';
 function loadSolutions() { try { return JSON.parse(localStorage.getItem(SOLUTION_KEY)) || {}; } catch (e) { return {}; } }
 function chosenSolution(appId) {
   const a = appById(appId);
@@ -1226,7 +1122,6 @@ function appDisplay(n) {
 function nodeLabel(n) {
   if (!n) return '';
   if (n.type === 'start') return startLabel();
-  if (n.type === 'and') return 'AND';
   if (n.type === 'end') return 'END';
   return n.name || 'Untitled action';
 }
@@ -1249,8 +1144,6 @@ function reachable(from, blocked, g) {
   }
   return seen;
 }
-const isAfterAnd = id => reachable('and').has(id);
-const actionCount = () => Object.values(S.nodes).filter(n => n.type === 'action').length;
 
 /** Checks whether a connection from -> to is allowed. */
 function canConnect(from, to, ignoreEdgeId) {
@@ -1267,397 +1160,14 @@ function canConnect(from, to, ignoreEdgeId) {
   return { ok: true };
 }
 
-/** Structural completeness (unlocks "Check answer"). */
-function structuralStatus() {
-  const actions = Object.values(S.nodes).filter(n => n.type === 'action');
-  const fromStart = reachable('start');
-  const startOk = outEdges('start').length > 0;
-  const fieldsOk = actions.every(a => (a.name || '').trim() && a.doer && a.app);
-  const connectedOk = actions.every(a => fromStart.has(a.id) && outEdges(a.id).length > 0);
-  // Every step reached from the start leads somewhere, and the workflow reaches END.
-  const endOk = fromStart.has('end') && Array.from(fromStart).every(id => id === 'end' || outEdges(id).length > 0);
-  const items = [
-    { ok: startOk, label: startLabel() + ' is connected to the first action' },
-    { ok: fieldsOk && actions.length > 0, label: 'Every action has a name, a doer and an application' },
-    { ok: endOk, label: 'The workflow is connected to the END node' },
-    { ok: connectedOk, label: 'No action is isolated or left without a next step' }
-  ];
-  return { items, done: items.filter(i => i.ok).length, complete: items.every(i => i.ok) };
-}
-
-/* =====================================================================
-   6. ANSWER GRADING
-   ===================================================================== */
-const DEFAULT_IGNORED = ['the', 'a', 'an', 'of', 'in', 'to', 'for', 'is', 'and', 'with', 'by', 'their', 'his', 'her'];
+/** Text normalised for comparisons (custom application names). */
 function normalize(s) {
-  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/['’`]s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 }
-function stem(t) { return t.length > 4 ? t.replace(/(ing|ed|es|s)$/, '') : t; }
-function tokens(s, ignored) { return normalize(s).split(' ').filter(t => t && !ignored.has(t)).map(stem); }
-function levenshtein(a, b) {
-  if (a === b) return 0;
-  const m = a.length, n = b.length;
-  if (!m) return n; if (!n) return m;
-  let prev = Array.from({ length: n + 1 }, (_, i) => i);
-  for (let i = 1; i <= m; i++) {
-    const cur = [i];
-    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return prev[n];
-}
-const levRatio = (a, b) => (!a.length && !b.length) ? 1 : 1 - levenshtein(a, b) / Math.max(a.length, b.length);
-const tokenEq = (a, b) => a === b || (a.length >= 5 && b.length >= 5 && levRatio(a, b) >= 0.8);
-function diceTokens(ta, tb) {
-  if (!ta.length || !tb.length) return 0;
-  const used = new Set(); let hits = 0;
-  ta.forEach(t => { const j = tb.findIndex((u, k) => !used.has(k) && tokenEq(t, u)); if (j >= 0) { used.add(j); hits++; } });
-  return (2 * hits) / (ta.length + tb.length);
-}
-/** Similarity 0..1 between a participant wording and an expected step. */
-function nameScore(input, step, ignored) {
-  const ni = normalize(input);
-  if (!ni) return 0;
-  const ti = tokens(input, ignored);
-  let best = 0;
-  [step.name].concat(step.acceptedVariants || []).forEach(c => {
-    const nc = normalize(c);
-    if (ni === nc) { best = 1; return; }
-    best = Math.max(best, diceTokens(ti, tokens(c, ignored)), levRatio(ni, nc));
-  });
-  if (Array.isArray(step.keywords) && step.keywords.length) {
-    const all = step.keywords.every(group => (Array.isArray(group) ? group : [group])
-      .some(k => { const sk = stem(normalize(k)); return ti.some(t => tokenEq(t, sk)); }));
-    if (all) best = Math.max(best, 0.95);
-  }
-  return best;
-}
-const matchesId = (actual, expected) => expected == null || (Array.isArray(expected) ? expected : [expected]).some(x => {
-  if (x === actual) return true;
-  const app = appById(actual);   // custom apps can be referenced by their label
-  return app && normalize(app.label) === normalize(x);
-});
-function correctionConfigured() {
-  return !!(CORR && Array.isArray(CORR.steps) && CORR.steps.length &&
-    CORR.steps.every(s => !s.todo && s.name && !/^\s*todo/i.test(s.name)));
-}
-
-/** Compares the participant workflow with the configured correction. */
-function grade() {
-  const nm = CORR.nameMatching || {};
-  const threshold = nm.threshold != null ? nm.threshold : 0.72;
-  const ignored = new Set((nm.ignoredWords || DEFAULT_IGNORED).map(normalize));
-  const steps = CORR.steps;
-  const actions = Object.values(S.nodes).filter(n => n.type === 'action');
-
-  // 1. Pair participant actions with expected steps (best scores first).
-  const pairs = [];
-  actions.forEach(a => steps.forEach(s => {
-    const sc = nameScore(a.name, s, ignored);
-    if (sc >= threshold) pairs.push({ a: a.id, s: s.id, sc, rank: sc + (matchesId(a.doer, s.doer) ? .03 : 0) + (matchesId(a.app, s.application) ? .03 : 0) });
-  }));
-  pairs.sort((p, q) => q.rank - p.rank);
-  const a2s = {}, s2a = {};
-  pairs.forEach(p => { if (!a2s[p.a] && !s2a[p.s]) { a2s[p.a] = p.s; s2a[p.s] = p.a; } });
-
-  const nodeIssues = {}, globals = [];
-  const add = (id, msg) => { (nodeIssues[id] = nodeIssues[id] || []); if (!nodeIssues[id].includes(msg)) nodeIssues[id].push(msg); };
-  const addGlobal = msg => { if (!globals.includes(msg)) globals.push(msg); };
-  const keyOf = id => id === 'start' ? 'START' : id === 'and' ? 'AND' : (a2s[id] || '?');
-  const isLeaf = s => !steps.some(o => o.parent === s.id) && !(CORR.andNode && CORR.andNode.parent === s.id);
-  const stepState = {};
-
-  // 2. Missing / extra actions.
-  const missing = steps.filter(s => !s2a[s.id]);
-  if (missing.length) addGlobal(MSG.missing);
-  const extras = actions.filter(a => !a2s[a.id]);
-  extras.forEach(a => add(a.id, MSG.extra));
-  if (extras.length) addGlobal(MSG.extraGlobal);
-
-  // 3. Check each matched action.
-  steps.forEach(s => {
-    const id = s2a[s.id];
-    if (!id) { stepState[s.id] = 'missing'; return; }
-    const a = S.nodes[id];
-    if (!matchesId(a.doer, s.doer)) add(id, MSG.doer);
-    if (!matchesId(a.app, s.application)) add(id, MSG.app);
-    const parents = inEdges(id).map(e => ({ key: keyOf(e.from), e }));
-    let placementWrong = false;
-    if (s.parent) {
-      const pe = parents.find(p => p.key === s.parent);
-      if (!pe) { add(id, MSG.placement); placementWrong = true; }
-      else if (s.transition && pe.e.type !== s.transition) add(id, MSG.transition);
-    } else if (s.transition && parents[0] && parents[0].e.type !== s.transition) add(id, MSG.transition);
-    if (s.position && !placementWrong) {
-      const actual = isAfterAnd(id) ? 'after-and' : 'before-and';
-      if (actual !== s.position) add(id, MSG.andPosition);
-    }
-    if (s.transitionToEnd || (isLeaf(s) && s.position === 'after-and')) {
-      const ee = outEdges(id).find(e => e.to === 'end');
-      if (!ee) { add(id, MSG.notToEnd); addGlobal(MSG.notToEnd); }
-      else if (s.transitionToEnd && ee.type !== s.transitionToEnd) add(id, MSG.transition);
-    }
-    stepState[s.id] = nodeIssues[id] ? 'partial' : 'ok';
-  });
-
-  // 4. AND node.
-  if (CORR.andNode && CORR.andNode.parent) {
-    const ins = inEdges('and').map(e => ({ key: keyOf(e.from), e }));
-    const pe = ins.find(p => p.key === CORR.andNode.parent);
-    if (!pe) add('and', MSG.andParent);
-    else if (CORR.andNode.transition && pe.e.type !== CORR.andNode.transition) add('and', MSG.transition);
-  }
-  const branchSteps = steps.filter(s => s.parent === 'AND');
-  if (branchSteps.length) {
-    const inBranch = new Set();
-    const collect = sid => { inBranch.add(sid); steps.filter(o => o.parent === sid).forEach(o => collect(o.id)); };
-    branchSteps.forEach(s => collect(s.id));
-    const incomplete = outEdges('and').length !== branchSteps.length || Array.from(inBranch).some(sid => !s2a[sid]);
-    if (incomplete) { add('and', MSG.andBranch); addGlobal(MSG.andBranch); }
-  }
-
-  const correct = !globals.length && !Object.keys(nodeIssues).length;
-  return { correct, nodeIssues, globals, a2s, s2a, stepState };
-}
-
 
 /* =====================================================================
-   6b. SEMANTIC COMPARISON WITH THE PROPOSED CORRECTION
-   There is no single exact answer: the participant's workflow is compared
-   with ONE proposed workflow, by meaning. Wordings are reduced to
-   "concepts" (English / French synonyms, business verbs, systems), then
-   compared; doer and application are compared separately.
-   ===================================================================== */
-const SEMANTIC_LEXICON = {
-  // Business verbs
-  CREATE: ['create', 'creation', 'created', 'creates', 'creating', 'provision', 'provisioning', 'provisioned', 'generate', 'generated', 'generation', 'setup', 'open', 'opening', 'add', 'added', 'make', 'build', 'issue', 'issued', 'créer', 'creer', 'création', 'crée', 'cree', 'créé', 'générer', 'generer', 'génération', 'généré', 'ouvrir', 'ouverture', 'ajouter', 'ajout', 'provisionner', 'provisionnement', 'fabriquer'],
-  DISABLE: ['disable', 'disabled', 'disabling', 'deactivate', 'deactivated', 'deactivation', 'suspend', 'suspended', 'suspension', 'block', 'blocked', 'lock', 'locked', 'close', 'closed', 'closure', 'désactiver', 'desactiver', 'désactivé', 'desactive', 'désactivation', 'desactivation', 'bloquer', 'bloqué', 'suspendre', 'verrouiller', 'fermer', 'fermeture', 'clôturer', 'cloturer'],
-  DELETE: ['delete', 'deleted', 'deletion', 'remove', 'removed', 'removal', 'erase', 'purge', 'purged', 'revoke', 'revoked', 'revocation', 'withdraw', 'withdrawn', 'supprimer', 'suppression', 'supprimé', 'supprime', 'effacer', 'retirer', 'retrait', 'révoquer', 'revoquer', 'révocation', 'purger'],
-  REACTIVATE: ['reactivate', 'reactivated', 'reactivation', 'restore', 'restored', 'réactiver', 'reactiver', 'réactivation', 'restaurer'],
-  NOTIFY: ['notify', 'notified', 'notification', 'inform', 'informed', 'information', 'alert', 'alerted', 'warn', 'warned', 'send', 'sent', 'sending', 'message', 'notifier', 'notifié', 'informer', 'prévenir', 'prevenir', 'avertir', 'envoyer', 'envoi', 'alerter'],
-  ENTER: ['enter', 'entered', 'entry', 'input', 'register', 'registered', 'registration', 'record', 'recorded', 'fill', 'filled', 'set', 'encode', 'encoded', 'declare', 'declared', 'saisir', 'saisi', 'saisie', 'enregistrer', 'enregistré', 'enregistrement', 'renseigner', 'renseigné', 'inscrire', 'inscrit', 'encoder', 'déclarer', 'declarer'],
-  GET: ['get', 'gets', 'got', 'retrieve', 'retrieved', 'fetch', 'fetched', 'collect', 'collected', 'import', 'imported', 'sync', 'synchronize', 'synchronise', 'synchronized', 'synchronization', 'detect', 'detected', 'receive', 'received', 'récupérer', 'recuperer', 'récupération', 'importer', 'synchroniser', 'synchronisation', 'détecter', 'detecter', 'recevoir', 'remonter', 'remontée'],
-  VERIFY: ['verify', 'verified', 'verification', 'check', 'checked', 'checking', 'control', 'controlled', 'validate', 'validated', 'validation', 'namesake', 'namesakes', 'homonym', 'homonyms', 'duplicate', 'duplicates', 'unique', 'uniqueness', 'vérifier', 'verifier', 'vérification', 'contrôler', 'controler', 'contrôle', 'controle', 'valider', 'homonyme', 'homonymie', 'doublon', 'unicité', 'unicite'],
-  REACH: ['reach', 'reached', 'reaching', 'due', 'expire', 'expired', 'expiration', 'atteindre', 'atteint', 'atteinte', 'échéance', 'echeance'],
-  // People
-  EMPLOYEE: ['employee', 'user', 'staff', 'worker', 'beneficiary', 'person', 'collaborator', 'member', 'employé', 'employe', 'salarié', 'salarie', 'bénéficiaire', 'beneficiaire', 'collaborateur', 'utilisateur', 'agent', 'personne'],
-  NEWCOMER: ['newcomer', 'joiner', 'hire', 'recruit', 'arrivant', 'recrue', 'embauché'],
-  MANAGER: ['manager', 'supervisor', 'boss', 'hierarchy', 'responsable', 'chef', 'hiérarchie', 'hierarchie', 'encadrant'],
-  // Objects
-  ACCOUNT: ['account', 'login', 'compte', 'identifiant'],
-  IDENTITY: ['identity', 'identité', 'identite'],
-  PROFILE: ['profile', 'file', 'profil', 'dossier', 'fiche'],
-  RIGHTS: ['right', 'rights', 'access', 'accesses', 'entitlement', 'permission', 'privilege', 'authorization', 'authorisation', 'habilitation', 'droit', 'droits', 'accès', 'acces', 'autorisation', 'group', 'groupe'],
-  DATE: ['date', 'day', 'deadline', 'jour', 'enddate'],
-  DEPARTURE: ['departure', 'leave', 'leaving', 'left', 'exit', 'offboarding', 'termination', 'end', 'départ', 'depart', 'sortie', 'fin', 'quitter'],
-  ARRIVAL: ['arrival', 'joining', 'onboarding', 'start', 'arrivée', 'arrivee', 'embauche', 'entrée', 'entree', 'intégration', 'integration'],
-  NAMING: ['template', 'format', 'rule', 'convention', 'lastname', 'firstname', 'name', 'nom', 'prénom', 'prenom', 'modèle', 'modele', 'pattern'],
-  // Systems
-  AD: ['ad', 'activedirectory', 'annuaire', 'ldap', 'directory'],
-  AZURE: ['azure', 'entra', 'aad', 'azuread', 'entraid', 'cloud'],
-  O365: ['office', '365', 'office365', 'o365', 'm365', 'microsoft365', 'teams', 'exchange'],
-  MAIL: ['email', 'mail', 'address', 'adresse', 'courriel', 'outlook', 'messagerie', 'mailbox'],
-  BADGE: ['badge', 'card', 'premises', 'building', 'physical', 'door', 'carte', 'locaux', 'bâtiment', 'batiment', 'porte'],
-  IGA: ['iga', 'iam', 'igatool', 'governance', 'gouvernance'],
-  SIRH: ['sirh', 'hris', 'sap', 'wavekeeper', 'workday', 'hrsource', 'payroll', 'paie'],
-  HR: ['hr', 'rh', 'humanresources']
-};
-const SEMANTIC_PHRASES = [
-  ['azure active directory', 'azuread'], ['active directory', 'activedirectory'], ['azure ad', 'azuread'], ['entra id', 'entraid'],
-  ['office 365', 'office365'], ['microsoft 365', 'microsoft365'], ['human resources', 'humanresources'], ['ressources humaines', 'humanresources'],
-  ['hr source', 'hrsource'], ['iga tool', 'igatool'], ['end date', 'enddate'], ['date de fin', 'enddate'], ['e mail', 'email'],
-  ['new employee', 'newcomer'], ['new hire', 'newcomer'], ['new joiner', 'newcomer'], ['nouvel arrivant', 'newcomer'], ['nouveau collaborateur', 'newcomer'],
-  ['set up', 'setup'], ['access card', 'badge'], ['carte d acces', 'badge'], ['last name', 'lastname'], ['first name', 'firstname']
-];
-const SEMANTIC_STOP = new Set(('the a an of in into on to for is are be been was were and or with by from their his her its this that these those at as it after before when then new up about ' +
-  'le la les l un une des du de d en au aux et ou pour par sur dans avec son sa ses leur leurs ce cet cette qui que est sont lors apres avant nouveau nouvelle nouvel s').split(' '));
-const SEMANTIC_WEIGHT = { CREATE: 1.4, DISABLE: 1.4, DELETE: 1.4, REACTIVATE: 1.4, NOTIFY: 1.4, ENTER: 1.4, GET: 1.4, VERIFY: 1.4, REACH: 1.4,
-  AD: 1.2, AZURE: 1.2, O365: 1.2, MAIL: 1.2, BADGE: 1.2, IGA: 1.2, SIRH: 1.2, EMPLOYEE: 0.7, ACCOUNT: 0.7, DATE: 0.8 };
-const SEMANTIC_SYSTEMS = new Set(['AD', 'AZURE', 'O365', 'MAIL', 'BADGE', 'IGA', 'SIRH']);
-function semStem(w) {
-  if (/^\d+$/.test(w) || w.length <= 3) return w;
-  for (const suf of ['ations', 'ation', 'ements', 'ement', 'ions', 'ion', 'ing', 'ies', 'ied', 'ed', 'er', 'es', 's', 'e', 'y']) {
-    if (w.length - suf.length >= 3 && w.endsWith(suf)) return w.slice(0, -suf.length);
-  }
-  return w;
-}
-const semNorm = t => ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim() + ' ';
-const SEMANTIC_INDEX = (() => {
-  const idx = {};
-  Object.keys(SEMANTIC_LEXICON).forEach(c => SEMANTIC_LEXICON[c].forEach(w => {
-    semNorm(w).trim().split(' ').forEach(t => { if (t) (idx[semStem(t)] = idx[semStem(t)] || new Set()).add(c); });
-  }));
-  return idx;
-})();
-/** Concepts (with weights) carried by a wording. */
-function semConcepts(text) {
-  let n = semNorm(text);
-  SEMANTIC_PHRASES.forEach(([a, b]) => { n = n.split(' ' + semNorm(a).trim() + ' ').join(' ' + b + ' '); });
-  const out = new Map();
-  n.trim().split(' ').forEach(t => {
-    if (!t || SEMANTIC_STOP.has(t)) return;
-    const st = semStem(t);
-    const cs = SEMANTIC_INDEX[st];
-    if (cs) cs.forEach(c => out.set(c, SEMANTIC_WEIGHT[c] || 1));
-    else if (t.length > 2) out.set('w:' + st, 0.6);    // unknown word: kept with a low weight
-  });
-  return out;
-}
-/** Similarity of meaning between two wordings (0..1). */
-function semSimilarity(a, b) {
-  const A = semConcepts(a), B = semConcepts(b);
-  if (!A.size || !B.size) return 0;
-  let inter = 0, sa = 0, sb = 0;
-  A.forEach((w, c) => { sa += w; if (B.has(c)) inter += w; });
-  B.forEach(w => { sb += w; });
-  let sim = (2 * inter) / (sa + sb);
-  // Two different systems (e.g. AD vs Office 365) => clearly not the same action.
-  const sysA = [...A.keys()].filter(c => SEMANTIC_SYSTEMS.has(c)), sysB = [...B.keys()].filter(c => SEMANTIC_SYSTEMS.has(c));
-  if (sysA.length && sysB.length && !sysA.some(c => sysB.includes(c))) sim *= 0.55;
-  return sim;
-}
-function stepSimilarity(text, step) {
-  let best = 0;
-  [step.name].concat(step.acceptedVariants || []).forEach(c => { best = Math.max(best, semSimilarity(text, c)); });
-  if (Array.isArray(step.keywords) && step.keywords.length) {
-    const have = semConcepts(text);
-    const all = step.keywords.every(group => (Array.isArray(group) ? group : [group]).some(k => [...semConcepts(k).keys()].some(c => have.has(c))));
-    if (all) best = Math.max(best, 0.9);
-  }
-  return best;
-}
-const firstOf = v => Array.isArray(v) ? v[0] : v;
-const labelOfDoer = id => (doerById(id) || {}).label || id || 'Not set';
-const labelOfApp = id => (appById(id) || {}).label || id || 'Not set';
-
-/** Compares the participant's workflow with the proposed correction. */
-function compareWorkflows() {
-  const m = CORR.matching || {};
-  const thr = m.threshold != null ? m.threshold : 0.5;
-  const thrApp = m.thresholdWithSameApp != null ? m.thresholdWithSameApp : 0.3;
-  const steps = CORR.steps;
-  const actions = Object.values(S.nodes).filter(n => n.type === 'action');
-  const pairs = [];
-  actions.forEach(a => steps.forEach(st => {
-    const sim = stepSimilarity(a.name, st);
-    const appEq = matchesId(a.app, st.application), doerEq = matchesId(a.doer, st.doer);
-    if (sim < thr && !(appEq && sim >= thrApp)) return;
-    pairs.push({ a, st, sim, appEq, doerEq, score: sim + (appEq ? 0.2 : 0) + (doerEq ? 0.1 : 0) });
-  }));
-  pairs.sort((x, y) => y.score - x.score);
-  const user = {}, ref = {};
-  pairs.forEach(p => {
-    if (user[p.a.id] || ref[p.st.id]) return;
-    const res = {
-      status: 'match', name: p.sim >= thr ? 'ok' : 'diff', doer: p.doerEq ? 'ok' : 'diff', app: p.appEq ? 'ok' : 'diff',
-      a: p.a, st: p.st
-    };
-    user[p.a.id] = res; ref[p.st.id] = res;
-  });
-  // numbering follows the order of the proposed correction
-  let num = 0;
-  steps.forEach(st => { if (ref[st.id]) ref[st.id].num = ++num; });
-  actions.forEach(a => { if (!user[a.id]) user[a.id] = { status: 'extra' }; });
-  steps.forEach(st => { if (!ref[st.id]) ref[st.id] = { status: 'missing' }; });
-  const matched = Object.values(ref).filter(r => r.status === 'match');
-  return {
-    user, ref,
-    equivalent: matched.filter(r => r.name === 'ok' && r.doer === 'ok' && r.app === 'ok').length,
-    different: matched.filter(r => !(r.name === 'ok' && r.doer === 'ok' && r.app === 'ok')).length,
-    extra: actions.filter(a => user[a.id].status === 'extra').length,
-    missing: steps.filter(st => ref[st.id].status === 'missing').length,
-    total: steps.length
-  };
-}
-/** Graph of the proposed correction (layout computed when rendered). */
-function buildProposedGraph(cmp) {
-  const nodes = {
-    start: { id: 'start', type: 'start', x: 0, y: 0, readonly: true },
-    end: { id: 'end', type: 'end', x: 0, y: 0, readonly: true }
-  };
-  const key = r => r === 'START' ? 'start' : 'ref-' + r;
-  const edges = [];
-  CORR.steps.forEach(st => {
-    nodes['ref-' + st.id] = { id: 'ref-' + st.id, type: 'action', x: 0, y: 0, name: st.name, doer: firstOf(st.doer), app: firstOf(st.application),
-      note: st.note, readonly: true, cmpSide: 'ref', cmp: cmp.ref[st.id] };
-    (Array.isArray(st.parent) ? st.parent : st.parent ? [st.parent] : []).forEach((pr, i) =>
-      edges.push({ id: 'pe-' + st.id + '-' + i, from: key(pr), to: 'ref-' + st.id, type: st.transition || null }));
-  });
-  const parents = new Set();
-  CORR.steps.forEach(st => (Array.isArray(st.parent) ? st.parent : [st.parent]).forEach(pr => parents.add(pr)));
-  CORR.steps.forEach(st => { if (!parents.has(st.id)) edges.push({ id: 'pe-end-' + st.id, from: 'ref-' + st.id, to: 'end', type: st.transitionToEnd || null }); });
-  return { nodes, edges, readonly: true };
-}
-function buildUserGraph(cmp) {
-  const nodes = {};
-  Object.values(S.nodes).forEach(n => { nodes[n.id] = Object.assign({}, n, { readonly: true, cmpSide: 'user', cmp: n.type === 'action' ? cmp.user[n.id] : null }); });
-  return { nodes, edges: S.edges, readonly: true };
-}
-/** Renders a read-only workflow into a comparison pane, scaled to fit its width. */
-function renderPane(body, g, prefix, autoLayout) {
-  body.innerHTML = '<div class="cmp-sizer"><div class="world cmp-world">' +
-    '<svg class="edges" aria-hidden="true"><defs>' + markerDefs(prefix) + '</defs><g class="cmp-edges"></g></svg>' +
-    '<div class="cmp-nodes"></div><div class="cmp-badges"></div></div></div>';
-  const world = $('.cmp-world', body), box = $('.cmp-nodes', body);
-  box.innerHTML = Object.values(g.nodes).sort((a, b) => a.y - b.y || a.x - b.x).map(n => nodeHTML(n, g, null)).join('');
-  Object.keys(sizes).forEach(k => delete sizes[k]);
-  $$('.node', box).forEach(el => { sizes[el.dataset.id] = { w: el.offsetWidth, h: el.offsetHeight }; });
-  if (autoLayout) {
-    const pos = layeredLayout(g, sizeOf);
-    $$('.node', box).forEach(el => {
-      const ps = pos[el.dataset.id]; if (!ps) return;
-      g.nodes[el.dataset.id].x = ps.x; g.nodes[el.dataset.id].y = ps.y;
-      el.style.left = ps.x + 'px'; el.style.top = ps.y + 'px';
-    });
-  }
-  const mk = edgesMarkup(g, prefix);
-  $('.cmp-edges', body).innerHTML = mk.paths;
-  $('.cmp-badges', body).innerHTML = mk.badges;
-  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-  Object.values(g.nodes).forEach(n => { const z = sizeOf(n); x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + z.w); y2 = Math.max(y2, n.y + z.h); });
-  // Show as much as possible while keeping the text readable (>= 60 %), centred; the pane scrolls vertically.
-  const pad = 28, bw = x2 - x1, bh = y2 - y1;
-  const sc = clamp(Math.min((body.clientWidth - pad * 2) / bw, Math.max((body.clientHeight - pad * 2) / bh, 0.6)), 0.45, 1);
-  const ox = Math.max(pad, (body.clientWidth - bw * sc) / 2);
-  world.style.transform = 'translate(' + (ox - x1 * sc) + 'px,' + (pad - y1 * sc) + 'px) scale(' + sc + ')';
-  const sizer = $('.cmp-sizer', body);
-  sizer.style.width = Math.max(body.clientWidth, bw * sc + pad * 2) + 'px';
-  sizer.style.height = (bh * sc + pad * 2) + 'px';
-}
-function renderCompare() {
-  const box = $('#compare');
-  if (!box || UI.mode !== 'compare') return;
-  const cmp = compareWorkflows();
-  UI.cmp = cmp;
-  const chip = (cls, ic, n, label) => '<span class="cmp-chip cmp-chip--' + cls + '">' + icon(ic) + '<strong>' + n + '</strong> ' + esc(label) + '</span>';
-  $('#cmp-summary').innerHTML =
-    '<div class="cmp-chips">' +
-      chip('ok', 'circleCheck', cmp.equivalent, 'consistent with the proposal') +
-      chip('diff', 'alert', cmp.different, 'with differences') +
-      chip('missing', 'circle', cmp.missing, 'potentially missing') +
-      chip('missing', 'plus', cmp.extra, 'not in the proposal') +
-    '</div>' +
-    '<div class="cmp-legend"><span class="cmp-chip cmp-chip--ok">' + icon('check') + 'Equivalent / consistent</span>' +
-      '<span class="cmp-chip cmp-chip--diff">' + icon('alert') + 'Different from the proposal</span>' +
-      '<span class="cmp-chip cmp-chip--missing">Missing / additional</span></div>';
-  fitWorkspace();
-  renderPane($('#cmp-user'), buildUserGraph(cmp), 'cmpu', true);   // same tidy layout on both sides
-  renderPane($('#cmp-ref'), buildProposedGraph(cmp), 'cmpr', true);
-  // Scroll both panes together (proportionally) so that matching steps stay side by side.
-  const panes = [$('#cmp-user'), $('#cmp-ref')];
-  panes.forEach((pane, i) => {
-    pane.onscroll = () => {
-      if (pane._syncing) { pane._syncing = false; return; }
-      const other = panes[1 - i], max = pane.scrollHeight - pane.clientHeight;
-      other._syncing = true;
-      other.scrollTop = max > 0 ? (pane.scrollTop / max) * (other.scrollHeight - other.clientHeight) : 0;
-    };
-  });
-}
-
-/* =====================================================================
-   7. AUTOMATIC LAYOUT (layered, top-down)
+   6. AUTOMATIC LAYOUT (layered, top-down)
    ===================================================================== */
 function layeredLayout(g, sizeOf) {
   const ids = Object.keys(g.nodes);
@@ -1701,7 +1211,7 @@ function layeredLayout(g, sizeOf) {
 }
 
 /* =====================================================================
-   8. TOASTS
+   7. TOASTS
    ===================================================================== */
 function toast(msg, tone) {
   const region = $('#toasts');
@@ -1715,7 +1225,7 @@ function toast(msg, tone) {
 }
 
 /* =====================================================================
-   9. DIALOG (generic modal built on <dialog>)
+   8. DIALOG (generic modal built on <dialog>)
    ===================================================================== */
 const dlg = $('#dialog');
 let dlgFinish = null;
@@ -1794,7 +1304,7 @@ function arrowSample(type) {
 }
 
 /* =====================================================================
-   10. ACTION MODAL (create / edit)
+   9. ACTION MODAL (create / edit)
    ===================================================================== */
 /* Action form: name, doer and application only. The previous step and the
    transition are chosen when the arrow is drawn (drag, "Add an action",
@@ -1806,7 +1316,7 @@ function openActionModal(opts) {
   const parentId = editing ? (firstIn ? firstIn.from : '') : (opts.parentId || '');
   const transition = editing ? (firstIn ? firstIn.type : '') : (opts.transition || '');
   const apps = allApps();
-  const sugg = EX.actionSuggestions || [];
+  const sugg = JML.actionSuggestions || [];
   const parentNode = S.nodes[parentId];
   const transChip = transition
     ? ' <span class="incoming incoming--' + esc(transition) + '">' + icon(transIcon(transition)) + esc(transShort(transition)) + '</span>'
@@ -1870,7 +1380,6 @@ function openActionModal(opts) {
           if (app === '__other') app = ensureCustomApp(other);
           if (editing) {
             Object.assign(node, { name, doer, app });
-            clearIssues(node.id);
             commit();
             toast('Action updated.', 'success');
           } else {
@@ -1902,7 +1411,7 @@ function newId(prefix) { return prefix + (S.seq++); }
 function placeNew(parentId) {
   const size = { w: DEFAULT_SIZE.action.w, h: DEFAULT_SIZE.action.h + 56 }, GAP = 60; // + room for the handle under the card
   const nodes = Object.values(S.nodes);
-  const rect = n => { const s = sizeOf(n); return { x: n.x, y: n.y, w: s.w + (n.type === 'and' ? 240 : 0), h: s.h + (n.type === 'end' ? 0 : 56) }; };
+  const rect = n => { const s = sizeOf(n); return { x: n.x, y: n.y, w: s.w, h: s.h + (n.type === 'end' ? 0 : 56) }; };
   const overlaps = (r, q, m) => r.x < q.x + q.w + m && r.x + r.w + m > q.x && r.y < q.y + q.h + m && r.y + r.h + m > q.y;
   if (!parentId) {
     const maxRight = Math.max(...nodes.map(n => n.x + sizeOf(n).w));
@@ -1925,7 +1434,7 @@ function placeNew(parentId) {
 }
 
 /* =====================================================================
-   11. CONNECT / EDGE / DELETE FLOWS
+   10. CONNECT / EDGE / DELETE FLOWS
    ===================================================================== */
 /* "Add an action" / "Add a branch": choose the transition first (same
    popover as when an arrow is drawn), then fill in the action. */
@@ -1997,13 +1506,12 @@ async function openEdgeModal(edgeId) {
     title: 'Edit connection', icon: 'link',
     body: '<p class="context-line">' + icon('workflow') + '<span><strong>' + esc(nodeLabel(a)) + '</strong> → <strong>' + esc(nodeLabel(b)) + '</strong></span></p>' +
       '<fieldset class="field"><legend>Transition type</legend>' + transitionChoices('etrans', e.type) + '</fieldset>' +
-      (e.locked ? '' : '<div class="field"><label for="e-target">Connected to</label><select class="select" id="e-target" data-field="etarget" aria-describedby="help-etarget err-etarget">' +
+      ('<div class="field"><label for="e-target">Connected to</label><select class="select" id="e-target" data-field="etarget" aria-describedby="help-etarget err-etarget">' +
         Object.values(S.nodes).filter(n => n.id === e.to || canConnect(e.from, n.id, e.id).ok).sort((p, q) => p.y - q.y || p.x - q.x)
           .map(n => '<option value="' + esc(n.id) + '"' + (n.id === e.to ? ' selected' : '') + '>' + esc(n.type === 'action' ? nodeLabel(n) : nodeLabel(n) + ' node') + '</option>').join('') +
-        '</select><p class="help" id="help-etarget">Tip: you can also drag the end of the arrow onto another step.</p>' + errorSlot('etarget') + '</div>') +
-      (e.locked ? '<p class="help">This connection starts the workflow: its type can be changed but it cannot be deleted.</p>' : ''),
+        '</select><p class="help" id="help-etarget">Tip: you can also drag the end of the arrow onto another step.</p>' + errorSlot('etarget') + '</div>'),
     actions: [
-      { label: 'Delete connection', variant: 'ghost', icon: 'trash', left: true, disabled: !!e.locked, onClick() { action = 'delete'; } },
+      { label: 'Delete connection', variant: 'ghost', icon: 'trash', left: true, onClick() { action = 'delete'; } },
       { label: 'Cancel', value: null },
       { label: 'Save changes', variant: 'primary', submit: true, icon: 'check', onClick(root) {
         action = ($('input[name="etrans"]:checked', root) || {}).value || e.type || 'keep';
@@ -2018,14 +1526,13 @@ async function openEdgeModal(edgeId) {
     commit(); toast('Connection deleted.');
   } else {
     if (action !== 'keep') e.type = action;
-    if (newTarget) { clearIssues(e.to); e.to = newTarget; }
-    clearIssues(e.to); commit();
+    if (newTarget) e.to = newTarget;
+    commit();
   }
 }
 async function deleteAction(id) {
   const n = S.nodes[id];
   if (!n || n.type !== 'action') return;
-  if (n.required) { toast(MSG.required, 'error'); return; }
   const children = outEdges(id).map(e => S.nodes[e.to]).filter(c => c.type === 'action');
   let choice;
   if (!children.length) {
@@ -2049,144 +1556,16 @@ async function deleteAction(id) {
     const stack = [id];
     while (stack.length) {
       const cur = stack.pop();
-      outEdges(cur).forEach(e => { const t = S.nodes[e.to]; if (t.type === 'action' && !t.required && !toDelete.has(t.id)) { toDelete.add(t.id); stack.push(t.id); } });
+      outEdges(cur).forEach(e => { const t = S.nodes[e.to]; if (t.type === 'action' && !toDelete.has(t.id)) { toDelete.add(t.id); stack.push(t.id); } });
     }
   }
-  toDelete.forEach(d => { delete S.nodes[d]; clearIssues(d); });
+  toDelete.forEach(d => { delete S.nodes[d]; });
   S.edges = S.edges.filter(e => !toDelete.has(e.from) && !toDelete.has(e.to));
   commit();
   toast(toDelete.size > 1 ? toDelete.size + ' actions deleted.' : 'Action deleted.');
 }
-function clearIssues(id) {
-  if (S.feedback && S.feedback.nodes && S.feedback.nodes[id]) delete S.feedback.nodes[id];
-}
-
 /* =====================================================================
-   12. CHECK ANSWER / FEEDBACK / CORRECTION
-   ===================================================================== */
-const maxAttempts = () => (CORR && CORR.maxAttemptsBeforeCorrection) || 3;
-const canShowCorrection = () => false;   // replaced by the side-by-side comparison (Check answer)
-async function checkAnswer() {
-  if (!structuralStatus().complete) return;
-  if (!correctionConfigured()) {
-    await openDialog({
-      title: 'Workflow complete', icon: 'info', size: 'sm',
-      body: '<p>Your workflow is structurally complete: every action is connected and the workflow reaches END.</p>' +
-        '<p>The reference answer has not been configured yet, so it cannot be checked automatically. Please ask your trainer to review your workflow.</p>',
-      actions: [{ label: 'Back to my workflow', variant: 'primary', submit: true }]
-    });
-    return;
-  }
-  // Side-by-side comparison with the proposed correction (no right / wrong verdict).
-  S.attempts++;
-  S.solved = true;          // "checked": the part is marked as done on the home page and in the tabs
-  S.feedback = null;
-  saveState();
-  UI.mode = 'compare';
-  renderExercise('tb:edit');
-  window.scrollTo(0, 0);
-}
-async function showCongrats() {
-  const allSolved = PARTS.every(p => p === PART ? S.solved : !!(loadState(p) || {}).solved);
-  if (allSolved) return showExerciseCompleted();
-  const missing = PARTS.find(p => p !== PART && !(loadState(p) || {}).solved);
-  const v = await openDialog({
-    title: 'Congratulations!', icon: 'trophy', tone: 'success',
-    body: '<p>Your workflow is correct: every step of the ' + esc(PART.title.toLowerCase()) + ' is handled by the right doer, in the right application and with the right transition.</p>' +
-      '<div class="stats">' +
-        '<div class="stat"><strong>' + actionCount() + '</strong><span>Actions created</span></div>' +
-        '<div class="stat"><strong>' + outEdges('and').length + '</strong><span>Parallel branches</span></div>' +
-        '<div class="stat"><strong>' + S.attempts + '</strong><span>Attempt' + (S.attempts > 1 ? 's' : '') + '</span></div>' +
-      '</div>' +
-      (missing ? '<p class="context-line">' + icon('info') + '<span>To complete Exercise 1, finish <strong>' + esc(missing.label + ' – ' + missing.title) + '</strong>.</span></p>' : ''),
-    actions: [
-      { label: 'Review workflow', value: 'review', icon: 'eye' },
-      { label: 'Back to home', value: 'home', variant: missing ? 'secondary' : 'primary', icon: 'arrowLeft', submit: !missing }
-    ].concat(missing ? [{ label: 'Go to ' + missing.label, value: 'part:' + missing.id, variant: 'primary', submit: true, icon: 'arrowRight' }] : [])
-  });
-  if (v === 'home') location.hash = '#/';
-  else if (v && v.indexOf('part:') === 0) location.hash = '#/exercise-1/' + v.slice(5);
-}
-async function showExerciseCompleted() {
-  const v = await openDialog({
-    title: 'Exercise completed!', icon: 'trophy', tone: 'success',
-    body: '<p>Congratulations! You have successfully completed the Employee Arrival and Employee Departure workflows.</p>' +
-      '<ul class="completed-list">' + PARTS.map(p => '<li>' + icon('circleCheck') + '<span><strong>' + esc(p.title.replace(/\b\w/g, c => c.toUpperCase())) + '</strong> – Completed</span></li>').join('') + '</ul>',
-    actions: [
-      { label: 'Review exercise', value: 'review', icon: 'eye' },
-      { label: 'Back to home', value: 'home', variant: 'primary', submit: true, icon: 'arrowLeft' }
-    ]
-  });
-  if (v === 'home') location.hash = '#/';
-}
-async function showFeedback() {
-  const fb = S.feedback;
-  if (!fb) return;
-  const items = [];
-  (fb.globals || []).forEach(m => items.push({ msg: m }));
-  Object.keys(fb.nodes || {}).forEach(id => {
-    if (!S.nodes[id]) return;
-    fb.nodes[id].forEach(m => { if (!(fb.globals || []).includes(m)) items.push({ msg: m, id }); });
-  });
-  const remaining = Math.max(0, maxAttempts() - S.attempts);
-  const v = await openDialog({
-    title: 'Not quite there yet', icon: 'alert', tone: 'warning', size: 'lg',
-    body: '<p>Your workflow is complete, but some elements need to be reviewed. The actions concerned are highlighted in orange in the workspace.</p>' +
-      '<ul class="feedback-list">' + items.map(it =>
-        '<li>' + icon('alert') + '<span class="fb-body"><span class="fb-msg">' + esc(it.msg) + '</span>' +
-        (it.id ? '<span class="fb-target">' + (S.nodes[it.id].type === 'action' ? 'Action: ' : 'Step: ') + esc(nodeLabel(S.nodes[it.id])) + '</span>' : '') + '</span>' +
-        (it.id ? '<button type="button" class="btn btn--ghost btn--sm" data-locate="' + esc(it.id) + '">Locate</button>' : '') + '</li>').join('') + '</ul>' +
-      '<p class="attempts">' + icon('clock') + 'Attempt ' + S.attempts + (canShowCorrection() ? ' · The correction is now available.' : ' · The correction becomes available after ' + maxAttempts() + ' attempts (' + remaining + ' left).') + '</p>',
-    onMount(root) {
-      $$('[data-locate]', root).forEach(b => b.addEventListener('click', () => {
-        const id = b.dataset.locate;
-        if (dlgFinish) dlgFinish(null, true);
-        locateNode(id);
-      }));
-    },
-    actions: (canShowCorrection() ? [{ label: 'Show correction', value: 'correction', icon: 'eye', left: true }] : [])
-      .concat([{ label: 'Back to my workflow', value: 'back', variant: 'primary', submit: true }])
-  });
-  if (v === 'correction') setMode('correction');
-}
-function buildCorrectionGraph() {
-  const res = grade();
-  const nodes = {
-    start: { id: 'start', type: 'start', x: 0, y: 0, readonly: true },
-    and: { id: 'and', type: 'and', x: 0, y: 0, readonly: true },
-    end: { id: 'end', type: 'end', x: 0, y: 0, readonly: true }
-  };
-  const key = ref => ref === 'START' ? 'start' : ref === 'AND' ? 'and' : 'step:' + ref;
-  const edges = [];
-  CORR.steps.forEach(s => {
-    const app = Array.isArray(s.application) ? s.application[0] : s.application;
-    const doer = Array.isArray(s.doer) ? s.doer[0] : s.doer;
-    nodes['step:' + s.id] = { id: 'step:' + s.id, type: 'action', x: 0, y: 0, name: s.name, doer, app, expected: true, status: res.stepState[s.id], readonly: true };
-    if (s.parent) edges.push({ id: 'ce-' + s.id, from: key(s.parent), to: 'step:' + s.id, type: s.transition || null });
-  });
-  if (CORR.andNode && CORR.andNode.parent) edges.push({ id: 'ce-and', from: key(CORR.andNode.parent), to: 'and', type: CORR.andNode.transition || null });
-  CORR.steps.forEach(s => {
-    const leaf = !CORR.steps.some(o => o.parent === s.id) && !(CORR.andNode && CORR.andNode.parent === s.id);
-    if (s.transitionToEnd || (leaf && s.position === 'after-and')) edges.push({ id: 'ce-end-' + s.id, from: 'step:' + s.id, to: 'end', type: s.transitionToEnd || null });
-  });
-  return { nodes, edges, readonly: true };
-}
-function setMode(mode) {
-  if (mode === 'correction' && !canShowCorrection()) return;
-  UI.mode = mode;
-  UI.correction = mode === 'correction' ? buildCorrectionGraph() : null;
-  renderExercise(mode === 'correction' ? 'tb:mode-correction' : 'tb:mode-mine');
-  if (mode === 'correction') {
-    const g = UI.correction;
-    const pos = layeredLayout(g, sizeOf);
-    Object.keys(pos).forEach(id => { g.nodes[id].x = pos[id].x; g.nodes[id].y = pos[id].y; });
-    renderCanvas();
-    fitView(false);
-  } else if (S.view) applyView(); else fitView();
-}
-
-/* =====================================================================
-   13. ROUTER & TOP-LEVEL RENDER
+   11. ROUTER & TOP-LEVEL RENDER
    ===================================================================== */
 const main = $('#main');
 let currentRoute = null;
@@ -2194,35 +1573,39 @@ function route() {
   const r = location.hash.replace(/^#\/?/, '') || 'home';
   const changed = r !== currentRoute;
   currentRoute = r;
-  const m = r.match(/^exercise-1(?:\/([\w-]+))?$/);
+  const m = r.match(/^jml-workflow(?:\/([\w-]+))?$/);
   const m2 = r.match(/^exercise-2(?:\/([\w-]+))?$/);
   if (m2 && EX2) {
-    PART = null; CORR = null;
+    PROC = null;
     const sc2 = m2[1] && x2SectorById(m2[1]);
     if (sc2 && sc2.id !== m2[1]) { location.replace('#/exercise-2/' + sc2.id); return; }
     if (changed) { if (sc2 && sc2.available) x2Mount(sc2); else x2RenderSectors(); }
-  } else if (m && PARTS.length) {
-    if (!m[1] || !partById(m[1])) { location.replace('#/exercise-1/' + PARTS[0].id); return; }
-    // A part is available only once the previous one has been checked (Check answer).
-    const locked = !ex1PartUnlocked(partById(m[1]));
-    if (locked) {
-      let k = PARTS.indexOf(partById(m[1]));
-      while (k > 0 && !ex1PartUnlocked(PARTS[k])) k--;
-      location.replace('#/exercise-1/' + PARTS[k].id);
-      toast('Check your answer in ' + PARTS[k].label + ' before continuing to the next part.', 'error');
+  } else if (m) {
+    PROCESSES = loadProcesses();
+    // Unknown or missing process: open the first one (created when there is none yet).
+    if (!m[1] || !processById(m[1])) {
+      const first = PROCESSES[0] || createProcess();
+      location.replace('#/jml-workflow/' + first.id);
       return;
     }
-    if (changed) { setPart(m[1]); UI.mode = 'mine'; UI.correction = null; mountExercise(); }
+    if (changed) { PROC = processById(m[1]); mountJml(); }
   } else {
-    PART = null; CORR = null;
+    PROC = null;
     renderHome();
   }
-  if (changed) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  if (changed) {
+    window.scrollTo(0, 0);
+    const nameInput = UI.focusName && $('#process-name');
+    UI.focusName = false;
+    // A new process: the user can type its name right away.
+    if (nameInput) { nameInput.focus({ preventScroll: true }); nameInput.select(); }
+    else main.focus({ preventScroll: true });
+  }
 }
-const inExercise = () => !!PART && /^exercise-1\//.test(currentRoute || '');
+const inJml = () => !!PROC && /^jml-workflow\//.test(currentRoute || '');
 function commit(focusKey) {
   saveState();
-  if (inExercise()) renderExercise(focusKey);
+  if (inJml()) renderJml(focusKey);
 }
 
 /* ---------- Home ---------- */
@@ -2256,44 +1639,29 @@ function renderHome() {
     '</div>';
 }
 
-/* ---------- Exercise shell ---------- */
+/* ---------- JML Workflow shell ---------- */
 let canvasEl, worldEl, edgesEl, nodesEl, badgesEl;
-/* Folded instruction banner (Exercise 1, both parts): remembered in the browser. */
-const EX1_BANNER_KEY = 'cyberAcademy.iga.exercise1.bannerCollapsed';
-function ex1BannerCollapsed() { try { return localStorage.getItem(EX1_BANNER_KEY) === '1'; } catch (e) { return false; } }
-function ex1ToggleHTML() {
-  const c = ex1BannerCollapsed();
-  return '<button type="button" class="instruction-toggle" data-act="toggle-banner" data-key="ex1-toggle-banner" aria-expanded="' + !c + '" aria-controls="ex1-ins-body">' +
-    icon('chevronDown', c ? '' : 'is-up') + (c ? 'Show instructions' : 'Hide instructions') + '</button>';
-}
-function ex1ToggleBanner() {
-  const c = !ex1BannerCollapsed();
-  try { localStorage.setItem(EX1_BANNER_KEY, c ? '1' : '0'); } catch (e) { /* ignore */ }
-  $('.instruction').classList.toggle('is-collapsed', c);
-  $('#ex1-ins-body').hidden = c;
-  const old = $('[data-key="ex1-toggle-banner"]');
-  old.outerHTML = ex1ToggleHTML();
-  $('[data-key="ex1-toggle-banner"]').focus();
-  fitWorkspace();
-  if (UI.mode === 'compare') renderCompare(); else applyView();
-}
-function mountExercise() {
+function mountJml() {
   S = loadState() || initialState();
-  document.title = 'Exercise 1 – ' + PART.label + ': ' + PART.title + ' · Cyber AcaDimy';
+  document.title = processName(PROC) + ' · JML Workflow · IGA Tools';
   showAppbarLogo();
   main.innerHTML =
-    '<div class="exercise">' +
-      '<section class="instruction' + (ex1BannerCollapsed() ? ' is-collapsed' : '') + '" aria-labelledby="ins-title"><div class="instruction-inner">' +
-        '<span class="instruction-icon">' + icon(exerciseIcon('exercise-1')) + '</span>' +
-        '<div class="instruction-text"><p class="instruction-eyebrow">' + esc(EX.title) + '</p>' +
-          '<div class="instruction-titlebar"><h1 id="ins-title">' + esc(PART.label + ' – ' + PART.title) + '</h1>' + ex1ToggleHTML() + '</div>' +
-          '<div class="instruction-body" id="ex1-ins-body"' + (ex1BannerCollapsed() ? ' hidden' : '') + '><p>' + esc(PART.instruction) + '</p></div></div>' +
-        partTabs() +
+    '<div class="exercise jml">' +
+      '<section class="instruction jml-banner" aria-labelledby="jml-title"><div class="instruction-inner">' +
+        '<span class="instruction-icon">' + icon(exerciseIcon('jml-workflow')) + '</span>' +
+        '<div class="instruction-text">' +
+          '<h1 class="instruction-eyebrow" id="jml-title">' + esc(JML.title || 'JML Workflow') + '</h1>' +
+          '<label class="process-name">' +
+            '<span class="sr-only">Process name</span>' +
+            '<input type="text" id="process-name" data-key="process-name" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Name your process" value="' + esc(processName(PROC)) + '">' +
+            icon('pencil', 'process-name-ico') +
+          '</label>' +
+        '</div>' +
+        '<nav class="process-nav" id="process-nav" aria-label="JML processes"></nav>' +
       '</div></section>' +
       '<div class="ex-layout">' +
         '<section class="workspace" aria-label="Workflow workspace">' +
           '<div class="toolbar" id="toolbar"></div>' +
-          '<div id="notices"></div>' +
           '<div class="canvas" id="canvas" aria-label="Workflow canvas. Use Tab to move between steps, arrow keys to move a step, Enter to edit and Delete to remove an action.">' +
             '<div class="world" id="world">' +
               '<div class="ws-sheet" id="ws-sheet" aria-hidden="true"></div>' +
@@ -2307,72 +1675,66 @@ function mountExercise() {
               '<span class="sep"></span>' +
               '<button class="icon-btn" type="button" data-act="fit" data-key="vc:fit" aria-label="Recenter the workflow" title="Recenter the workflow">' + icon('fit') + '</button>' +
               '<button class="btn btn--ghost btn--sm" type="button" data-act="reset-view" data-key="vc:reset">' + icon('rotate') + 'Reset view</button>' +
-              '<span class="sep" id="arrange-sep"></span>' +
-              '<button class="btn btn--ghost btn--sm" type="button" data-act="arrange" data-key="vc:arrange" id="arrange-btn" title="Automatically tidy up the layout">' + icon('sparkles') + 'Tidy up</button>' +
+              '<span class="sep"></span>' +
+              '<button class="btn btn--ghost btn--sm" type="button" data-act="arrange" data-key="vc:arrange" title="Automatically tidy up the layout">' + icon('sparkles') + 'Tidy up</button>' +
             '</div>' +
             '<div class="canvas-hint" aria-hidden="true">Drag the background to move around · <kbd>Ctrl</kbd> + scroll to zoom</div>' +
           '</div>' +
-          '<section class="compare" id="compare" hidden aria-label="Comparison with the proposed correction">' +
-            '<div class="cmp-summary" id="cmp-summary"></div>' +
-            '<div class="cmp-grid">' +
-              '<div class="cmp-pane cmp-pane--user"><header class="cmp-head"><h2>' + icon('user') + 'Your answer</h2>' +
-                '<p>Your workflow, compared action by action: action, doer and application.</p></header>' +
-                '<div class="cmp-body" id="cmp-user"></div></div>' +
-              '<div class="cmp-pane cmp-pane--ref"><header class="cmp-head"><h2>' + icon('lightbulb') + 'Proposed correction</h2>' +
-                '<p>This is one possible solution. Other workflows may also be valid if they follow a coherent business logic.</p>' +
-                ((CORR && CORR.notes) || []).map(t => '<p class="cmp-note">' + icon('info') + esc(t) + '</p>').join('') + '</header>' +
-                '<div class="cmp-body" id="cmp-ref"></div></div>' +
-            '</div>' +
-          '</section>' +
         '</section>' +
         '<aside class="panel" id="panel" aria-label="Available elements and legend"></aside>' +
       '</div>' +
     '</div>';
   canvasEl = $('#canvas'); worldEl = $('#world'); edgesEl = $('#edge-paths'); nodesEl = $('#nodes'); badgesEl = $('#badges');
   bindCanvas();
-  main.querySelector('.exercise').addEventListener('click', onExerciseClick);
-  renderExercise();
+  main.querySelector('.jml').addEventListener('click', onJmlClick);
+  bindProcessName();
+  renderJml();
   watchWorkspace(); fitWorkspace();
-  UI.autoFit = true; fitView(undefined, 0.4);   // whole workflow visible when the part opens
+  UI.autoFit = true; fitView(undefined, 0.4);   // whole workflow visible when the process opens
 }
-/* Tabs "Part 1 / Part 2" displayed in the purple instruction banner. */
-function partTabs() { return '<nav class="part-tabs" id="part-tabs" aria-label="Parts of Exercise 1"></nav>'; }
-/** Exercise 1: Part 1 is always available; a later part once the previous one is checked. */
-function ex1PartUnlocked(part) {
-  const i = PARTS.indexOf(part);
-  if (i <= 0) return true;
-  const prev = PARTS[i - 1];
-  return !!(prev === PART && S ? S.solved : (loadState(prev) || {}).solved);
+/* Process name, edited in the purple banner (saved as you type). */
+function bindProcessName() {
+  const input = $('#process-name');
+  input.addEventListener('input', () => {
+    PROC.name = input.value.replace(/\s+/g, ' ').trimStart();
+    saveProcesses();
+    const tab = $('[data-key="proc:' + PROC.id + '"] .process-tab-name');
+    if (tab) tab.textContent = processName(PROC);
+    document.title = processName(PROC) + ' · JML Workflow · IGA Tools';
+  });
+  input.addEventListener('change', () => {
+    PROC.name = processName(PROC).trim();
+    input.value = PROC.name;
+    saveProcesses();
+    renderProcessNav();
+  });
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); input.blur(); } });
 }
-function renderPartTabs() {
-  const nav = $('#part-tabs');
+/* Navigation between the processes (purple banner) and "+" to create a new one. */
+function renderProcessNav() {
+  const nav = $('#process-nav');
   if (!nav) return;
-  nav.innerHTML = PARTS.map(p => {
-    const current = p === PART;
-    const solved = current ? S.solved : !!(loadState(p) || {}).solved;
-    const locked = !ex1PartUnlocked(p);
-    const prev = PARTS[PARTS.indexOf(p) - 1];
-    if (locked) return '<span class="part-tab is-locked" role="link" aria-disabled="true" title="Check your answer in ' + esc(prev.label) + ' first">' +
-      '<span class="part-tab-state">' + icon(p.startIcon || 'user') + '</span>' +
-      '<span><span class="part-tab-label">' + esc(p.label) + '</span>' + esc(p.title) + '<span class="sr-only"> (locked: check your answer in ' + esc(prev.label) + ' first)</span></span></span>';
-    return '<a class="part-tab' + (current ? ' is-current' : '') + '" href="#/exercise-1/' + esc(p.id) + '" data-key="part:' + esc(p.id) + '"' + (current ? ' aria-current="page"' : '') + '>' +
-      '<span class="part-tab-state">' + icon(p.startIcon || 'user') + (solved ? '<span class="part-tab-done" title="Checked">' + icon('check') + '</span>' : '') + '</span>' +
-      '<span><span class="part-tab-label">' + esc(p.label) + '</span>' + esc(p.title) + (solved ? '<span class="sr-only"> (completed)</span>' : '') + '</span></a>';
-  }).join('');
+  nav.innerHTML = '<ul class="process-tabs">' + PROCESSES.map(p => {
+    const current = p === PROC;
+    return '<li><a class="part-tab process-tab' + (current ? ' is-current' : '') + '" href="#/jml-workflow/' + esc(p.id) + '" data-key="proc:' + esc(p.id) + '"' + (current ? ' aria-current="page"' : '') + ' title="' + esc(processName(p)) + '">' +
+      '<span class="part-tab-state">' + icon('workflow') + '</span><span class="process-tab-name">' + esc(processName(p)) + '</span></a></li>';
+  }).join('') +
+    '<li><button type="button" class="process-add" data-act="new-process" data-key="proc:new" aria-label="Create a new JML process" title="Create a new JML process">' + icon('plus') + '</button></li></ul>';
+}
+function newProcess() {
+  const proc = createProcess();
+  UI.focusName = true;
+  location.hash = '#/jml-workflow/' + proc.id;
 }
 function markerDefs(prefix) {
   return ['manual', 'automatic', 'unknown'].map(t =>
     '<marker id="' + (prefix || 'arrow') + '-' + t + '" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">' +
     '<path d="M1 1 L11 6 L1 11 Z" fill="' + (t === 'manual' ? '#1d4ed8' : t === 'automatic' ? '#c81e1e' : '#8f8aa3') + '"/></marker>').join('');
 }
-function renderExercise(focusKey) {
+function renderJml(focusKey) {
   const active = document.activeElement;
   const key = focusKey || (active && active.dataset ? active.dataset.key : null);
-  const comparing = UI.mode === 'compare';
-  $('.ex-layout').classList.toggle('is-comparing', comparing);
-  $('#compare').hidden = !comparing;
-  renderPartTabs(); renderToolbar(); renderNotices(); renderPanel(); renderCanvas();
-  if (comparing) renderCompare();
+  renderProcessNav(); renderToolbar(); renderPanel(); renderCanvas();
   if (key && !dlg.open) {
     const el = document.querySelector('[data-key="' + key + '"]');
     if (el && el !== document.activeElement) el.focus({ preventScroll: true });
@@ -2380,8 +1742,9 @@ function renderExercise(focusKey) {
 }
 
 /* ---------- Toolbar ---------- */
-/* Shared action bar (Exercise 1 and Exercise 2): Back to home, counter,
-   optional extra content, Reset exercise and the main Check answer button. */
+/* Shared action bar (JML Workflow and Exercise 2): Back to home, counter,
+   optional extra content, then either `rightHTML` (JML Workflow) or the
+   Exercise 2 Reset / Check answer buttons. */
 function toolbarHTML(o) {
   return '<a class="btn btn--secondary" href="#/" data-key="tb:home">' + icon('arrowLeft') + 'Back to home</a>' +
     (o.counterHTML != null ? '<span class="counter" title="' + esc(o.counterTitle) + '">' + icon(o.counterIcon || 'layers') + '<span>' + o.counterHTML + '</span></span>' : '') +
@@ -2395,50 +1758,29 @@ function toolbarHTML(o) {
     '</div>');
 }
 function renderToolbar() {
-  const st = structuralStatus();
-  const corr = UI.mode === 'correction';
-  const next = PARTS[PARTS.indexOf(PART) + 1];
   $('#toolbar').innerHTML = toolbarHTML({
-    rightHTML: UI.mode === 'compare'
-      ? '<button class="btn btn--secondary" type="button" data-act="edit-workflow" data-key="tb:edit">' + icon('pencil') + 'Edit my workflow</button>' +
-        (next ? '<a class="btn btn--primary" href="#/exercise-1/' + esc(next.id) + '" data-key="tb:next">Continue to ' + esc(next.label) + icon('arrowRight') + '</a>'
-              : '<a class="btn btn--primary" href="#/" data-key="tb:next">' + icon('arrowLeft') + 'Back to Home</a>')
-      : null,
-    counterHTML: null,   // no action counter in Exercise 1
-    extraHTML: canShowCorrection() ? '<div class="segmented" role="group" aria-label="Displayed workflow">' +
-      '<button type="button" data-act="mode-mine" data-key="tb:mode-mine" aria-pressed="' + !corr + '">' + icon('user') + 'My workflow</button>' +
-      '<button type="button" data-act="mode-correction" data-key="tb:mode-correction" aria-pressed="' + corr + '">' + icon('eye') + 'Correction</button></div>' : '',
-    readonly: corr,
-    checkEnabled: st.complete,
-    hint: 'Complete the checklist to check your answer (' + st.done + '/' + st.items.length + ')'
+    rightHTML:
+      '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
+      '<button class="btn btn--secondary" type="button" data-act="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>'
   });
 }
-function renderNotices() {
-  const box = $('#notices');
-  let html = '';
-  if (UI.mode === 'correction') {
-    html = '<div class="notice notice--correction" role="status">' + icon('eye') + '<p><strong>Correction view (read-only).</strong> Green cards show the expected workflow; the status under each card compares it with your answer.</p>' +
-      '<button class="btn btn--secondary btn--sm" type="button" data-act="mode-mine" data-key="nt:back">' + icon('arrowLeft') + 'Back to my workflow</button></div>';
-  } else if (UI.mode === 'compare') {
-    html = '';
-  } else if (S.solved) {
-    html = '<div class="notice notice--success" role="status">' + icon('listChecks') + '<p><strong>You have compared this part with the proposed correction.</strong> You can improve your workflow and check it again.</p>' +
-      '<button class="btn btn--secondary btn--sm" type="button" data-act="view-compare" data-key="nt:cmp"' + (structuralStatus().complete ? '' : ' disabled') + '>' + icon('eye') + 'View comparison</button></div>';
-  } else if (S.feedback && (Object.keys(S.feedback.nodes || {}).length || (S.feedback.globals || []).length)) {
-    const count = Object.keys(S.feedback.nodes || {}).filter(id => S.nodes[id]).length;
-    html = '<div class="notice notice--warning" role="status">' + icon('alert') + '<p><strong>Some elements need to be reviewed.</strong> ' +
-      (count ? count + ' highlighted step' + (count > 1 ? 's' : '') + ' in the workspace.' : 'See the feedback for details.') + '</p>' +
-      '<button class="btn btn--secondary btn--sm" type="button" data-act="feedback" data-key="nt:fb">View feedback</button>' +
-      (canShowCorrection() ? '<button class="btn btn--secondary btn--sm" type="button" data-act="mode-correction" data-key="nt:corr">' + icon('eye') + 'Show correction</button>' : '') + '</div>';
-  }
-  box.innerHTML = html;
+function showHowItWorks() {
+  openDialog({
+    title: 'How it works', icon: 'lightbulb', size: 'lg',
+    body: '<ol class="help-steps">' +
+      '<li><strong>Name your process</strong><span>Give your JML process a clear name, such as “Arrival Process” or “Departure Process”.</span></li>' +
+      '<li><strong>Build your workflow</strong><span>Use the available elements to create the different steps of your JML process and connect them in the appropriate order.</span></li>' +
+      '<li><strong>Reset your workflow</strong><span>Use “Reset Workflow” if you want to clear the current process and start again.</span></li>' +
+      '<li><strong>Create another process</strong><span>Click the “+” button to create an additional JML process. Each process has its own name and workflow.</span></li>' +
+      '<li><strong>Navigate between processes</strong><span>Use the process navigation to switch between the different workflows you have created.</span></li>' +
+    '</ol>',
+    actions: [{ label: 'Got it', variant: 'primary', submit: true }]
+  });
 }
 
 /* ---------- Side panel ---------- */
 function renderPanel() {
-  const st = structuralStatus();
   const panel = $('#panel');
-  const tipsOpen = UI.tipsOpen;
   panel.innerHTML =
     '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + CFG.doers.length + '</span></h2>' +
       '<ul class="legend-list">' + CFG.doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul></section>' +
@@ -2461,74 +1803,44 @@ function renderPanel() {
         return '<li class="legend-item" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '"><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + '</li>';
       }).join('') + '</ul></section>' +
     '<section class="panel-card" aria-labelledby="p-trans"><h2 id="p-trans">' + icon('arrowRight') + 'Transitions</h2>' +
-      '<ul class="legend-list">' + CFG.transitions.map(t => '<li class="legend-item">' + arrowSample(t.id) + '<span>' + esc(t.label) + '<span class="legend-sub">' + (t.id === 'manual' ? 'Blue arrow – performed by a person' : 'Red arrow – triggered by a system') + '</span></span></li>').join('') + '</ul></section>' +
-    '<section class="panel-card" aria-labelledby="p-check"><h2 id="p-check">' + icon('listChecks') + 'Workflow checklist<span class="count">' + st.done + '/' + st.items.length + '</span></h2>' +
-      '<div class="progress" role="progressbar" aria-label="Workflow completion" aria-valuemin="0" aria-valuemax="' + st.items.length + '" aria-valuenow="' + st.done + '"><span style="width:' + Math.round(100 * st.done / st.items.length) + '%"></span></div>' +
-      '<ul class="checklist">' + st.items.map(i => '<li class="' + (i.ok ? 'is-ok' : '') + '">' + icon(i.ok ? 'circleCheck' : 'circle') + '<span><span class="sr-only">' + (i.ok ? 'Done: ' : 'To do: ') + '</span>' + esc(i.label) + '</span></li>').join('') + '</ul></section>' +
-    '<section class="panel-card"><details class="tips" id="tips"' + (tipsOpen ? ' open' : '') + '><summary>' + icon('lightbulb') + 'How it works' + icon('chevronDown', 'chev') + '</summary><ul>' +
-      '<li>Click <strong>Add an action</strong> under a step, choose the transition, then enter the name, doer and application of the next action.</li>' +
-      '<li><strong>Drag the round + port</strong> under a step onto another step to draw an arrow, then choose Manual or Automatic. Release it in empty space to create a new action there.</li>' +
-      '<li><strong>Drag the end of an arrow</strong> onto another step to reconnect it.</li>' +
-      '<li>Hover or focus a card to <strong>edit</strong> or <strong>delete</strong> it.</li>' +
-      '<li>Click the label on an arrow to change its transition type.</li>' +
-      '<li>Drag cards to organise the workflow, or use <strong>Tidy up</strong>.</li>' +
-      '<li>Keyboard: <kbd>Tab</kbd> to select a step, arrow keys to move it, <kbd>Enter</kbd> to edit, <kbd>Del</kbd> to delete.</li>' +
-    '</ul></details></section>';
-  $('#tips').addEventListener('toggle', e => { UI.tipsOpen = e.target.open; });
+      '<ul class="legend-list">' + CFG.transitions.map(t => '<li class="legend-item">' + arrowSample(t.id) + '<span>' + esc(t.label) + '<span class="legend-sub">' + (t.id === 'manual' ? 'Blue arrow – performed by a person' : 'Red arrow – triggered by a system') + '</span></span></li>').join('') + '</ul></section>';
 }
 
 /* =====================================================================
-   14. CANVAS RENDERING
+   12. CANVAS RENDERING
    ===================================================================== */
 const sizes = {};
 function sizeOf(n) {
   return sizes[n.id] || (n.type === 'action' ? DEFAULT_SIZE.action : DEFAULT_SIZE.fixed);
 }
-const currentGraph = () => UI.mode === 'correction' && UI.correction ? UI.correction : { nodes: S.nodes, edges: S.edges, readonly: false };
+const currentGraph = () => S;
 function renderCanvas() {
   if (!nodesEl) return;
-  const g = currentGraph();
-  canvasEl.classList.toggle('is-correction', !!g.readonly);
-  $('#arrange-btn').hidden = !!g.readonly; $('#arrange-sep').hidden = !!g.readonly;
-  const fromStart = g.readonly ? null : reachable('start');
-  const list = Object.values(g.nodes).sort((a, b) => a.y - b.y || a.x - b.x);
-  nodesEl.innerHTML = list.map(n => nodeHTML(n, g, fromStart)).join('');
+  const fromStart = reachable('start');
+  const list = Object.values(S.nodes).sort((a, b) => a.y - b.y || a.x - b.x);
+  nodesEl.innerHTML = list.map(n => nodeHTML(n, S, fromStart)).join('');
   Object.keys(sizes).forEach(k => delete sizes[k]);
   $$('.node', nodesEl).forEach(el => { sizes[el.dataset.id] = { w: el.offsetWidth, h: el.offsetHeight }; });
   renderSheet();
   renderEdges();
 }
 function nodeHTML(n, g, fromStart) {
-  const ro = !!g.readonly;
-  const issues = !ro && S.feedback && S.feedback.nodes ? (S.feedback.nodes[n.id] || []) : [];
   const style = 'left:' + n.x + 'px;top:' + n.y + 'px';
   const common = 'data-id="' + esc(n.id) + '" data-key="node:' + esc(n.id) + '" tabindex="0" style="' + style + '"';
   if (n.type !== 'action') {
+    // Fixed blocks: start and END
     const outs = outEdges(n.id, g).length, ins = inEdges(n.id, g).length;
     const label = nodeLabel(n);
-    const ic = n.type === 'start' ? (PART.startIcon || 'user') : n.type === 'and' ? 'split' : 'flag';
-    let ports = '';
-    if (n.type === 'and') {
-      const used = outs === 1 ? [1] : outs === 2 ? [0, 2] : outs >= 3 ? [0, 1, 2] : [];
-      ports = '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>' +
-        '<div class="ports ports--bottom">' + [25, 50, 75].map((p, i) => '<span class="port' + (used.includes(i) ? ' is-used' : '') + '" style="left:' + p + '%"></span>').join('') + '</div>';
-    } else if (n.type === 'end') {
-      ports = '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>';
-    } else {
-      ports = '<div class="ports ports--bottom"><span class="port' + (outs ? ' is-used' : '') + '" style="left:50%"></span></div>';
-    }
+    const ic = n.type === 'start' ? (JML.startIcon || 'workflow') : 'flag';
+    const ports = n.type === 'end'
+      ? '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>'
+      : '<div class="ports ports--bottom"><span class="port' + (outs ? ' is-used' : '') + '" style="left:50%"></span></div>';
     let handle = '';
-    if (!ro && (n.type === 'and' || (n.type === 'start' && !outs))) handle += portHTML(n, label);
-    if (!ro && n.type === 'start' && !outs) handle += '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="start" data-key="add:start">' + icon('plus') + 'Add an action</button></div>';
-    if (!ro && n.type === 'and') {
-      const full = outs >= MAX_BRANCHES;
-      handle += '<div class="handle handle--side"><div class="handle-row">' +
-        '<button type="button" class="pill" data-act="add-after" data-id="and" data-key="add:and"' + (full ? ' aria-disabled="true"' : '') + ' aria-label="Add a parallel branch, ' + outs + ' of 3 used">' + icon('plus') + 'Add a branch <span class="pill-count">' + outs + '/3</span></button>' +
-        '<button type="button" class="link-btn" data-act="connect" data-id="and" data-key="link:and" aria-label="Connect the AND node to an existing step" title="Connect to an existing step">' + icon('link') + '</button></div>' +
-        '<span class="and-hint">' + icon('info') + 'Add 1 to 3 parallel actions</span></div>';
+    if (n.type === 'start' && !outs) {
+      handle = portHTML(n, label) + '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="start" data-key="add:start">' + icon('plus') + 'Add an action</button></div>';
     }
-    const aria = label + (n.type === 'start' ? ', start of the workflow' : n.type === 'and' ? ' node, launches parallel actions, ' + outs + ' branch' + (outs === 1 ? '' : 'es') : ', end of the workflow') + '. Fixed step.';
-    return '<div class="node node--fixed node--' + n.type + (ro ? ' node--readonly' : '') + (issues.length ? ' has-issue' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '"' + (issues.length ? ' title="' + esc(issues.join(' ')) + '"' : '') + '>' +
+    const aria = label + (n.type === 'start' ? ', start of the workflow' : ', end of the workflow') + '. Fixed step.';
+    return '<div class="node node--fixed node--' + n.type + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
       ports + '<span class="node-icon">' + icon(ic) + '</span><span>' + esc(label) + '</span>' +
       '<span class="lock" title="Fixed step – cannot be deleted">' + icon('lock') + '</span>' + handle + '</div>';
   }
@@ -2537,54 +1849,26 @@ function nodeHTML(n, g, fromStart) {
   const inType = ins.length ? (ins[0].type || 'unknown') : null;
   const outs = outEdges(n.id, g).length;
   const doer = doerById(n.doer), app = appById(n.app);
-  const isolated = !ro && !fromStart.has(n.id);
+  const isolated = !fromStart.has(n.id);
   const name = nodeLabel(n);
-  const tools = ro ? (n.expected ? '<span class="expected-tag">Expected</span>' : '') :
+  const tools =
     '<div class="card-tools">' +
       '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(n.id) + '" data-key="edit:' + esc(n.id) + '" aria-label="Edit action ' + esc(name) + '" title="Edit">' + icon('pencil') + '</button>' +
-      '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete action ' + esc(name) + '" title="' + (n.required ? esc(MSG.required) : 'Delete') + '"' + (n.required ? ' disabled' : '') + '>' + icon('trash') + '</button>' +
+      '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete action ' + esc(name) + '" title="Delete">' + icon('trash') + '</button>' +
     '</div>';
-  let footer = '';
-  if (issues.length) footer = '<div class="card-issue" title="' + esc(issues.join(' ')) + '">' + icon('alert') + '<span>' + esc(issues[0]) + (issues.length > 1 ? ' (+' + (issues.length - 1) + ')' : '') + '</span></div>';
-  if (ro && n.status) {
-    const map = { ok: ['ok', 'circleCheck', 'Correct in your workflow'], partial: ['partial', 'alert', 'In your workflow, with differences'], missing: ['missing', 'circleX', 'Missing from your workflow'] };
-    const m = map[n.status];
-    footer = '<div class="card-status card-status--' + m[0] + '">' + icon(m[1]) + m[2] + '</div>';
-  }
-  // Comparison with the proposed correction (green = consistent, orange = different)
-  const c = ro ? n.cmp : null;
-  const userSide = n.cmpSide === 'user';
-  const allOk = c && c.status === 'match' && c.name === 'ok' && c.doer === 'ok' && c.app === 'ok';
-  const cmpCls = c ? ' cmp-card cmp-card--' + (c.status === 'match' ? (allOk ? 'ok' : 'partial') : c.status) : '';
-  const fld = (k, other) => c && c.status === 'match' ? ' cmp-f cmp-' + c[k] + '"' + (c[k] === 'diff' ? ' title="' + esc((userSide ? 'Proposed correction: ' : 'Your answer: ') + other) + '"' : '') : '"';
-  const mark = k => c && c.status === 'match' ? '<span class="cmp-mark cmp-mark--' + c[k] + '" aria-label="' + (c[k] === 'ok' ? 'consistent' : 'different') + '">' + icon(c[k] === 'ok' ? 'check' : 'alert') + '</span>' : '';
-  if (c) {
-    const diffs = c.status === 'match' ? ['name', 'doer', 'app'].filter(k => c[k] === 'diff').map(k => ({ name: 'action', doer: 'doer', app: 'application' })[k]) : [];
-    const txt = c.status === 'extra' ? 'Not in the proposed correction'
-      : c.status === 'missing' ? 'Potentially missing from your workflow'
-      : allOk ? (userSide ? 'Consistent with the proposed correction' : 'Found in your workflow')
-      : 'Different from the proposal: ' + diffs.join(', ');
-    footer = '<div class="card-status card-status--' + (allOk ? 'ok' : 'diff') + '">' + icon(allOk ? 'circleCheck' : c.status === 'match' ? 'alert' : c.status === 'missing' ? 'circle' : 'plus') + esc(txt) + '</div>';
-  }
-  if (ro && n.note) footer = '<div class="card-note">' + icon('clock') + esc(n.note) + '</div>' + footer;
-  const other = c && c.status === 'match' ? (userSide ? { name: c.st.name, doer: labelOfDoer(firstOf(c.st.doer)), app: labelOfApp(firstOf(c.st.application)) } : { name: c.a.name, doer: labelOfDoer(c.a.doer), app: labelOfApp(c.a.app) }) : {};
-  let handle = '';
-  if (!ro) {
-    handle = portHTML(n, name) + (outs ? '' :
-      '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '" aria-label="Add an action after ' + esc(name) + '">' + icon('plus') + 'Add an action</button>' +
-      '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step or choose a transition" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
-  }
-  const aria = 'Action: ' + name + '. Doer: ' + (doer ? doer.label : 'not set') + '. Application: ' + (app ? appDisplay(n).title : (n.app || 'not set')) + '. ' +
-    (ins.length && inType !== 'unknown' ? 'Incoming transition: ' + transLabel(inType) + '. ' : ins.length ? '' : 'Not connected. ') + (issues.length ? 'To review: ' + issues.join(' ') : '');
-  return '<div class="node node--action' + (inType ? ' in-' + inType : '') + (isolated ? ' is-isolated' : '') + (issues.length ? ' has-issue' : '') + (n.expected ? ' node--expected' : '') + (ro ? ' node--readonly' : '') + cmpCls + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
-    (c && c.num ? '<span class="cmp-num" title="Matching pair n°' + c.num + ' between your answer and the proposed correction">' + c.num + '</span>' : '') +
-    (tools ? '<div class="card-head">' + tools + '</div>' : '') + '<div class="card">' +
-    '<p class="card-title' + fld('name', other.name) + '><span class="cmp-text">' + esc(name) + '</span>' + mark('name') + '</p>' +
+  const handle = portHTML(n, name) + (outs ? '' :
+    '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '" aria-label="Add an action after ' + esc(name) + '">' + icon('plus') + 'Add an action</button>' +
+    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step or choose a transition" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
+  const ad = appDisplay(n);
+  const aria = 'Action: ' + name + '. Doer: ' + (doer ? doer.label : 'not set') + '. Application: ' + (app ? ad.title : (n.app || 'not set')) + '. ' +
+    (ins.length && inType !== 'unknown' ? 'Incoming transition: ' + transLabel(inType) + '. ' : ins.length ? '' : 'Not connected. ');
+  return '<div class="node node--action' + (inType ? ' in-' + inType : '') + (isolated ? ' is-isolated' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+    '<div class="card-head">' + tools + '</div><div class="card">' +
+    '<p class="card-title">' + esc(name) + '</p>' +
     '<ul class="card-meta">' +
-      '<li class="' + fld('doer', other.doer) + '><span class="meta-ico">' + icon(doer ? doer.icon : 'user') + '</span><span class="meta-label">Doer</span><span class="txt">' + esc(doer ? doer.label : 'Not set') + '</span>' + mark('doer') + '</li>' +
-      (() => { const ad = appDisplay(n);
-        return '<li class="' + fld('app', other.app) + '><span class="meta-ico meta-ico--app' + (ad.image ? ' has-logo' : '') + '">' + appIcon(ad) + '</span><span class="meta-label">App</span><span class="txt" title="' + esc(ad.title) + '">' + esc(ad.label) + '</span>' + mark('app') + '</li>'; })() +
-    '</ul>' + footer + '</div>' + handle + '</div>';
+      '<li><span class="meta-ico">' + icon(doer ? doer.icon : 'user') + '</span><span class="meta-label">Doer</span><span class="txt">' + esc(doer ? doer.label : 'Not set') + '</span></li>' +
+      '<li><span class="meta-ico meta-ico--app' + (ad.image ? ' has-logo' : '') + '">' + appIcon(ad) + '</span><span class="meta-label">App</span><span class="txt" title="' + esc(ad.title) + '">' + esc(ad.label) + '</span></li>' +
+    '</ul></div>' + handle + '</div>';
 }
 
 /* Connection port: drag it onto another step (or into empty space) to draw an arrow,
@@ -2612,9 +1896,7 @@ function edgeGeometry(e, g) {
   const cx = n => n.x + sizeOf(n).w / 2;
   const outs = outEdges(a.id, g).slice().sort((p, q) => cx(g.nodes[p.to]) - cx(g.nodes[q.to]));
   const i = outs.indexOf(e), k = outs.length;
-  let sx;
-  if (a.type === 'and') { const slots = k === 1 ? [.5] : k === 2 ? [.25, .75] : [.25, .5, .75]; sx = a.x + sa.w * (slots[i] != null ? slots[i] : .5); }
-  else sx = a.x + sa.w * (i + 1) / (k + 1);
+  const sx = a.x + sa.w * (i + 1) / (k + 1);
   const sy = a.y + sa.h;
   const ins = inEdges(b.id, g).slice().sort((p, q) => cx(g.nodes[p.from]) - cx(g.nodes[q.from]));
   const j = ins.indexOf(e), m = ins.length;
@@ -2651,22 +1933,20 @@ function edgesMarkup(g, prefix) {
     const geo = edgeGeometry(e, g);
     if (!geo) return;
     const t = e.type || 'unknown';
-    if (!g.readonly && UI.relinkEdge === e.id) return;   // being re-attached: drawn by the preview
-    if (!g.readonly && !e.locked) badges += '<span class="edge-end edge-end--' + t + '" data-edge-end="' + esc(e.id) + '" style="left:' + geo.tx + 'px;top:' + (geo.ty - 4) + 'px" title="Drag to connect this arrow to another step" aria-hidden="true"></span>';
+    if (UI.relinkEdge === e.id) return;   // being re-attached: drawn by the preview
+    badges += '<span class="edge-end edge-end--' + t + '" data-edge-end="' + esc(e.id) + '" style="left:' + geo.tx + 'px;top:' + (geo.ty - 4) + 'px" title="Drag to connect this arrow to another step" aria-hidden="true"></span>';
     const label = e.type ? transLabel(e.type) : 'Transition not specified';
     const desc = label + ': ' + nodeLabel(g.nodes[e.from]) + ' to ' + nodeLabel(g.nodes[e.to]);
     paths += '<path class="edge edge--' + t + '" d="' + geo.d + '" marker-end="url(#' + prefix + '-' + t + ')"><title>' + esc(desc) + '</title></path>';
-    if (!g.readonly) paths += '<path class="edge-hit" data-edge-id="' + esc(e.id) + '" d="' + geo.d + '" stroke="transparent" stroke-width="14" fill="none"><title>' + esc(desc) + ' – click to edit</title></path>';
+    paths += '<path class="edge-hit" data-edge-id="' + esc(e.id) + '" d="' + geo.d + '" stroke="transparent" stroke-width="14" fill="none"><title>' + esc(desc) + ' – click to edit</title></path>';
     const inner = icon(e.type ? transIcon(e.type) : 'info') + '<span>' + esc(e.type ? transShort(e.type) : '?') + '</span>';
-    badges += g.readonly
-      ? '<span class="edge-badge edge-badge--' + t + '" style="left:' + geo.mid.x + 'px;top:' + geo.mid.y + 'px" role="img" aria-label="' + esc(desc) + '" title="' + esc(label) + '">' + inner + '</span>'
-      : '<button type="button" class="edge-badge edge-badge--' + t + '" style="left:' + geo.mid.x + 'px;top:' + geo.mid.y + 'px" data-act="edge" data-edge-id="' + esc(e.id) + '" data-key="edge:' + esc(e.id) + '" aria-label="' + esc(desc) + '. Edit connection" title="' + esc(label) + ' – click to edit">' + inner + '</button>';
+    badges += '<button type="button" class="edge-badge edge-badge--' + t + '" style="left:' + geo.mid.x + 'px;top:' + geo.mid.y + 'px" data-act="edge" data-edge-id="' + esc(e.id) + '" data-key="edge:' + esc(e.id) + '" aria-label="' + esc(desc) + '. Edit connection" title="' + esc(label) + ' – click to edit">' + inner + '</button>';
   });
   return { paths, badges };
 }
 
 /* =====================================================================
-   15. VIEW: PAN / ZOOM / FIT
+   13. VIEW: PAN / ZOOM / FIT
    ===================================================================== */
 let view = { x: 0, y: 0, z: 1 };
 let viewSaveTimer = null;
@@ -2693,7 +1973,7 @@ function renderSheet() {
 }
 /** Keeps the view on the sheet: no infinite panning, no zooming out beyond the whole sheet. */
 function clampView(v) {
-  if (!canvasEl || !S || UI.mode === 'compare') return v;
+  if (!canvasEl || !S) return v;
   const r = canvasEl.getBoundingClientRect();
   if (!r.width || !r.height) return v;
   const b = sheetBox();
@@ -2715,33 +1995,30 @@ function clampNodePos(n, x, y) {
   return { x: clamp(x, x1 - SHEET_REACH, x2 + SHEET_REACH - s.w), y: clamp(y, y1 - SHEET_REACH, y2 + SHEET_REACH - s.h) };
 }
 function applyView(v) {
-  if (v) view = clampView(v); else if (UI.mode !== 'correction' && S.view) view = clampView(S.view);
+  if (v) view = clampView(v); else if (S.view) view = clampView(S.view);
   else view = clampView(view);
   worldEl.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.z + ')';
   canvasEl.style.backgroundSize = (GRID * view.z) + 'px ' + (GRID * view.z) + 'px';
   canvasEl.style.backgroundPosition = view.x + 'px ' + view.y + 'px';
   $('#zoom-label').textContent = Math.round(view.z * 100) + '%';
-  if (UI.mode !== 'correction') {
-    S.view = Object.assign({}, view);
-    clearTimeout(viewSaveTimer); viewSaveTimer = setTimeout(saveState, 300);
-  }
+  S.view = Object.assign({}, view);
+  clearTimeout(viewSaveTimer); viewSaveTimer = setTimeout(saveState, 300);
 }
 function contentBox() {
   const g = currentGraph();
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   Object.values(g.nodes).forEach(n => {
     const s = sizeOf(n);
-    const extraR = n.type === 'and' && !g.readonly ? 230 : 0;
-    const extraB = n.type !== 'end' && !g.readonly ? 52 : 0;
+    const extraB = n.type !== 'end' ? 52 : 0;
     x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y);
-    x2 = Math.max(x2, n.x + s.w + extraR); y2 = Math.max(y2, n.y + s.h + extraB);
+    x2 = Math.max(x2, n.x + s.w); y2 = Math.max(y2, n.y + s.h + extraB);
   });
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
 }
 function fitView(maxOne, minZ) {
   const b = contentBox(), r = canvasEl.getBoundingClientRect();
   const pad = 56;
-  // Keep the text readable: below 55 % the view is aligned to the top and the participant can pan.
+  // Keep the text readable: below 55 % the view is aligned to the top and the user can pan.
   const z = clamp(Math.min((r.width - pad * 2) / b.w, (r.height - pad * 2 - 40) / b.h), minZ || 0.55, maxOne === false ? 1.2 : 1);
   applyView({ z, x: (r.width - b.w * z) / 2 - b.x * z, y: Math.max(pad / 2, (r.height - 40 - b.h * z) / 2) - b.y * z });
 }
@@ -2776,17 +2053,16 @@ function locateNode(id) {
 }
 
 /* =====================================================================
-   16. CANVAS INTERACTIONS (drag, pan, wheel, keyboard, clicks)
+   14. CANVAS INTERACTIONS (drag, pan, wheel, keyboard, clicks)
    ===================================================================== */
 function bindCanvas() {
   let drag = null;
   canvasEl.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
     if (ev.target.closest('.trans-pop')) return;
-    const g = currentGraph();
     // Draw a new arrow from a port, or re-attach the end of an existing arrow.
     const port = ev.target.closest('[data-port]'), endH = ev.target.closest('[data-edge-end]');
-    if ((port || endH) && !g.readonly) {
+    if (port || endH) {
       ev.preventDefault();
       closeTransPop();
       if (port) drag = { kind: 'link', from: port.dataset.port, el: port, sx: ev.clientX, sy: ev.clientY, moved: false };
@@ -2796,7 +2072,7 @@ function bindCanvas() {
     }
     if (ev.target.closest('button, a, input, select, .canvas-controls, .canvas-hint')) return;
     const nodeEl = ev.target.closest('.node');
-    if (nodeEl && !g.readonly) {
+    if (nodeEl) {
       const n = S.nodes[nodeEl.dataset.id];
       drag = { kind: 'node', id: n.id, el: nodeEl, sx: ev.clientX, sy: ev.clientY, ox: n.x, oy: n.y, moved: false };
     } else {
@@ -2852,7 +2128,7 @@ function bindCanvas() {
   }, { passive: false });
   canvasEl.addEventListener('keydown', ev => {
     const nodeEl = ev.target.classList && ev.target.classList.contains('node') ? ev.target : null;
-    if (!nodeEl || currentGraph().readonly) return;
+    if (!nodeEl) return;
     const n = S.nodes[nodeEl.dataset.id];
     const step = ev.shiftKey ? 50 : SNAP;
     const moves = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] };
@@ -2867,7 +2143,7 @@ function bindCanvas() {
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && n.type === 'action') { ev.preventDefault(); deleteAction(n.id); }
   });
   document.addEventListener('pointerdown', ev => {
-    if (UI.solMenu && !ev.target.closest('.legend-item--menu')) { UI.solMenu = null; if (inExercise()) renderPanel(); }
+    if (UI.solMenu && !ev.target.closest('.legend-item--menu')) { UI.solMenu = null; if (inJml()) renderPanel(); }
   });
   document.addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
@@ -2954,9 +2230,7 @@ function finishLink(d, ev) {
     UI.relinkEdge = null;
     clearLinkVisuals(d);
     if (t.nodeEl && t.check.ok && !t.same) {
-      clearIssues(d.edge.to);
       d.edge.to = t.id;
-      clearIssues(t.id);
       commit();
       toast('Arrow connected to ' + nodeLabel(S.nodes[t.id]) + '.', 'success');
     } else {
@@ -2973,7 +2247,6 @@ function finishLink(d, ev) {
       const r = canConnect(d.from, t.id);
       if (!r.ok) { toast(r.reason, 'error'); return; }
       S.edges.push({ id: newId('e'), from: d.from, to: t.id, type });
-      clearIssues(t.id);
       commit();
       toast('Connection added: ' + transLabel(type).toLowerCase() + '.', 'success');
     });
@@ -3021,7 +2294,7 @@ function closeTransPop(cancel) {
   if (cancel) { $('#link-layer').innerHTML = ''; p.cb(null); }
 }
 
-async function onExerciseClick(ev) {
+async function onJmlClick(ev) {
   const b = ev.target.closest('[data-act]');
   if (!b || b.disabled) return;
   if (b.dataset.port && ev.detail > 0) return;   // mouse click on a port: handled on pointerup
@@ -3042,27 +2315,22 @@ async function onExerciseClick(ev) {
       commit(); fitView(); toast('Workflow tidied up.');
       break;
     }
-    case 'check': checkAnswer(); break;
-    case 'feedback': showFeedback(); break;
-    case 'mode-correction': setMode('correction'); break;
-    case 'view-compare': checkAnswer(); break;
-    case 'toggle-banner': ex1ToggleBanner(); break;
+    case 'new-process': newProcess(); break;
+    case 'help': showHowItWorks(); break;
     case 'sol-menu': UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
     case 'sol-pick': {
       setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
-      renderExercise('sol:' + b.dataset.app);
+      renderJml('sol:' + b.dataset.app);
       const sol = chosenSolution(b.dataset.app), ap = appById(b.dataset.app);
       toast(sol ? ap.label + ': ' + sol.label + ' selected.' : 'No specific ' + ap.label + ' solution: “' + ap.label + '” is kept.', 'success');
       break;
     }
-    case 'edit-workflow': UI.mode = 'mine'; renderExercise('tb:check'); fitWorkspace(); if (S.view) applyView(); else fitView(undefined, 0.4); break;
-    case 'mode-mine': setMode('mine'); break;
     case 'reset': {
-      const ok = await confirmDialog('Reset exercise', 'Are you sure you want to reset <strong>' + esc(PART.label + ' – ' + PART.title) + '</strong>? Your workflow, custom applications and attempts for this part will be deleted. The other part is not affected. This cannot be undone.', 'Reset exercise', 'danger');
+      const ok = await confirmDialog('Reset workflow', 'Are you sure you want to reset <strong>' + esc(processName(PROC)) + '</strong>? Its workflow and custom applications will be deleted. Your other processes are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
       if (!ok) return;
-      S = initialState(); UI.mode = 'mine'; UI.correction = null;
-      saveState(); renderExercise('tb:reset'); UI.autoFit = true; fitView(undefined, 0.4);
-      toast('The exercise has been reset.');
+      S = initialState();
+      saveState(); renderJml('tb:reset'); UI.autoFit = true; fitView(undefined, 0.4);
+      toast('The workflow has been reset.');
       break;
     }
   }
@@ -3070,7 +2338,7 @@ async function onExerciseClick(ev) {
 
 
 /* =====================================================================
-   18. EXERCISE 2 – PROFILE AND ENTITLEMENT ASSOCIATION
+   15. EXERCISE 2 – PROFILE AND ENTITLEMENT ASSOCIATION
    Same shell as Exercise 1 (instruction banner, action bar, canvas and view
    controls, dialogs, toasts, cards). Business data: exercise2-data.js.
    ===================================================================== */
@@ -4018,21 +3286,13 @@ function x2Activate(id) {
 }
 
 /* =====================================================================
-   17b. WORKSPACE SIZE – the canvas fills the screen below the top part
+   16. WORKSPACE SIZE – the canvas fills the screen below the top part
    (app bar, instruction banner, action bar, notices, Exercise 2 banner)
    so that the whole work area and its controls are visible without
-   scrolling. Shared by Exercise 1 (both parts) and Exercise 2.
+   scrolling. Shared by the JML Workflow and Exercise 2.
    ===================================================================== */
 const WS_MARGIN = 16, WS_MIN = 380;
 function fitWorkspace() {
-  const cmpBodies = $$('#compare:not([hidden]) .cmp-body');
-  if (cmpBodies.length) {
-    const r = cmpBodies[0].getBoundingClientRect();
-    const below = Math.max(WS_MARGIN, $('#main').getBoundingClientRect().bottom - r.bottom);
-    const h = Math.max(WS_MIN, Math.floor(window.innerHeight - (r.top + window.scrollY) - below)) + 'px';
-    cmpBodies.forEach(b => { b.style.height = h; });
-    return false;
-  }
   const canvas = $('#canvas') || $('#x2-board');
   if (!canvas || !canvas.isConnected) return false;
   // side panel first (Exercise 1): it must not push the page down
@@ -4065,12 +3325,11 @@ const wsObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(()
 function watchWorkspace() {
   if (!wsObserver) return;
   wsObserver.disconnect();
-  ['.instruction', '#toolbar', '#notices', '#x2-tray', '#panel', '#cmp-summary', '#x2-cols'].forEach(sel => { const el = $(sel); if (el) wsObserver.observe(el); });
+  ['.instruction', '#toolbar', '#notices', '#x2-tray', '#panel', '#x2-cols'].forEach(sel => { const el = $(sel); if (el) wsObserver.observe(el); });
 }
 window.addEventListener('resize', () => {
   fitWorkspace();
-  if (inExercise() && UI.mode === 'compare') { renderCompare(); return; }
-  if (inExercise() && canvasEl && canvasEl.isConnected) { if (UI.autoFit) fitView(undefined, 0.4); else applyView(); }
+  if (inJml() && canvasEl && canvasEl.isConnected) { if (UI.autoFit) fitView(undefined, 0.4); else applyView(); }
   if (X2 && X2.root && X2.root.isConnected) x2DrawRels();
 });
 
