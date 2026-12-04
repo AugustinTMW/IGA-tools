@@ -226,8 +226,62 @@ button, input, select { font: inherit; color: inherit; }
 }
 .process-add:hover { background: rgba(255,255,255,.2); }
 .process-add .ico { width: 20px; height: 20px; }
+/* Process tabs: delete button (shown on hover / keyboard focus; always visible on touch screens) */
+.process-item { position: relative; }
+.process-del {
+  position: absolute; top: -8px; right: -8px; z-index: 2; width: 24px; height: 24px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; cursor: pointer; background: #fff; color: var(--danger);
+  border: 1px solid var(--line-2); box-shadow: var(--shadow-sm); opacity: 0; transition: opacity .15s, background-color .15s;
+}
+.process-del .ico { width: 13px; height: 13px; }
+.process-item:hover .process-del, .process-del:focus-visible, .process-item:focus-within .process-del { opacity: 1; }
+.process-del:hover { background: #fdecec; }
+@media (hover: none) { .process-del { opacity: 1; } }
 /* JML Workflow: the side panel only holds the legend (doers, applications, transitions) */
 .jml .ex-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); }
+/* Right panel: add buttons, application groups, drag sources */
+.panel-add {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; min-height: 36px;
+  border-radius: 10px; border: 1.5px dashed var(--primary-200); background: transparent; color: var(--primary-700);
+  font-weight: 600; font-size: 13.5px; cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.panel-add:hover { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
+.panel-add .ico { width: 16px; height: 16px; }
+.panel-hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; }
+.legend-group + .legend-group { margin-top: 10px; }
+.legend-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--primary-700); margin: 0 0 4px 8px; }
+.legend-item .txt .legend-sub { overflow: hidden; text-overflow: ellipsis; }
+.is-dragged { opacity: .5; }
+/* Connectors: colours shared by the panel, the canvas blocks and the drag ghost */
+.conn--and { --c: #0f766e; --c-bg: #e3f5f2; }
+.conn--or { --c: #b45309; --c-bg: #fff1dc; }
+.conn--while { --c: #0369a1; --c-bg: #e4f1fb; }
+.conn--trigger { --c: #be185d; --c-bg: #fde8f2; }
+.conn-ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--c-bg, var(--primary-50)); color: var(--c, var(--primary)); }
+.conn-ico .ico { width: 17px; height: 17px; }
+.conn-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.conn-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px; border-radius: 10px; text-align: left;
+  background: #fff; border: 1.5px solid var(--line-2); border-left: 4px solid var(--c); cursor: grab; font: inherit; color: var(--ink);
+  user-select: none; -webkit-user-select: none; transition: background-color .15s, border-color .15s;
+}
+.conn-item:hover { background: var(--c-bg); border-color: var(--c); }
+.conn-item-txt { min-width: 0; display: grid; }
+.conn-item-txt strong { font-size: 13px; letter-spacing: .06em; color: var(--c); }
+.conn-item-txt .legend-sub { font-size: 11.5px; line-height: 1.25; }
+.palette-ghost {
+  position: fixed; z-index: 1000; pointer-events: none; transform: translate(12px, 12px);
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 10px; font-weight: 700; font-size: 13px;
+  background: #fff; color: var(--c, var(--ink)); border: 2px solid var(--c, var(--primary)); box-shadow: var(--shadow-lg);
+}
+.palette-ghost::after {
+  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); white-space: nowrap;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+}
+.canvas.is-palette-target { box-shadow: 0 0 0 3px var(--primary-200) inset; }
+.textarea { min-height: 84px; resize: vertical; line-height: 1.45; }
+.char-count { text-align: right; font-variant-numeric: tabular-nums; }
+.field .optional { font-weight: 400; color: var(--muted); }
 .help-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
 .help-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; row-gap: 2px; color: var(--ink-2); }
 .help-steps li::before {
@@ -330,6 +384,30 @@ span.edge-badge { cursor: default; }
 }
 .port.is-used { background: var(--primary-200); }
 
+/* Connector blocks (AND, OR, WHILE, TRIGGER): standalone like Start / END, coloured by type */
+.node--conn {
+  width: 200px; min-height: 56px; border-radius: 12px; background: #fff; border: 2px solid var(--c); box-shadow: var(--shadow);
+  padding: 10px 12px; cursor: move;
+}
+.node--conn.has-desc { width: 240px; }
+.conn-body { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: .08em; color: var(--c); }
+.conn-desc {
+  margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--c); font-size: 12.5px; line-height: 1.35; color: var(--ink-2);
+  text-align: center; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+button.conn-desc--empty {
+  display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; background: none; border: 0; border-top: 1px dashed var(--c);
+  font: inherit; font-size: 12.5px; font-style: italic; color: var(--muted); cursor: pointer;
+}
+button.conn-desc--empty:hover { color: var(--c); }
+button.conn-desc--empty .ico { width: 13px; height: 13px; }
+.node--conn .port { border-color: var(--c); }
+.node--conn .port-btn { color: var(--c); border-color: var(--c); }
+.node--conn .port-btn:hover, .node--conn .port-btn.is-active { background: var(--c); color: #fff; }
+.node--conn .handle { margin-top: 22px; }
+.node--conn:hover .card-tools, .node--conn:focus-within .card-tools, .node--conn:focus .card-tools { opacity: 1; }
+.node--conn.is-drop-ok { box-shadow: 0 0 0 4px #86efac, var(--shadow); }
+.node--conn.is-drop-bad { box-shadow: 0 0 0 4px #fca5a5, var(--shadow); }
 /* Action cards */
 .node--action { width: 260px; cursor: move; }
 .card {
@@ -468,7 +546,6 @@ span.edge-badge { cursor: default; }
 .panel-card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .panel-card h2 .count { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--primary-700); background: var(--primary-50); padding: 1px 8px; border-radius: 999px; }
 .legend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.legend-list--apps { grid-template-columns: 1fr 1fr; }
 .legend-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; font-size: 14px; font-weight: 500; min-width: 0; }
 .legend-item:hover { background: #f8f7fb; }
 .legend-item .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -799,33 +876,6 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 .x2-board .x2-col--activity .x2-col-count.is-low { color: #fde68a; }
 
 
-/* Applications panel: IGA tool opens the list of IGA solutions */
-.legend-item--menu { position: relative; grid-column: span 1; padding: 0; }
-.legend-btn {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; border: 1.5px dashed var(--primary-200);
-  background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: inherit; cursor: pointer; text-align: left; min-width: 0;
-}
-.legend-btn:hover, .legend-item--menu.is-open .legend-btn { background: var(--primary-50); border-color: var(--primary); border-style: solid; }
-.legend-btn .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.legend-btn .legend-sub { display: block; }
-.legend-chev { width: 15px; height: 15px; color: var(--muted); transition: transform .15s; flex: none; }
-.legend-item--menu.is-open .legend-chev { transform: rotate(180deg); }
-.sol-menu {
-  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: 250px; max-height: 330px; overflow: auto;
-  list-style: none; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg);
-}
-/* items of the right column open their list towards the left, inside the panel */
-.legend-list--apps > .legend-item--menu:nth-child(even) .sol-menu { left: auto; right: 0; }
-.sol-opt {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent;
-  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: left;
-}
-.sol-opt .legend-ico { width: 28px; height: 28px; }
-.sol-opt:hover, .sol-opt:focus-visible { background: var(--primary-50); }
-.sol-opt.is-current { background: var(--primary-50); color: var(--primary-700); font-weight: 700; }
-.sol-opt .legend-sub { display: block; font-weight: 400; }
-
-
 /* Collapsible instruction banner (Exercise 2) */
 .instruction-titlebar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .instruction-toggle {
@@ -902,7 +952,6 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
   .ex-layout { padding: 16px; }
   .grid-2, .choices { grid-template-columns: 1fr; }
   .check-hint, .canvas-hint { display: none; }
-  .legend-list--apps { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -925,7 +974,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <!-- Configuration files (catalog and Exercise 2 data) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
      or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04c"></script>
+<script src="config.js?v=2026-12-04d"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
 <script>
@@ -941,7 +990,7 @@ const startLabel = () => JML.startLabel || 'Start';
 const GRID = 20;          // visual grid
 const SNAP = 10;          // magnetic snapping step
 const CENTER_X = 420;     // horizontal axis of the default workflow
-const DEFAULT_SIZE = { fixed: { w: 220, h: 56 }, action: { w: 260, h: 124 } };
+const DEFAULT_SIZE = { fixed: { w: 220, h: 56 }, action: { w: 260, h: 124 }, conn: { w: 200, h: 56 } };
 const MSG = {
   self: 'An action cannot be connected to itself.',
   fromEnd: 'The END node cannot have outgoing connections.',
@@ -988,6 +1037,9 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
   zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  branch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   split: '<circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/>',
   flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
   sparkles: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
@@ -1061,7 +1113,6 @@ function initialState() {
       end: { id: 'end', type: 'end', x: CENTER_X - 110, y: 360 }
     },
     edges: [],
-    customApps: [],
     view: null,
     seq: 1
   };
@@ -1072,22 +1123,63 @@ function loadState(proc) {
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (!s || s.version !== 2 || !s.nodes || !s.nodes.start || !s.nodes.end || !Array.isArray(s.edges)) return null;
-    return s;
+    return moveCustomAppsToLibrary(s);
   } catch (e) { return null; }
 }
 function saveState() {
+  if (!PROC) return;
   try { localStorage.setItem(processKey(PROC.id), JSON.stringify(S)); } catch (e) { /* storage unavailable: keep working in memory */ }
+}
+/* Library of the doers and applications added by the user. It is shared by
+   all processes (like the built-in ones in config.js); what is placed in a
+   workflow, and its connections, stay specific to each process. */
+const LIB_KEY = 'igaTools.jml.library.v1';
+function loadLibrary() {
+  try {
+    const l = JSON.parse(localStorage.getItem(LIB_KEY));
+    if (l && Array.isArray(l.doers) && Array.isArray(l.apps)) return l;
+  } catch (e) { /* ignore */ }
+  return { doers: [], apps: [] };
+}
+const LIB = loadLibrary();
+function saveLibrary() {
+  try { localStorage.setItem(LIB_KEY, JSON.stringify(LIB)); } catch (e) { /* storage unavailable: keep working in memory */ }
+}
+/** Unique identifier for a new element (doer, application, process…). */
+const uid = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+/* Applications added with "Other…" used to be stored in each workflow:
+   they now go to the shared library (category Other). */
+function moveCustomAppsToLibrary(s) {
+  if (!Array.isArray(s.customApps)) return s;
+  s.customApps.forEach(a => {
+    if (!a || !a.id) return;
+    const same = allApps().find(x => x.id === a.id) || allApps().find(x => normalize(x.label) === normalize(a.label));
+    if (!same) { LIB.apps.push({ id: a.id, label: a.label, category: 'other', categoryLabel: '', icon: 'package', custom: true }); return; }
+    if (same.id !== a.id) Object.values(s.nodes).forEach(n => { if (n.app === a.id) n.app = same.id; });
+  });
+  delete s.customApps;
+  saveLibrary();
+  return s;
 }
 let PROC = null;   // process currently displayed
 let S = null;      // workflow of the current process
-const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false };
+const UI = { relinkEdge: null, autoFit: true, focusName: false, paletteDrop: false };
 
 /* =====================================================================
    4. CATALOG HELPERS
    ===================================================================== */
-const allApps = () => CFG.applications.concat(S.customApps);
-const doerById = id => CFG.doers.find(d => d.id === id);
+const allDoers = () => CFG.doers.concat(LIB.doers);
+const allApps = () => CFG.applications.concat(LIB.apps);
+const doerById = id => allDoers().find(d => d.id === id);
 const appById = id => allApps().find(a => a.id === id);
+const appCategories = () => CFG.appCategories || [{ id: 'other', label: 'Other', icon: 'package' }];
+const categoryById = id => appCategories().find(c => c.id === id) || appCategories().find(c => c.id === 'other');
+/** Category shown for an application: the free text typed for "Other", or the category name. */
+const appCategoryLabel = a => (a.category === 'other' && a.categoryLabel) ? a.categoryLabel : categoryById(a.category).label;
+const CONNECTORS = CFG.connectors || [];
+const connectorById = type => CONNECTORS.find(c => c.id === type);
+const isConnector = n => !!(n && connectorById(n.type));
+const DESC_MAX = 120;   // WHILE / TRIGGER description
 const transById = id => CFG.transitions.find(t => t.id === id);
 const transLabel = id => (transById(id) || {}).label || 'Unspecified transition';
 const transShort = id => (transById(id) || {}).short || 'Unspecified';
@@ -1097,32 +1189,35 @@ function appIcon(app) {
   if (app && app.image) return '<img class="app-logo" src="' + esc(app.image) + '" alt="">';
   return icon(app ? app.icon : 'package');
 }
-/* Optional product chosen for an application with `solutions` (IGA tool -> SailPoint…).
-   Chosen from the Applications panel; one choice shared by all JML processes. */
-const SOLUTION_KEY = 'igaTools.jml.solutions.v1';
-function loadSolutions() { try { return JSON.parse(localStorage.getItem(SOLUTION_KEY)) || {}; } catch (e) { return {}; } }
-function chosenSolution(appId) {
-  const a = appById(appId);
-  const id = loadSolutions()[appId];
-  return a && a.solutions && id ? a.solutions.find(x => x.id === id) || null : null;
-}
-function setSolution(appId, solId) {
-  const all = loadSolutions();
-  if (solId) all[appId] = solId; else delete all[appId];
-  try { localStorage.setItem(SOLUTION_KEY, JSON.stringify(all)); } catch (e) { /* storage unavailable */ }
-}
-const solutionOfNode = n => chosenSolution(n.app);
-/** What a card shows for its application: the chosen solution (name + logo) or the application itself. */
+/** What a card shows for its application. */
 function appDisplay(n) {
-  const a = appById(n.app), sol = solutionOfNode(n);
+  const a = appById(n.app);
   if (!a) return { label: n.app || 'Not set', icon: 'package', image: null, title: '' };
-  if (!sol) return { label: a.label, icon: a.icon, image: a.image || null, title: a.label };
-  return { label: sol.label, icon: a.icon, image: sol.image || null, title: a.label + ' – ' + sol.label };
+  return { label: a.label, icon: a.icon, image: a.image || null, title: a.label + ' – ' + appCategoryLabel(a) };
+}
+/* New doers and applications (shared library). Names must be unique. */
+const sameName = (a, b) => normalize(a) === normalize(b);
+const doerNameTaken = label => allDoers().some(d => sameName(d.label, label));
+const appNameTaken = label => allApps().some(a => sameName(a.label, label));
+function addDoer(label) {
+  const doer = { id: uid('doer-'), label, icon: 'user', custom: true };
+  LIB.doers.push(doer); saveLibrary();
+  return doer;
+}
+function addApp(label, category, categoryLabel) {
+  const cat = categoryById(category);
+  // A known product name (config.js > appCategories[].suggestions) brings its logo.
+  const sug = (cat.suggestions || []).find(x => normalize(label).indexOf(normalize(x.label)) === 0);
+  const app = { id: uid('app-'), label, category: cat.id, categoryLabel: cat.id === 'other' ? (categoryLabel || '') : '', icon: cat.icon || 'package', custom: true };
+  if (sug && sug.image) app.image = sug.image;
+  LIB.apps.push(app); saveLibrary();
+  return app;
 }
 function nodeLabel(n) {
   if (!n) return '';
   if (n.type === 'start') return startLabel();
   if (n.type === 'end') return 'END';
+  if (isConnector(n)) return connectorById(n.type).label + (n.description ? ' (' + n.description + ')' : '');
   return n.name || 'Untitled action';
 }
 
@@ -1316,6 +1411,7 @@ function openActionModal(opts) {
   const parentId = editing ? (firstIn ? firstIn.from : '') : (opts.parentId || '');
   const transition = editing ? (firstIn ? firstIn.type : '') : (opts.transition || '');
   const apps = allApps();
+  const preDoer = node ? node.doer : '', preApp = node ? node.app : '';
   const sugg = JML.actionSuggestions || [];
   const parentNode = S.nodes[parentId];
   const transChip = transition
@@ -1332,16 +1428,17 @@ function openActionModal(opts) {
     '<div class="grid-2">' +
       '<div class="field"><label for="f-doer">Doer<span class="req" aria-hidden="true">*</span></label>' +
         '<select class="select" id="f-doer" data-field="doer" required aria-required="true" aria-describedby="err-doer"><option value="">Select a doer</option>' +
-        CFG.doers.map(d => '<option value="' + esc(d.id) + '"' + (node && node.doer === d.id ? ' selected' : '') + '>' + esc(d.label) + '</option>').join('') +
+        allDoers().map(d => '<option value="' + esc(d.id) + '"' + (preDoer === d.id ? ' selected' : '') + '>' + esc(d.label) + '</option>').join('') +
         '</select>' + errorSlot('doer') + '</div>' +
       '<div class="field"><label for="f-app">Application<span class="req" aria-hidden="true">*</span></label>' +
         '<select class="select" id="f-app" data-field="app" required aria-required="true" aria-describedby="err-app"><option value="">Select an application</option>' +
-        apps.map(a => '<option value="' + esc(a.id) + '"' + (node && node.app === a.id ? ' selected' : '') + '>' + esc(a.label) + '</option>').join('') +
+        appCategories().map(c => { const list = apps.filter(a => categoryById(a.category).id === c.id);
+          return list.length ? '<optgroup label="' + esc(c.label) + '">' + list.map(a => '<option value="' + esc(a.id) + '"' + (preApp === a.id ? ' selected' : '') + '>' + esc(a.label) + '</option>').join('') + '</optgroup>' : ''; }).join('') +
         '<option value="__other">Other…</option></select>' + errorSlot('app') + '</div>' +
     '</div>' +
     '<div class="field" id="f-other-wrap" hidden><label for="f-other">New application name<span class="req" aria-hidden="true">*</span></label>' +
       '<input class="input" id="f-other" data-field="other" type="text" maxlength="40" placeholder="e.g. Badge management system" aria-describedby="err-other help-other">' +
-      '<p class="help" id="help-other">It will be added to the list of applications for the rest of your session.</p>' + errorSlot('other') + '</div>' +
+      '<p class="help" id="help-other">It will be added to the Applications panel (category Other).</p>' + errorSlot('other') + '</div>' +
     (editing ? '<p class="help">To change the transition, click the label on the arrow. To change the previous step, drag the end of the arrow onto another step.</p>' : '');
 
   return openDialog({
@@ -1399,11 +1496,8 @@ function openActionModal(opts) {
   });
 }
 function ensureCustomApp(label) {
-  const existing = allApps().find(a => normalize(a.label) === normalize(label));
-  if (existing) return existing.id;
-  const id = 'custom-' + (normalize(label).replace(/\s+/g, '-') || 'app') + '-' + (S.seq++);
-  S.customApps.push({ id, label, icon: 'package', custom: true });
-  return id;
+  const existing = allApps().find(a => sameName(a.label, label));
+  return existing ? existing.id : addApp(label, 'other', '').id;
 }
 function newId(prefix) { return prefix + (S.seq++); }
 
@@ -1530,23 +1624,26 @@ async function openEdgeModal(edgeId) {
     commit();
   }
 }
-async function deleteAction(id) {
+/** Actions and connectors can be deleted; Start and END cannot. */
+const isRemovable = n => !!n && (n.type === 'action' || isConnector(n));
+async function deleteNode(id) {
   const n = S.nodes[id];
-  if (!n || n.type !== 'action') return;
-  const children = outEdges(id).map(e => S.nodes[e.to]).filter(c => c.type === 'action');
+  if (!isRemovable(n)) return;
+  const kind = n.type === 'action' ? 'action' : 'connector', Kind = kind === 'action' ? 'Action' : 'Connector';
+  const children = outEdges(id).map(e => S.nodes[e.to]).filter(isRemovable);
   let choice;
   if (!children.length) {
-    choice = await confirmDialog('Delete action', 'Are you sure you want to delete this action?<br><strong>' + esc(nodeLabel(n)) + '</strong>', 'Delete action', 'danger') ? 'single' : null;
+    choice = await confirmDialog('Delete ' + kind, 'Are you sure you want to delete this ' + kind + '?<br><strong>' + esc(nodeLabel(n)) + '</strong>', 'Delete ' + kind, 'danger') ? 'single' : null;
   } else {
     choice = await openDialog({
-      title: 'Delete action', icon: 'trash', tone: 'danger',
-      body: '<p>Are you sure you want to delete this action?</p>' +
-        '<p class="context-line">' + icon('workflow') + '<span><strong>' + esc(nodeLabel(n)) + '</strong> is followed by ' + children.length + ' action' + (children.length > 1 ? 's' : '') + '.</span></p>' +
-        '<p>What should happen to the following actions?</p>',
+      title: 'Delete ' + kind, icon: 'trash', tone: 'danger',
+      body: '<p>Are you sure you want to delete this ' + kind + '?</p>' +
+        '<p class="context-line">' + icon('workflow') + '<span><strong>' + esc(nodeLabel(n)) + '</strong> is followed by ' + children.length + ' step' + (children.length > 1 ? 's' : '') + '.</span></p>' +
+        '<p>What should happen to the following steps?</p>',
       actions: [
         { label: 'Cancel', value: null },
-        { label: 'Delete and detach the next actions', value: 'single', variant: 'secondary' },
-        { label: 'Delete with all next actions', value: 'cascade', variant: 'danger' }
+        { label: 'Delete and detach the next steps', value: 'single', variant: 'secondary' },
+        { label: 'Delete with all next steps', value: 'cascade', variant: 'danger' }
       ]
     });
   }
@@ -1556,13 +1653,13 @@ async function deleteAction(id) {
     const stack = [id];
     while (stack.length) {
       const cur = stack.pop();
-      outEdges(cur).forEach(e => { const t = S.nodes[e.to]; if (t.type === 'action' && !toDelete.has(t.id)) { toDelete.add(t.id); stack.push(t.id); } });
+      outEdges(cur).forEach(e => { const t = S.nodes[e.to]; if (isRemovable(t) && !toDelete.has(t.id)) { toDelete.add(t.id); stack.push(t.id); } });
     }
   }
   toDelete.forEach(d => { delete S.nodes[d]; });
   S.edges = S.edges.filter(e => !toDelete.has(e.from) && !toDelete.has(e.to));
   commit();
-  toast(toDelete.size > 1 ? toDelete.size + ' actions deleted.' : 'Action deleted.');
+  toast(toDelete.size > 1 ? toDelete.size + ' steps deleted.' : Kind + ' deleted.');
 }
 /* =====================================================================
    11. ROUTER & TOP-LEVEL RENDER
@@ -1686,6 +1783,7 @@ function mountJml() {
     '</div>';
   canvasEl = $('#canvas'); worldEl = $('#world'); edgesEl = $('#edge-paths'); nodesEl = $('#nodes'); badgesEl = $('#badges');
   bindCanvas();
+  bindPalette();
   main.querySelector('.jml').addEventListener('click', onJmlClick);
   bindProcessName();
   renderJml();
@@ -1716,10 +1814,31 @@ function renderProcessNav() {
   if (!nav) return;
   nav.innerHTML = '<ul class="process-tabs">' + PROCESSES.map(p => {
     const current = p === PROC;
-    return '<li><a class="part-tab process-tab' + (current ? ' is-current' : '') + '" href="#/jml-workflow/' + esc(p.id) + '" data-key="proc:' + esc(p.id) + '"' + (current ? ' aria-current="page"' : '') + ' title="' + esc(processName(p)) + '">' +
-      '<span class="part-tab-state">' + icon('workflow') + '</span><span class="process-tab-name">' + esc(processName(p)) + '</span></a></li>';
+    return '<li class="process-item"><a class="part-tab process-tab' + (current ? ' is-current' : '') + '" href="#/jml-workflow/' + esc(p.id) + '" data-key="proc:' + esc(p.id) + '"' + (current ? ' aria-current="page"' : '') + ' title="' + esc(processName(p)) + '">' +
+      '<span class="part-tab-state">' + icon('workflow') + '</span><span class="process-tab-name">' + esc(processName(p)) + '</span></a>' +
+      '<button type="button" class="process-del" data-act="delete-process" data-id="' + esc(p.id) + '" data-key="proc-del:' + esc(p.id) + '" aria-label="Delete process ' + esc(processName(p)) + '" title="Delete process">' + icon('trash') + '</button></li>';
   }).join('') +
     '<li><button type="button" class="process-add" data-act="new-process" data-key="proc:new" aria-label="Create a new JML process" title="Create a new JML process">' + icon('plus') + '</button></li></ul>';
+}
+/* Delete a process (after confirmation): its workflow, steps, connections and
+   connector descriptions are removed. Another process is then opened. */
+async function deleteProcess(id) {
+  const proc = processById(id);
+  if (!proc) return;
+  const name = processName(proc);
+  const ok = await confirmDialog('Delete process?', 'Are you sure you want to delete "<strong>' + esc(name) + '</strong>"? This action cannot be undone.', 'Delete', 'danger');
+  if (!ok || !processById(id)) return;
+  const i = PROCESSES.indexOf(proc);
+  PROCESSES.splice(i, 1);
+  saveProcesses();
+  try { localStorage.removeItem(processKey(id)); } catch (e) { /* ignore */ }
+  toast('Process “' + name + '” deleted.');
+  if (proc !== PROC) { renderProcessNav(); const f = $('[data-key="proc:' + PROC.id + '"]'); if (f) f.focus(); return; }
+  // The current process was deleted: open its neighbour, or a new blank process if it was the last one.
+  clearTimeout(viewSaveTimer);
+  PROC = null; S = null;
+  const next = PROCESSES[i] || PROCESSES[i - 1] || createProcess();
+  location.hash = '#/jml-workflow/' + next.id;
 }
 function newProcess() {
   const proc = createProcess();
@@ -1769,10 +1888,13 @@ function showHowItWorks() {
     title: 'How it works', icon: 'lightbulb', size: 'lg',
     body: '<ol class="help-steps">' +
       '<li><strong>Name your process</strong><span>Give your JML process a clear name, such as “Arrival Process” or “Departure Process”.</span></li>' +
-      '<li><strong>Build your workflow</strong><span>Use the available elements to create the different steps of your JML process and connect them in the appropriate order.</span></li>' +
+      '<li><strong>Build your workflow</strong><span>Add actions from the Start block and connect the steps with arrows. Choose the doer and the application of each action in its form.</span></li>' +
+      '<li><strong>Add doers and applications</strong><span>Use “+ Add Doer” and “+ Add Application”. You can use several applications of the same category, e.g. two IGA tools or several directories.</span></li>' +
+      '<li><strong>Use connectors</strong><span>Drag AND, OR, WHILE or TRIGGER into the workflow and connect them with arrows. Add a short description to WHILE and TRIGGER.</span></li>' +
       '<li><strong>Reset your workflow</strong><span>Use “Reset Workflow” if you want to clear the current process and start again.</span></li>' +
       '<li><strong>Create another process</strong><span>Click the “+” button to create an additional JML process. Each process has its own name and workflow.</span></li>' +
       '<li><strong>Navigate between processes</strong><span>Use the process navigation to switch between the different workflows you have created.</span></li>' +
+      '<li><strong>Delete a process</strong><span>Hover a process tab and click its trash icon (always visible on touch screens), then confirm.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
   });
@@ -1781,29 +1903,87 @@ function showHowItWorks() {
 /* ---------- Side panel ---------- */
 function renderPanel() {
   const panel = $('#panel');
+  const doers = allDoers(), apps = allApps();
+  const appItem = a => '<li class="legend-item" title="' + esc(a.label + ' – ' + appCategoryLabel(a)) + '">' +
+    '<span class="legend-ico legend-ico--app' + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span>' +
+    '<span class="txt">' + esc(a.label) + (a.category === 'other' && a.categoryLabel ? '<span class="legend-sub">' + esc(a.categoryLabel) + '</span>' : '') + '</span></li>';
   panel.innerHTML =
-    '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + CFG.doers.length + '</span></h2>' +
-      '<ul class="legend-list">' + CFG.doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul></section>' +
-    '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + allApps().length + '</span></h2>' +
-      '<ul class="legend-list legend-list--apps">' + allApps().map(a => {
-        if (a.solutions) {
-          const sol = chosenSolution(a.id), open = UI.solMenu === a.id;
-          const shown = sol ? { image: sol.image, icon: a.icon } : a;
-          return '<li class="legend-item legend-item--menu' + (open ? ' is-open' : '') + '">' +
-            '<button type="button" class="legend-btn" data-act="sol-menu" data-app="' + esc(a.id) + '" data-key="sol:' + esc(a.id) + '" aria-haspopup="listbox" aria-expanded="' + open + '" title="Choose the ' + esc(a.label) + ' solution (optional)">' +
-              '<span class="legend-ico legend-ico--app' + (shown.image ? ' has-logo' : '') + '">' + appIcon(shown) + '</span>' +
-              '<span class="txt">' + esc(sol ? sol.label : a.label) + (sol ? '<span class="legend-sub">' + esc(a.label) + '</span>' : '') + '</span>' + icon('chevronDown', 'legend-chev') + '</button>' +
-            (open ? '<ul class="sol-menu" role="listbox" aria-label="' + esc(a.label) + ' solutions">' +
-              '<li><button type="button" role="option" class="sol-opt' + (sol ? '' : ' is-current') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="" aria-selected="' + !sol + '">' +
-                '<span class="legend-ico legend-ico--app">' + appIcon(a) + '</span><span>' + esc(a.label) + '<span class="legend-sub">No specific solution</span></span></button></li>' +
-              a.solutions.map(x => '<li><button type="button" role="option" class="sol-opt' + (sol && sol.id === x.id ? ' is-current' : '') + '" data-act="sol-pick" data-app="' + esc(a.id) + '" data-sol="' + esc(x.id) + '" aria-selected="' + !!(sol && sol.id === x.id) + '">' +
-                '<span class="legend-ico legend-ico--app' + (x.image ? ' has-logo' : '') + '">' + appIcon(x.image ? x : a) + '</span><span>' + esc(x.label) + '</span></button></li>').join('') +
-            '</ul>' : '') + '</li>';
-        }
-        return '<li class="legend-item" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '"><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + '</li>';
-      }).join('') + '</ul></section>' +
+    '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
+      '<ul class="legend-list">' + doers.map(d => '<li class="legend-item"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span></li>').join('') + '</ul>' +
+      '<button type="button" class="panel-add" data-act="add-doer" data-key="add-doer">' + icon('plus') + 'Add Doer</button></section>' +
+    '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
+      appCategories().map(c => {
+        const list = apps.filter(a => categoryById(a.category).id === c.id);
+        return list.length ? '<div class="legend-group"><p class="legend-group-title">' + esc(c.label) + '</p><ul class="legend-list">' + list.map(appItem).join('') + '</ul></div>' : '';
+      }).join('') +
+      '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button></section>' +
+    '<section class="panel-card" aria-labelledby="p-conn"><h2 id="p-conn">' + icon('split') + 'Connectors</h2>' +
+      '<p class="panel-hint">Drag a connector into the workflow, then connect it with arrows.</p>' +
+      '<ul class="conn-list">' + CONNECTORS.map(c => '<li><button type="button" class="conn-item conn--' + esc(c.id) + '" data-act="add-connector" data-type="' + esc(c.id) + '" data-drag="connector:' + esc(c.id) + '" data-key="conn:' + esc(c.id) + '"' +
+        ' title="' + esc(c.hint) + '. Drag into the workflow, or press Enter to add it." aria-label="Add a ' + esc(c.label) + ' connector: ' + esc(c.hint) + '">' +
+        '<span class="conn-ico">' + icon(c.icon) + '</span><span class="conn-item-txt"><strong>' + esc(c.label) + '</strong><span class="legend-sub">' + esc(c.hint) + '</span></span></button></li>').join('') + '</ul></section>' +
     '<section class="panel-card" aria-labelledby="p-trans"><h2 id="p-trans">' + icon('arrowRight') + 'Transitions</h2>' +
       '<ul class="legend-list">' + CFG.transitions.map(t => '<li class="legend-item">' + arrowSample(t.id) + '<span>' + esc(t.label) + '<span class="legend-sub">' + (t.id === 'manual' ? 'Blue arrow – performed by a person' : 'Red arrow – triggered by a system') + '</span></span></li>').join('') + '</ul></section>';
+}
+/* "+ Add Doer": name required and unique. */
+function openAddDoer() {
+  return openDialog({
+    title: 'Add a doer', icon: 'users', size: 'sm',
+    body: '<div class="field"><label for="f-doer-name">Doer name<span class="req" aria-hidden="true">*</span></label>' +
+      '<input class="input" id="f-doer-name" data-field="doername" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Manager, IT Support, Security Team" required aria-required="true" aria-describedby="err-doername">' +
+      errorSlot('doername') + '</div>',
+    onMount(root) { const i = $('#f-doer-name', root); i.addEventListener('input', () => setError(root, 'doername', '')); setTimeout(() => i.focus(), 0); },
+    actions: [
+      { label: 'Cancel', value: null },
+      { label: 'Add doer', variant: 'primary', submit: true, icon: 'plus', onClick(root) {
+        const input = $('#f-doer-name', root), name = input.value.trim().replace(/\s+/g, ' ');
+        if (!name) { setError(root, 'doername', 'Please enter the name of the doer.'); input.focus(); return false; }
+        if (doerNameTaken(name)) { setError(root, 'doername', 'A doer named “' + name + '” already exists. Choose a different name.'); input.focus(); return false; }
+        addDoer(name);
+        renderPanel();
+        toast('Doer “' + name + '” added.', 'success');
+      } }
+    ]
+  });
+}
+/* "+ Add Application": name (required, unique) and category. Several
+   applications of the same category can coexist. */
+function openAddApp() {
+  const cats = appCategories();
+  return openDialog({
+    title: 'Add an application', icon: 'grid', size: 'md',
+    body: '<div class="field"><label for="f-app-cat">Category<span class="req" aria-hidden="true">*</span></label>' +
+        '<select class="select" id="f-app-cat" data-field="appcat">' + cats.map(c => '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>').join('') + '</select></div>' +
+      '<div class="field" id="f-app-type-wrap" hidden><label for="f-app-type">Type of application</label>' +
+        '<input class="input" id="f-app-type" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Ticketing tool, CRM, Badge system"></div>' +
+      '<div class="field"><label for="f-app-name">Application name<span class="req" aria-hidden="true">*</span></label>' +
+        '<input class="input" id="f-app-name" data-field="appname" type="text" maxlength="40" autocomplete="off" list="f-app-sugg" placeholder="e.g. SailPoint IdentityIQ" required aria-required="true" aria-describedby="err-appname help-appname">' +
+        '<datalist id="f-app-sugg"></datalist>' +
+        '<p class="help" id="help-appname">You can add several applications of the same category, e.g. two IGA tools or several directories.</p>' +
+        errorSlot('appname') + '</div>',
+    onMount(root) {
+      const cat = $('#f-app-cat', root), wrap = $('#f-app-type-wrap', root), name = $('#f-app-name', root);
+      const sync = () => {
+        wrap.hidden = cat.value !== 'other';
+        $('#f-app-sugg', root).innerHTML = (categoryById(cat.value).suggestions || []).map(x => '<option value="' + esc(x.label) + '">').join('');
+      };
+      cat.addEventListener('change', sync); sync();
+      name.addEventListener('input', () => setError(root, 'appname', ''));
+      setTimeout(() => name.focus(), 0);
+    },
+    actions: [
+      { label: 'Cancel', value: null },
+      { label: 'Add application', variant: 'primary', submit: true, icon: 'plus', onClick(root) {
+        const input = $('#f-app-name', root), name = input.value.trim().replace(/\s+/g, ' ');
+        const cat = $('#f-app-cat', root).value, type = $('#f-app-type', root).value.trim().replace(/\s+/g, ' ');
+        if (!name) { setError(root, 'appname', 'Please enter the name of the application.'); input.focus(); return false; }
+        if (appNameTaken(name)) { setError(root, 'appname', 'An application named “' + name + '” already exists. Choose a different name.'); input.focus(); return false; }
+        const app = addApp(name, cat, type);
+        renderPanel();
+        toast('Application “' + name + '” added (' + appCategoryLabel(app) + ').', 'success');
+      } }
+    ]
+  });
 }
 
 /* =====================================================================
@@ -1811,7 +1991,7 @@ function renderPanel() {
    ===================================================================== */
 const sizes = {};
 function sizeOf(n) {
-  return sizes[n.id] || (n.type === 'action' ? DEFAULT_SIZE.action : DEFAULT_SIZE.fixed);
+  return sizes[n.id] || (n.type === 'action' ? DEFAULT_SIZE.action : isConnector(n) ? DEFAULT_SIZE.conn : DEFAULT_SIZE.fixed);
 }
 const currentGraph = () => S;
 function renderCanvas() {
@@ -1824,9 +2004,34 @@ function renderCanvas() {
   renderSheet();
   renderEdges();
 }
+/* "Add an action" pill and link button under a step that has no next step yet. */
+function nextStepHandle(n, name, outs) {
+  return portHTML(n, name) + (outs ? '' :
+    '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '" aria-label="Add an action after ' + esc(name) + '">' + icon('plus') + 'Add an action</button>' +
+    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step or choose a transition" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
+}
+/* Connectors (AND, OR, WHILE, TRIGGER): standalone blocks, like Start and END,
+   but movable and deletable. Visual modelling only. */
+function connectorHTML(n, g, common) {
+  const c = connectorById(n.type);
+  const outs = outEdges(n.id, g).length, ins = inEdges(n.id, g).length;
+  const tools = '<div class="card-head"><div class="card-tools">' +
+    (c.hasDescription ? '<button type="button" class="icon-btn" data-act="edit-desc" data-id="' + esc(n.id) + '" data-key="desc:' + esc(n.id) + '" aria-label="Edit the description of ' + esc(c.label) + '" title="Edit description">' + icon('pencil') + '</button>' : '') +
+    '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete connector ' + esc(c.label) + '" title="Delete">' + icon('trash') + '</button>' +
+    '</div></div>';
+  const desc = !c.hasDescription ? ''
+    : n.description ? '<p class="conn-desc" title="' + esc(n.description) + '">' + esc(n.description) + '</p>'
+    : '<button type="button" class="conn-desc conn-desc--empty" data-act="edit-desc" data-id="' + esc(n.id) + '" data-key="desc-add:' + esc(n.id) + '">' + icon('plus') + 'Add a description</button>';
+  const aria = c.label + ' connector' + (n.description ? ': ' + n.description : '') + '. ' + c.hint + '.';
+  return '<div class="node node--conn conn--' + esc(n.type) + (c.hasDescription ? ' has-desc' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+    '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>' +
+    tools + '<div class="conn-body"><span class="conn-ico">' + icon(c.icon) + '</span><span class="conn-label">' + esc(c.label) + '</span></div>' + desc +
+    nextStepHandle(n, c.label, outs) + '</div>';
+}
 function nodeHTML(n, g, fromStart) {
   const style = 'left:' + n.x + 'px;top:' + n.y + 'px';
   const common = 'data-id="' + esc(n.id) + '" data-key="node:' + esc(n.id) + '" tabindex="0" style="' + style + '"';
+  if (isConnector(n)) return connectorHTML(n, g, common);
   if (n.type !== 'action') {
     // Fixed blocks: start and END
     const outs = outEdges(n.id, g).length, ins = inEdges(n.id, g).length;
@@ -1856,9 +2061,7 @@ function nodeHTML(n, g, fromStart) {
       '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(n.id) + '" data-key="edit:' + esc(n.id) + '" aria-label="Edit action ' + esc(name) + '" title="Edit">' + icon('pencil') + '</button>' +
       '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete action ' + esc(name) + '" title="Delete">' + icon('trash') + '</button>' +
     '</div>';
-  const handle = portHTML(n, name) + (outs ? '' :
-    '<div class="handle"><button type="button" class="pill" data-act="add-after" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '" aria-label="Add an action after ' + esc(name) + '">' + icon('plus') + 'Add an action</button>' +
-    '<button type="button" class="link-btn" data-act="connect" data-id="' + esc(n.id) + '" data-key="link:' + esc(n.id) + '" aria-label="Connect ' + esc(name) + ' to an existing step or choose a transition" title="Connect to an existing step (e.g. END)">' + icon('link') + '</button></div>');
+  const handle = nextStepHandle(n, name, outs);
   const ad = appDisplay(n);
   const aria = 'Action: ' + name + '. Doer: ' + (doer ? doer.label : 'not set') + '. Application: ' + (app ? ad.title : (n.app || 'not set')) + '. ' +
     (ins.length && inType !== 'unknown' ? 'Incoming transition: ' + transLabel(inType) + '. ' : ins.length ? '' : 'Not connected. ');
@@ -2150,20 +2353,117 @@ function bindCanvas() {
       nodeEl.style.left = n.x + 'px'; nodeEl.style.top = n.y + 'px';
       renderEdges(); ensureVisible(n.id); saveState();
     } else if (ev.key === 'Enter' && n.type === 'action') { ev.preventDefault(); openActionModal({ mode: 'edit', nodeId: n.id }); }
-    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && n.type === 'action') { ev.preventDefault(); deleteAction(n.id); }
-  });
-  document.addEventListener('pointerdown', ev => {
-    if (UI.solMenu && !ev.target.closest('.legend-item--menu')) { UI.solMenu = null; if (inJml()) renderPanel(); }
+    else if (ev.key === 'Enter' && isConnector(n) && connectorById(n.type).hasDescription) { ev.preventDefault(); editConnectorDescription(n.id); }
+    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && isRemovable(n)) { ev.preventDefault(); deleteNode(n.id); }
   });
   document.addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
-    if (UI.solMenu) { const k = 'sol:' + UI.solMenu; UI.solMenu = null; renderPanel(); const f = $('[data-key="' + k + '"]'); if (f) f.focus(); return; }
     if (drag && (drag.kind === 'link' || drag.kind === 'relink')) { const d = drag; drag = null; cancelLink(d); }
     else if (transPop) { ev.preventDefault(); closeTransPop(true); }
   });
   document.addEventListener('pointerdown', ev => { if (transPop && !ev.target.closest('.trans-pop')) closeTransPop(true); }, true);
   edgesEl.addEventListener('click', ev => { const p = ev.target.closest('[data-edge-id]'); if (p) openEdgeModal(p.dataset.edgeId); });
 }
+/* ---------- Connectors ---------- */
+/** Adds a connector at `at` (world coordinates), or in the middle of the visible area. */
+function addConnector(type, at) {
+  const c = connectorById(type);
+  if (!c || !S) return;
+  const id = newId('c');
+  const w = c.hasDescription ? 240 : DEFAULT_SIZE.conn.w, h = DEFAULT_SIZE.conn.h;
+  let x, y;
+  if (at) { x = snap(at.x - w / 2); y = snap(at.y - h / 2); }
+  else {
+    const r = canvasEl.getBoundingClientRect();
+    x = snap((r.width / 2 - view.x) / view.z - w / 2); y = snap((r.height / 2 - view.y) / view.z - h / 2);
+    // do not hide another block placed at the same spot
+    while (Object.values(S.nodes).some(o => Math.abs(o.x - x) < 20 && Math.abs(o.y - y) < 20)) { x += 30; y += 30; }
+  }
+  S.nodes[id] = { id, type, x, y };
+  if (c.hasDescription) S.nodes[id].description = '';
+  commit('node:' + id);
+  ensureVisible(id);
+  if (c.hasDescription) editConnectorDescription(id, true);
+  else toast(c.label + ' added. Drag its + port to connect it.', 'success');
+}
+/** Short optional description of a WHILE / TRIGGER connector (DESC_MAX characters). */
+function editConnectorDescription(id, isNew) {
+  const n = S.nodes[id], c = n && connectorById(n.type);
+  if (!c || !c.hasDescription) return;
+  const val = n.description || '';
+  return openDialog({
+    title: c.label + ' – description', icon: c.icon, size: 'md',
+    body: '<div class="field"><label for="f-desc">Description <span class="optional">(optional)</span></label>' +
+      '<textarea class="input textarea" id="f-desc" rows="3" maxlength="' + DESC_MAX + '" placeholder="' + esc(c.placeholder || '') + '" aria-describedby="f-desc-count">' + esc(val) + '</textarea>' +
+      '<p class="help char-count" id="f-desc-count" aria-live="polite">' + val.length + ' / ' + DESC_MAX + '</p></div>',
+    onMount(root) {
+      const t = $('#f-desc', root), cnt = $('#f-desc-count', root);
+      t.addEventListener('input', () => { cnt.textContent = t.value.length + ' / ' + DESC_MAX; });
+      t.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('.dialog-foot .btn--primary', root.closest('dialog') || document).click(); } });
+      setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 0);
+    },
+    actions: [
+      { label: isNew ? 'Skip' : 'Cancel', value: null },
+      { label: 'Save', variant: 'primary', submit: true, icon: 'check', onClick(root) {
+        if (!S.nodes[id]) return;
+        S.nodes[id].description = $('#f-desc', root).value.replace(/\s+/g, ' ').trim().slice(0, DESC_MAX);
+        commit('node:' + id);
+      } }
+    ]
+  });
+}
+/* Drag a connector from the right panel into the workflow (same pointer logic
+   as the canvas): it is placed where it is dropped. A click (or Enter) on a
+   connector adds it in the middle of the view. */
+function bindPalette() {
+  if (bindPalette.done) return;
+  bindPalette.done = true;
+  let pd = null;
+  const overCanvas = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el && canvasEl.contains(el) ? el : null; };
+  const clear = () => {
+    if (!pd) return;
+    if (pd.ghost) pd.ghost.remove();
+    canvasEl.classList.remove('is-palette-target');
+    pd.src.classList.remove('is-dragged');
+  };
+  document.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || !inJml()) return;
+    const src = ev.target.closest('#panel [data-drag^="connector:"]');
+    if (!src) return;
+    if (ev.pointerType === 'mouse') ev.preventDefault();   // no text selection while dragging
+    pd = { id: src.dataset.drag.split(':')[1], src, sx: ev.clientX, sy: ev.clientY, moved: false };
+  });
+  document.addEventListener('pointermove', ev => {
+    if (!pd) return;
+    if (!pd.moved) {
+      if (Math.abs(ev.clientX - pd.sx) + Math.abs(ev.clientY - pd.sy) < 6) return;
+      pd.moved = true;
+      pd.ghost = document.createElement('div');
+      pd.ghost.className = 'palette-ghost conn--' + pd.id;
+      pd.ghost.innerHTML = pd.src.querySelector('.conn-ico').outerHTML + '<span>' + esc(connectorById(pd.id).label) + '</span>';
+      document.body.appendChild(pd.ghost);
+      pd.src.classList.add('is-dragged');
+    }
+    pd.ghost.style.left = ev.clientX + 'px'; pd.ghost.style.top = ev.clientY + 'px';
+    const el = overCanvas(ev);
+    canvasEl.classList.toggle('is-palette-target', !!el);
+    pd.ghost.dataset.tip = el ? 'Release to add it here' : 'Drop in the workflow';
+  });
+  const finish = ev => {
+    if (!pd) return;
+    const d = pd;
+    clear(); pd = null;
+    if (!d.moved) return;
+    UI.paletteDrop = true;   // the click that may follow must not add a second one
+    setTimeout(() => { UI.paletteDrop = false; }, 0);
+    if (ev.type !== 'pointerup' || !overCanvas(ev) || !S) return;
+    UI.autoFit = false;
+    addConnector(d.id, toWorld(ev));
+  };
+  document.addEventListener('pointerup', finish);
+  document.addEventListener('pointercancel', finish);
+}
+
 /* ---------- Drawing arrows with the mouse ---------- */
 let transPop = null;
 function toWorld(ev) {
@@ -2313,7 +2613,12 @@ async function onJmlClick(ev) {
     case 'add-after': addAfter(id, b); break;
     case 'connect': openConnectModal(id); break;
     case 'edit': openActionModal({ mode: 'edit', nodeId: id }); break;
-    case 'delete': deleteAction(id); break;
+    case 'delete': deleteNode(id); break;
+    case 'edit-desc': editConnectorDescription(id); break;
+    case 'add-connector': if (UI.paletteDrop) { UI.paletteDrop = false; break; } addConnector(b.dataset.type); break;
+    case 'add-doer': openAddDoer(); break;
+    case 'add-app': openAddApp(); break;
+    case 'delete-process': deleteProcess(id); break;
     case 'edge': openEdgeModal(b.dataset.edgeId); break;
     case 'zoom-in': UI.autoFit = false; zoomAt(1.2); break;
     case 'zoom-out': UI.autoFit = false; zoomAt(1 / 1.2); break;
@@ -2327,14 +2632,6 @@ async function onJmlClick(ev) {
     }
     case 'new-process': newProcess(); break;
     case 'help': showHowItWorks(); break;
-    case 'sol-menu': UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
-    case 'sol-pick': {
-      setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
-      renderJml('sol:' + b.dataset.app);
-      const sol = chosenSolution(b.dataset.app), ap = appById(b.dataset.app);
-      toast(sol ? ap.label + ': ' + sol.label + ' selected.' : 'No specific ' + ap.label + ' solution: “' + ap.label + '” is kept.', 'success');
-      break;
-    }
     case 'reset': {
       const ok = await confirmDialog('Reset workflow', 'Are you sure you want to reset <strong>' + esc(processName(PROC)) + '</strong>? Its workflow and custom applications will be deleted. Your other processes are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
       if (!ok) return;
