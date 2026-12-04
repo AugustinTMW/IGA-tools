@@ -148,8 +148,10 @@ Pour en ajouter une, insérer son tracé SVG (24×24) dans l'objet `ICONS` de `i
   (boîte englobante des étapes + marge de 140 px, au minimum 900 × 640 px) et s'agrandit quand le
   workflow grandit. La vue ne peut pas sortir de la feuille (déplacement et molette bornés), le
   zoom va de 40 % (ou moins si nécessaire pour voir la feuille entière, jamais sous 25 %) à 160 % ;
-  les boutons de zoom se grisent aux limites. Une étape ne peut pas être éloignée de plus de
-  360 px du reste du workflow. Réglages : `SHEET_PAD`, `SHEET_MIN`, `SHEET_REACH`, `ZOOM_MIN`, `ZOOM_MAX`.
+  les boutons de zoom se grisent aux limites. Une étape (Start, END ou action) peut être déposée
+  n'importe où dans la partie visible de la zone de travail ; pour aller plus loin, dézoomer ou
+  déplacer la vue. Au clavier, la vue suit l'étape déplacée. Réglages : `SHEET_PAD`, `SHEET_MIN`,
+  `ZOOM_MIN`, `ZOOM_MAX`.
 
 - **Zone de travail ajustée à l'écran :** dans le JML Workflow et Entitlement Modeling, la zone de
   travail prend toute la largeur et la hauteur restante sous la partie haute (en-tête, bandeau, barre
