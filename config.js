@@ -75,25 +75,31 @@ window.IGA_CONFIG = {
     { id: 'automatic', label: 'Automatic operation', short: 'Automatic', icon: 'zap' }
   ],
 
-  /* ---------- Home page cards ---------- */
-  exercises: [
+  /* ---------- Home page: IGA tools / processes ----------
+   * One entry = one card on the home page, displayed in this order.
+   * To add a new IGA tool, add an entry here:
+   *   id           Unique identifier. Also the route of the tool
+   *                (#/<id>) unless `route` is given.
+   *   route        Optional. Hash route opened by "Start Process".
+   *   title        Name of the tool shown on the card.
+   *   description  Short description shown on the card.
+   *   icon         Icon name (see ICONS in index.html).
+   *   available    false => the card is shown as "Coming soon".
+   */
+  tools: [
     {
-      id: 'exercise-1',
-      number: 'Exercise 1',
-      title: 'Employee arrival/departure workflow',
-      description: 'Build the joiner workflow step by step: choose the right actions, doers, applications and transitions, from the HR entry to the provisioning of every access.',
+      id: 'exercise-1',            // route kept: #/exercise-1
+      title: 'JML Workflow',
+      description: 'Build and visualize Joiner, Mover and Leaver workflows by defining the key actions and systems involved throughout the identity lifecycle.',
       icon: 'userPlus',
-      available: true,
-      duration: '20–30 min'
+      available: true
     },
     {
-      id: 'exercise-2',
-      number: 'Exercise 2',
-      title: 'Profile and entitlement association',
-      description: 'Classify actors, activities and fine-grained rights, then connect them to build the authorization model of an organization.',
+      id: 'exercise-2',            // route kept: #/exercise-2
+      title: 'Entitlement Modeling',
+      description: 'Model access structures by connecting business profiles, activities and fine-grained entitlements to understand how access rights can be organized within an IGA model.',
       icon: 'key',
-      available: true,
-      duration: '20 min'
+      available: true
     }
   ],
 

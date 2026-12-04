@@ -149,7 +149,8 @@ Tout se trouve dans **`config.js`** :
   panneau et sur toutes les cartes concernées. Il n'entre pas dans la correction. `image: null` =
   icône de l'application.
 - `transitions` : libellés des opérations manuelle / automatique.
-- `exercises` : cartes de la page d'accueil (titre, description, disponibilité).
+- `tools` : cartes de la page d'accueil, une par outil / processus IGA (`id` = route `#/<id>`, `route`
+  facultatif, `title`, `description`, `icon`, `available`). Pour ajouter un outil, ajouter une entrée.
 - `exercise1.parts[]` : une entrée par partie :
   - `instruction` : consigne affichée dans le bandeau violet ;
   - `startLabel` / `startIcon` : bloc de départ (« Employee arrival », « Employee departure ») ;
