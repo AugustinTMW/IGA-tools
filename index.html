@@ -1957,7 +1957,7 @@ let viewSaveTimer = null;
    grows when the workflow grows. The view cannot leave the sheet, and a
    step cannot be dragged further than SHEET_REACH from the other steps.
    ===================================================================== */
-const SHEET_PAD = 140, SHEET_MIN = { w: 900, h: 640 }, SHEET_REACH = 360, ZOOM_MAX = 1.6;
+const SHEET_PAD = 140, SHEET_MIN = { w: 900, h: 640 }, SHEET_REACH = 360, ZOOM_MAX = 1.6, ZOOM_MIN = 0.4;
 function sheetBox() {
   const b = contentBox();
   let x = b.x - SHEET_PAD, y = b.y - SHEET_PAD, w = b.w + SHEET_PAD * 2, h = b.h + SHEET_PAD * 2;
@@ -1971,14 +1971,18 @@ function renderSheet() {
   const b = sheetBox();
   el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = b.w + 'px'; el.style.height = b.h + 'px';
 }
-/** Keeps the view on the sheet: no infinite panning, no zooming out beyond the whole sheet. */
+/** Smallest zoom allowed: ZOOM_MIN, or less when needed to see the whole sheet (never below 25 %). */
+function minZoom() {
+  const r = canvasEl.getBoundingClientRect(), b = sheetBox();
+  return clamp(Math.min(r.width / b.w, r.height / b.h, ZOOM_MIN), 0.25, ZOOM_MIN);
+}
+/** Keeps the view on the sheet: no infinite panning; the sheet stays in view when zoomed out. */
 function clampView(v) {
   if (!canvasEl || !S) return v;
   const r = canvasEl.getBoundingClientRect();
   if (!r.width || !r.height) return v;
   const b = sheetBox();
-  const zMin = clamp(Math.min(r.width / b.w, r.height / b.h), 0.25, 1);
-  const z = clamp(v.z, zMin, ZOOM_MAX);
+  const z = clamp(v.z, minZoom(), ZOOM_MAX);
   const axis = (pos, start, size, viewSize) => {
     const a = -start * z, c = viewSize - (start + size) * z;   // sheet edge on the left / on the right
     return size * z <= viewSize ? clamp(pos, a, c) : clamp(pos, c, a);
@@ -2001,6 +2005,10 @@ function applyView(v) {
   canvasEl.style.backgroundSize = (GRID * view.z) + 'px ' + (GRID * view.z) + 'px';
   canvasEl.style.backgroundPosition = view.x + 'px ' + view.y + 'px';
   $('#zoom-label').textContent = Math.round(view.z * 100) + '%';
+  // Zoom buttons disabled at the limits, so a click never seems to do nothing.
+  const zin = $('[data-act="zoom-in"]'), zout = $('[data-act="zoom-out"]');
+  if (zin) zin.disabled = view.z >= ZOOM_MAX - 0.001;
+  if (zout) zout.disabled = view.z <= minZoom() + 0.001;
   S.view = Object.assign({}, view);
   clearTimeout(viewSaveTimer); viewSaveTimer = setTimeout(saveState, 300);
 }
@@ -2029,7 +2037,10 @@ function resetView() {
 function zoomAt(factor, px, py) {
   const r = canvasEl.getBoundingClientRect();
   if (px == null) { px = r.width / 2; py = r.height / 2; }
-  const nz = clamp(view.z * factor, 0.25, ZOOM_MAX);   // final limits applied by clampView
+  // Final zoom first (limits applied), so the point under the cursor stays still
+  // and the view does not slide when the zoom is already at its limit.
+  const nz = clamp(view.z * factor, minZoom(), ZOOM_MAX);
+  if (Math.abs(nz - view.z) < 0.0005) return;
   const wx = (px - view.x) / view.z, wy = (py - view.y) / view.z;
   applyView({ z: nz, x: px - wx * nz, y: py - wy * nz });
 }
