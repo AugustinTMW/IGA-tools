@@ -3673,7 +3673,7 @@ async function emExportPpt() {
    Each page starts with its Trigger (node id 'start', freely described),
    then action cards: Action / Performed by / Solution. An arrow can carry
    an optional condition (Approved, Rejected, No Response [after…],
-   Condition Met, Condition Not Met, Custom). Loops and branches allowed.
+   Custom). Loops and branches allowed.
    ===================================================================== */
 const ARC = (CFG && CFG.accessRequest) || {};
 const AR_ROUTE = 'access-request';
@@ -3686,8 +3686,6 @@ const AR_CONDS = [
   { id: 'approved', label: 'Approved', icon: 'check' },
   { id: 'rejected', label: 'Rejected', icon: 'x' },
   { id: 'noresponse', label: 'No Response', icon: 'clock' },
-  { id: 'met', label: 'Condition Met', icon: 'circleCheck' },
-  { id: 'notmet', label: 'Condition Not Met', icon: 'circleX' },
   { id: 'custom', label: 'Custom Condition', icon: 'pencil' }
 ];
 const AR_TEXT_MAX = 120, AR_COND_MAX = 60;
@@ -3709,7 +3707,7 @@ function arCondLabel(c) {
   return arCondById(c.type).label;
 }
 /** Colour family of an arrow: approved (green), rejected (red), wait (amber), other (purple). */
-const arCondTone = c => !c ? 'ar' : c.type === 'approved' || c.type === 'met' ? 'ok' : c.type === 'rejected' || c.type === 'notmet' ? 'ko' : c.type === 'noresponse' ? 'wait' : 'cond';
+const arCondTone = c => !c ? 'ar' : c.type === 'approved' ? 'ok' : c.type === 'rejected' ? 'ko' : c.type === 'noresponse' ? 'wait' : 'cond';
 
 /* ---------- State ---------- */
 function arLoadMeta() {
@@ -3731,6 +3729,8 @@ function arLoad(page) {
     if (!s || s.version !== 1 || !s.nodes || !s.nodes.start || !Array.isArray(s.edges)) return null;
     Object.keys(s.nodes).forEach(k => { const n = s.nodes[k]; if (!n || (n.type !== 'action' && k !== 'start')) delete s.nodes[k]; });
     s.edges = s.edges.filter(e => e && s.nodes[e.from] && s.nodes[e.to] && e.to !== 'start' && e.from !== e.to);
+    // Conditions that no longer exist (e.g. former Condition Met / Not Met): the arrow is kept without condition.
+    s.edges.forEach(e => { if (e.cond && !arCondById(e.cond.type)) e.cond = null; });
     s.seq = Math.max(1, Math.floor(+s.seq) || 1);
     return s;
   } catch (e) { return null; }
@@ -4066,7 +4066,7 @@ function arShowHelp() {
       '<li><strong>Describe the Trigger</strong><span>Every process starts with a Trigger, the event that starts it. Click its pencil to describe it.</span></li>' +
       '<li><strong>Add actions</strong><span>Click “+ Add an Action” (or the “+” under a card) and fill in the Action, who performs it and the solution used.</span></li>' +
       '<li><strong>Connect the cards</strong><span>Drag the “+” under a card onto another card to draw an arrow, or into empty space to add an action there. A card can have several incoming and outgoing arrows.</span></li>' +
-      '<li><strong>Add conditions</strong><span>When an arrow is created, choose an optional condition: Approved, Rejected, No Response (e.g. after 48h), Condition Met, Condition Not Met or a Custom Condition. Click the label of an arrow (or its “+”) to change it.</span></li>' +
+      '<li><strong>Add conditions</strong><span>When an arrow is created, choose an optional condition: Approved, Rejected, No Response (e.g. after 48h) or a Custom Condition. Click the label of an arrow (or its “+”) to change it.</span></li>' +
       '<li><strong>Organize</strong><span>Drag the cards anywhere: the arrows follow. “Tidy up” arranges the workflow from top to bottom, branch by branch.</span></li>' +
       '<li><strong>Reset or export</strong><span>“Reset Workflow” resets the process displayed only. “Export as PPT” creates one slide per process.</span></li>' +
     '</ol>',
