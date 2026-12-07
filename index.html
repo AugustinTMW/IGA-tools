@@ -148,7 +148,7 @@ button, input, select { font: inherit; color: inherit; }
 .ex-card:not(.is-disabled):hover { box-shadow: var(--shadow); border-color: var(--primary-200); transform: translateY(-2px); }
 .ex-card-top { display: flex; align-items: center; gap: 14px; }
 .ex-card-icon {
-  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+  flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
   background: var(--primary-50); color: var(--primary);
 }
 .ex-card-icon .ico { width: 24px; height: 24px; }
@@ -816,6 +816,63 @@ fieldset.field > legend { margin-bottom: 6px; }
 
 
 /* =====================================================================
+   ACCESS REQUEST, APPROVAL & ESCALATION (same canvas as the JML Workflow)
+   ===================================================================== */
+.ex-layout--full { grid-template-columns: minmax(0, 1fr); }
+.node--trigger { width: 300px; white-space: normal; justify-content: flex-start; padding: 12px 42px 12px 14px; text-align: left; }
+.trigger-body { display: grid; gap: 2px; min-width: 0; }
+.trigger-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #d9c8ff; }
+.trigger-text { font-size: 14px; font-weight: 600; line-height: 1.35; letter-spacing: 0; overflow-wrap: anywhere; }
+.trigger-text.is-empty { font-style: italic; font-weight: 500; opacity: .85; }
+.trigger-edit {
+  position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0; border-radius: 8px; border: 0;
+  background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer;
+}
+.trigger-edit:hover, .trigger-edit:focus-visible { background: rgba(255,255,255,.3); }
+.trigger-edit .ico { width: 14px; height: 14px; }
+.node--ar { width: 280px; }
+.card-meta--ar .meta-label { width: 92px; }
+.card-meta .txt.is-unset { color: var(--muted); font-style: italic; }
+.ar-add {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  background: var(--surface); border: 1.5px dashed var(--primary-200); color: var(--primary-700); font: inherit; font-size: 13px; font-weight: 700;
+}
+.ar-add .ico { width: 14px; height: 14px; }
+.ar-add:hover, .ar-add:focus-visible { background: var(--primary-50); border-color: var(--primary); }
+.ar-page-label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-50); color: var(--primary-700); font-size: 13px; font-weight: 700;
+}
+.ar-page-label .ico { width: 15px; height: 15px; }
+/* Arrows and their conditions */
+.edge--ar, .edge--cond { stroke: #5221b5; }
+.edge--ok { stroke: #15803d; }
+.edge--ko { stroke: #c81e1e; }
+.edge--wait { stroke: #b45309; stroke-dasharray: 7 5; }
+.edge-end--ar, .edge-end--cond { color: #5221b5; }
+.edge-end--ok { color: #15803d; }
+.edge-end--ko { color: #c81e1e; }
+.edge-end--wait { color: #b45309; }
+.edge-badge--cond { color: #5221b5; border-color: #5221b5; }
+.edge-badge--cond span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.edge-badge--ok { color: #15803d; border-color: #15803d; }
+.edge-badge--ko { color: #c81e1e; border-color: #c81e1e; }
+.edge-badge--wait { color: #92400e; border-color: #b45309; background: #fffbeb; }
+.edge-badge--add { width: 22px; height: 22px; padding: 0; justify-content: center; color: var(--primary); border-color: var(--primary-200); opacity: .75; }
+.edge-badge--add:hover, .edge-badge--add:focus-visible { opacity: 1; }
+.ar-pop { width: 260px; }
+.ar-opt { font-size: 13.5px; padding: 7px 10px; }
+.ar-opt .ico { width: 16px; height: 16px; flex: none; }
+.ar-opt--none .ico, .ar-opt--cond .ico { color: #5221b5; }
+.ar-opt--ok .ico { color: #15803d; }
+.ar-opt--ko .ico { color: #c81e1e; }
+.ar-opt--wait .ico { color: #b45309; }
+.ar-opt:hover, .ar-opt:focus-visible { border-color: var(--primary); background: var(--primary-50); }
+.incoming--cond { background: var(--primary-50); color: var(--primary-700); text-transform: none; letter-spacing: 0; }
+.ar-choice-ico { display: grid; place-items: center; color: var(--muted); }
+.ar-choice-ico .ico { width: 16px; height: 16px; }
+
+/* =====================================================================
    RESPONSIVE
    ===================================================================== */
 @media (max-width: 1100px) {
@@ -864,7 +921,7 @@ fieldset.field > legend { margin-bottom: 6px; }
 <!-- Configuration file (catalog of the tools, doers, applications…) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
      changes (see README). -->
-<script src="config.js?v=2026-12-07b"></script>
+<script src="config.js?v=2026-12-07c"></script>
 
 <script>
 (function () {
@@ -879,7 +936,7 @@ const startLabel = () => JML.startLabel || 'Start';
 const GRID = 20;          // visual grid
 const SNAP = 10;          // magnetic snapping step
 const CENTER_X = 420;     // horizontal axis of the default workflow
-const DEFAULT_SIZE = { fixed: { w: 220, h: 56 }, action: { w: 260, h: 124 }, conn: { w: 200, h: 56 } };
+const DEFAULT_SIZE = { trigger: { w: 300, h: 72 }, fixed: { w: 220, h: 56 }, action: { w: 260, h: 124 }, conn: { w: 200, h: 56 } };
 const MSG = {
   self: 'An action cannot be connected to itself.',
   fromEnd: 'The END node cannot have outgoing connections.',
@@ -1019,6 +1076,7 @@ function loadState(proc) {
   } catch (e) { return null; }
 }
 function saveState() {
+  if (FLOW === 'ar') return arSave();
   if (!PROC) return;
   try { localStorage.setItem(processKey(PROC.id), JSON.stringify(S)); } catch (e) { /* storage unavailable: keep working in memory */ }
 }
@@ -1055,6 +1113,7 @@ function moveCustomAppsToLibrary(s) {
 }
 let PROC = null;   // process currently displayed
 let S = null;      // workflow of the current process
+let FLOW = 'jml';   // canvas engine in use: 'jml' (JML Workflow) or 'ar' (Access Request, Approval & Escalation)
 const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false, paletteDrop: false, exporting: false };
 
 /* =====================================================================
@@ -1171,6 +1230,7 @@ async function deleteLibraryItem(kind, id) {
 }
 function nodeLabel(n) {
   if (!n) return '';
+  if (FLOW === 'ar') return n.type === 'start' ? 'Trigger' : (n.name || 'Untitled action');
   if (n.type === 'start') return startLabel();
   if (n.type === 'end') return 'END';
   if (isConnector(n)) return connectorById(n.type).label + (n.description ? ' (' + n.description + ')' : '');
@@ -1198,6 +1258,7 @@ function reachable(from, blocked, g) {
 
 /** Checks whether a connection from -> to is allowed. */
 function canConnect(from, to, ignoreEdgeId) {
+  if (FLOW === 'ar') return arCanConnect(from, to, ignoreEdgeId);
   const a = S.nodes[from], b = S.nodes[to];
   if (!a || !b) return { ok: false, reason: 'Unknown step.' };
   const edges = S.edges.filter(e => e.id !== ignoreEdgeId);
@@ -1263,7 +1324,7 @@ function layeredLayout(g, sizeOf) {
   ids.forEach(id => (layers[depth[id]] = layers[depth[id]] || []).push(id));
   const pos = {};
   let y = 40;
-  const HGAP = 40, VGAP = 80;
+  const HGAP = 40, VGAP = FLOW === 'ar' ? 120 : 80;   // Access Request: room for the conditions
   layers.forEach(layer => {
     if (!layer) return;
     const items = layer.map(id => {
@@ -1385,6 +1446,7 @@ function arrowSample(type) {
    transition are chosen with the "+" button of the previous step, or when an
    arrow is drawn, and changed on the arrow itself. */
 function openActionModal(opts) {
+  if (FLOW === 'ar') return arActionModal(opts);
   const editing = opts.mode === 'edit';
   const node = editing ? S.nodes[opts.nodeId] : null;
   const firstIn = editing ? inEdges(node.id)[0] : null;
@@ -1517,6 +1579,7 @@ function placeNew(parentId) {
    arrow is drawn), then fill in the action. An arrow released in empty space
    does the same (see finishLink). */
 function addAfter(fromId, btn) {
+  if (FLOW === 'ar') return arAddAfter(fromId, btn);
   const blocked = outgoingBlocked(fromId);
   if (blocked) { toast(blocked, 'error'); return; }
   const r = btn ? btn.getBoundingClientRect() : canvasEl.getBoundingClientRect();
@@ -1566,6 +1629,7 @@ async function openConnectModal(fromId) {
   toast('Connection added: ' + transLabel(result.tr).toLowerCase() + '.', 'success');
 }
 async function openEdgeModal(edgeId) {
+  if (FLOW === 'ar') return arEdgeModal(edgeId);
   const e = S.edges.find(x => x.id === edgeId);
   if (!e) return;
   const a = S.nodes[e.from], b = S.nodes[e.to];
@@ -1647,10 +1711,17 @@ function route() {
   currentRoute = r;
   const m = r.match(/^jml-workflow(?:\/([\w-]+))?$/);
   const m2 = r.match(/^entitlement-modeling(?:\/([\w-]+))?$/);
+  const m3 = r.match(/^access-request(?:\/([\w-]+))?$/);
   // Former address of Entitlement Modeling (training exercise, sector pages).
   if (/^exercise-2(\/|$)/.test(r)) { location.replace('#/' + EM_ROUTE); return; }
+  FLOW = m3 ? 'ar' : 'jml';
+  if (!m3) ARP = null;
   if (!m2) MODEL = null;
-  if (m2) {
+  if (m3) {
+    PROC = null;
+    if (!m3[1] || !arPageById(m3[1])) { location.replace('#/' + AR_ROUTE + '/' + AR_PAGES[0].id); return; }
+    if (changed) { clearTimeout(viewSaveTimer); ARP = arPageById(m3[1]); arMount(); }
+  } else if (m2) {
     PROC = null;
     MODELS = emLoadModels();
     // Unknown or missing page: open the first one (created when there is none yet).
@@ -1686,6 +1757,7 @@ const inJml = () => !!PROC && /^jml-workflow\//.test(currentRoute || '');
 function commit(focusKey) {
   saveState();
   if (inJml()) renderJml(focusKey);
+  else if (inAr()) arRender(focusKey);
 }
 
 /* ---------- Home ---------- */
@@ -1740,7 +1812,22 @@ function mountJml() {
         '<nav class="process-nav" id="process-nav" aria-label="JML processes"></nav>' +
       '</div></section>' +
       '<div class="ex-layout">' +
-        '<section class="workspace" aria-label="Workflow workspace">' +
+        canvasSectionHTML('Workflow workspace') +
+        '<aside class="panel" id="panel" aria-label="Available elements and legend"></aside>' +
+      '</div>' +
+    '</div>';
+  canvasEl = $('#canvas'); worldEl = $('#world'); edgesEl = $('#edge-paths'); nodesEl = $('#nodes'); badgesEl = $('#badges');
+  bindCanvas();
+  bindPalette();
+  main.querySelector('.jml').addEventListener('click', onJmlClick);
+  bindProcessName();
+  renderJml();
+  watchWorkspace(); fitWorkspace();
+  UI.autoFit = true; fitView(undefined, 0.4);   // whole workflow visible when the process opens
+}
+/* Work area shared by the JML Workflow and Access Request: action bar, canvas and view controls. */
+function canvasSectionHTML(label) {
+  return '<section class="workspace" aria-label="' + esc(label) + '">' +
           '<div class="toolbar" id="toolbar"></div>' +
           '<div class="canvas" id="canvas" aria-label="Workflow canvas. Use Tab to move between steps, arrow keys to move a step, Enter to edit and Delete to remove an action.">' +
             '<div class="world" id="world">' +
@@ -1760,18 +1847,7 @@ function mountJml() {
             '</div>' +
             '<div class="canvas-hint" aria-hidden="true">Drag the background to move around · <kbd>Ctrl</kbd> + scroll to zoom</div>' +
           '</div>' +
-        '</section>' +
-        '<aside class="panel" id="panel" aria-label="Available elements and legend"></aside>' +
-      '</div>' +
-    '</div>';
-  canvasEl = $('#canvas'); worldEl = $('#world'); edgesEl = $('#edge-paths'); nodesEl = $('#nodes'); badgesEl = $('#badges');
-  bindCanvas();
-  bindPalette();
-  main.querySelector('.jml').addEventListener('click', onJmlClick);
-  bindProcessName();
-  renderJml();
-  watchWorkspace(); fitWorkspace();
-  UI.autoFit = true; fitView(undefined, 0.4);   // whole workflow visible when the process opens
+        '</section>';
 }
 /* Process name, edited in the purple banner (saved as you type). */
 function bindProcessName() {
@@ -1829,9 +1905,9 @@ function newProcess() {
   location.hash = '#/jml-workflow/' + proc.id;
 }
 function markerDefs(prefix) {
-  return ['manual', 'automatic', 'unknown'].map(t =>
+  return ['manual', 'automatic', 'unknown', 'ar', 'ok', 'ko', 'wait', 'cond'].map(t =>
     '<marker id="' + (prefix || 'arrow') + '-' + t + '" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">' +
-    '<path d="M1 1 L11 6 L1 11 Z" fill="' + (t === 'manual' ? '#1d4ed8' : t === 'automatic' ? '#c81e1e' : '#8f8aa3') + '"/></marker>').join('');
+    '<path d="M1 1 L11 6 L1 11 Z" fill="' + ({ manual: '#1d4ed8', automatic: '#c81e1e', ar: '#5221b5', ok: '#15803d', ko: '#c81e1e', wait: '#b45309', cond: '#5221b5' }[t] || '#8f8aa3') + '"/></marker>').join('');
 }
 function renderJml(focusKey) {
   const active = document.activeElement;
@@ -1986,6 +2062,7 @@ function openAddApp() {
    ===================================================================== */
 const sizes = {};
 function sizeOf(n) {
+  if (FLOW === 'ar' && n.type === 'start') return sizes[n.id] || DEFAULT_SIZE.trigger;
   return sizes[n.id] || (n.type === 'action' ? DEFAULT_SIZE.action : isConnector(n) ? DEFAULT_SIZE.conn : DEFAULT_SIZE.fixed);
 }
 const currentGraph = () => S;
@@ -2027,6 +2104,7 @@ function connectorHTML(n, g, common) {
 function nodeHTML(n, g, fromStart) {
   const style = 'left:' + n.x + 'px;top:' + n.y + 'px';
   const common = 'data-id="' + esc(n.id) + '" data-key="node:' + esc(n.id) + '" tabindex="0" style="' + style + '"';
+  if (FLOW === 'ar') return arNodeHTML(n, g, fromStart, common);
   if (isConnector(n)) return connectorHTML(n, g, common);
   if (n.type !== 'action') {
     // Fixed blocks: start and END
@@ -2196,6 +2274,7 @@ function renderEdges() {
 }
 /** SVG paths and labels of a graph's arrows (prefix: id prefix of the arrow markers). */
 function edgesMarkup(g, prefix) {
+  if (FLOW === 'ar') return arEdgesMarkup(g, prefix);
   let paths = '', badges = '';
   g.edges.forEach(e => {
     const geo = edgeGeometry(e, g);
@@ -2289,7 +2368,7 @@ async function captureWorkflow(g) {
     stage.innerHTML =
       '<svg class="edges export-edges" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + markerDefs('xarrow') + '</defs><g>' + edges.paths + '</g></svg>' +
       '<div class="export-nodes">' + mk.nodes + '</div><div class="export-badges">' + edges.badges + '</div>';
-    $$('.edge-hit, .edge-end, .card-tools, .port-btn, .handle, .ports, .lock, .conn-desc--empty', stage).forEach(el => el.remove());
+    $$('.edge-hit, .edge-end, .card-tools, .port-btn, .handle, .ports, .lock, .conn-desc--empty, .edge-badge--add, .trigger-edit', stage).forEach(el => el.remove());
     // SVG is drawn as an image by html2canvas: its CSS styles must be inline.
     $$('svg', stage).forEach(svg => {
       svg.style.color = getComputedStyle(svg).color;
@@ -2562,6 +2641,7 @@ function bindCanvas() {
       nodeEl.style.left = n.x + 'px'; nodeEl.style.top = n.y + 'px';
       renderEdges(); ensureVisible(n.id); saveState();
     } else if (ev.key === 'Enter' && n.type === 'action') { ev.preventDefault(); openActionModal({ mode: 'edit', nodeId: n.id }); }
+    else if (ev.key === 'Enter' && FLOW === 'ar' && n.type === 'start') { ev.preventDefault(); arEditTrigger(); }
     else if (ev.key === 'Enter' && isConnector(n) && connectorById(n.type).hasDescription) { ev.preventDefault(); editConnectorDescription(n.id); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && isRemovable(n)) { ev.preventDefault(); deleteNode(n.id); }
   });
@@ -2686,6 +2766,7 @@ function toWorld(ev) {
 /** Why the source cannot get one more outgoing arrow (null if it can). */
 function outgoingBlocked(from) {
   const n = S.nodes[from];
+  if (FLOW === 'ar') return null;
   if (n.type === 'end') return MSG.fromEnd;
   if (n.type === 'start' && outEdges('start').length) return MSG.startOnce;
   return null;
@@ -2765,6 +2846,17 @@ function finishLink(d, ev) {
   if (t.nodeEl) {
     if (!t.check.ok) { clearLinkVisuals(d); toast(t.check.reason, 'error'); return; }
     clearLinkVisuals(d, true);
+    if (FLOW === 'ar') {
+      arCondPop(ev, 'Connect to ' + nodeLabel(S.nodes[t.id]), cond => {
+        if (cond === undefined) return;
+        const r = canConnect(d.from, t.id);
+        if (!r.ok) { toast(r.reason, 'error'); return; }
+        S.edges.push({ id: newId('e'), from: d.from, to: t.id, cond });
+        commit();
+        toast('Connection added' + (cond ? ': ' + arCondLabel(cond) : '') + '.', 'success');
+      });
+      return;
+    }
     openTransPop(ev, 'Connect to ' + nodeLabel(S.nodes[t.id]), type => {
       if (!type) return;
       const r = canConnect(d.from, t.id);
@@ -2781,6 +2873,10 @@ function finishLink(d, ev) {
   if (blocked) { clearLinkVisuals(d); toast(blocked, 'error'); return; }
   const at = toWorld(ev);
   clearLinkVisuals(d, true);
+  if (FLOW === 'ar') {
+    arCondPop(ev, 'New action here', cond => { if (cond !== undefined) arActionModal({ mode: 'create', parentId: d.from, cond, at: { x: at.x, y: at.y } }); });
+    return;
+  }
   openTransPop(ev, 'New action here', type => {
     if (type) openActionModal({ mode: 'create', parentId: d.from, transition: type, at: { x: at.x, y: at.y } });
   });
@@ -2830,6 +2926,7 @@ async function onJmlClick(ev) {
     case 'edit': openActionModal({ mode: 'edit', nodeId: id }); break;
     case 'delete': deleteNode(id); break;
     case 'edit-desc': editConnectorDescription(id); break;
+    case 'edit-trigger': arEditTrigger(); break;
     case 'add-connector': if (UI.paletteDrop) { UI.paletteDrop = false; break; } addConnector(b.dataset.type); break;
     case 'add-doer': openAddDoer(); break;
     case 'add-app': openAddApp(); break;
@@ -2853,12 +2950,12 @@ async function onJmlClick(ev) {
     case 'arrange': {
       const pos = layeredLayout(S, sizeOf);
       Object.keys(pos).forEach(k => { S.nodes[k].x = pos[k].x; S.nodes[k].y = pos[k].y; });
-      commit(); fitView(); toast('Workflow tidied up.');
+      commit(); fitView(undefined, 0.4); toast('Workflow tidied up.');
       break;
     }
     case 'new-process': newProcess(); break;
-    case 'help': showHowItWorks(); break;
-    case 'export-ppt': exportPpt(); break;
+    case 'help': if (FLOW === 'ar') arShowHelp(); else showHowItWorks(); break;
+    case 'export-ppt': if (FLOW === 'ar') arExportPpt(); else exportPpt(); break;
     case 'sol-menu': UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
     case 'sol-pick': {
       setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
@@ -2868,6 +2965,7 @@ async function onJmlClick(ev) {
       break;
     }
     case 'reset': {
+      if (FLOW === 'ar') { arReset(); break; }
       const ok = await confirmDialog('Reset workflow', 'Are you sure you want to reset <strong>' + esc(processName(PROC)) + '</strong>? Its workflow and custom applications will be deleted. Your other processes are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
       if (!ok) return;
       S = initialState();
@@ -3568,6 +3666,451 @@ async function emExportPpt() {
 }
 
 /* =====================================================================
+   15b. ACCESS REQUEST, APPROVAL & ESCALATION
+   Three processes, one page each: Access Request, Approval, Escalation.
+   Same canvas engine as the JML Workflow (FLOW = 'ar'): pan / zoom,
+   moving cards, arrows drawn with the "+" port, Tidy up (top-down), export.
+   Each page starts with its Trigger (node id 'start', freely described),
+   then action cards: Action / Performed by / Solution. An arrow can carry
+   an optional condition (Approved, Rejected, No Response [after…],
+   Condition Met, Condition Not Met, Custom). Loops and branches allowed.
+   ===================================================================== */
+const ARC = (CFG && CFG.accessRequest) || {};
+const AR_ROUTE = 'access-request';
+const AR_PAGES = [
+  { id: 'access-request', label: 'Access Request', icon: 'key', trigger: 'User needs access to an application' },
+  { id: 'approval', label: 'Approval', icon: 'circleCheck', trigger: 'An access request requires approval' },
+  { id: 'escalation', label: 'Escalation', icon: 'bell', trigger: 'An approval request has not been processed within the expected timeframe' }
+];
+const AR_CONDS = [
+  { id: 'approved', label: 'Approved', icon: 'check' },
+  { id: 'rejected', label: 'Rejected', icon: 'x' },
+  { id: 'noresponse', label: 'No Response', icon: 'clock' },
+  { id: 'met', label: 'Condition Met', icon: 'circleCheck' },
+  { id: 'notmet', label: 'Condition Not Met', icon: 'circleX' },
+  { id: 'custom', label: 'Custom Condition', icon: 'pencil' }
+];
+const AR_TEXT_MAX = 120, AR_COND_MAX = 60;
+const AR_META_KEY = 'igaTools.ar.meta.v1';
+const arPageKey = id => 'igaTools.ar.page.' + id + '.v1';
+const arPageById = id => AR_PAGES.find(p => p.id === id);
+const arCondById = id => AR_CONDS.find(c => c.id === id);
+const arDefaultName = () => ARC.defaultModelName || 'Untitled model';
+let ARP = null;      // page currently displayed
+let AR_META = { name: '' };
+const inAr = () => FLOW === 'ar' && !!ARP && canvasEl && canvasEl.isConnected;
+
+/** Text of a condition ('' = no condition). */
+function arCondLabel(c) {
+  if (!c || !arCondById(c.type)) return '';
+  const t = (c.text || '').trim();
+  if (c.type === 'custom') return t;
+  if (c.type === 'noresponse') return 'No Response' + (t ? ' after ' + t : '');
+  return arCondById(c.type).label;
+}
+/** Colour family of an arrow: approved (green), rejected (red), wait (amber), other (purple). */
+const arCondTone = c => !c ? 'ar' : c.type === 'approved' || c.type === 'met' ? 'ok' : c.type === 'rejected' || c.type === 'notmet' ? 'ko' : c.type === 'noresponse' ? 'wait' : 'cond';
+
+/* ---------- State ---------- */
+function arLoadMeta() {
+  try { const m = JSON.parse(localStorage.getItem(AR_META_KEY)); if (m && typeof m.name === 'string') return { name: m.name }; } catch (e) { /* ignore */ }
+  return { name: '' };
+}
+function arSaveMeta() { try { localStorage.setItem(AR_META_KEY, JSON.stringify(AR_META)); } catch (e) { /* ignore */ } }
+const arModelName = () => (AR_META.name && AR_META.name.trim()) || arDefaultName();
+function arInitial(page) {
+  return {
+    version: 1,
+    nodes: { start: { id: 'start', type: 'start', x: CENTER_X - 150, y: 40, label: page.trigger } },
+    edges: [], view: null, seq: 1
+  };
+}
+function arLoad(page) {
+  try {
+    const s = JSON.parse(localStorage.getItem(arPageKey(page.id)));
+    if (!s || s.version !== 1 || !s.nodes || !s.nodes.start || !Array.isArray(s.edges)) return null;
+    Object.keys(s.nodes).forEach(k => { const n = s.nodes[k]; if (!n || (n.type !== 'action' && k !== 'start')) delete s.nodes[k]; });
+    s.edges = s.edges.filter(e => e && s.nodes[e.from] && s.nodes[e.to] && e.to !== 'start' && e.from !== e.to);
+    s.seq = Math.max(1, Math.floor(+s.seq) || 1);
+    return s;
+  } catch (e) { return null; }
+}
+function arSave() {
+  if (!ARP || !S) return;
+  try { localStorage.setItem(arPageKey(ARP.id), JSON.stringify(S)); } catch (e) { /* storage unavailable */ }
+}
+
+/* ---------- Rules ---------- */
+function arCanConnect(from, to, ignoreEdgeId) {
+  const a = S.nodes[from], b = S.nodes[to];
+  if (!a || !b) return { ok: false, reason: 'Unknown step.' };
+  if (from === to) return { ok: false, reason: MSG.self };
+  if (to === 'start') return { ok: false, reason: 'The Trigger starts the process: it cannot receive an arrow.' };
+  if (S.edges.some(e => e.id !== ignoreEdgeId && e.from === from && e.to === to)) return { ok: false, reason: MSG.duplicate };
+  return { ok: true };
+}
+
+/* ---------- Cards ---------- */
+function arNodeHTML(n, g, fromStart, common) {
+  const outs = outEdges(n.id, g).length;
+  if (n.type === 'start') {
+    const label = (n.label || '').trim();
+    return '<div class="node node--fixed node--start node--trigger" ' + common + ' role="group" aria-label="' + esc('Trigger: ' + (label || 'not described') + '. Start of the process.') + '">' +
+      '<div class="ports ports--bottom"><span class="port' + (outs ? ' is-used' : '') + '" style="left:50%"></span></div>' +
+      '<span class="node-icon">' + icon('zap') + '</span>' +
+      '<span class="trigger-body"><span class="trigger-eyebrow">Trigger</span>' +
+        (label ? '<span class="trigger-text">' + esc(label) + '</span>' : '<span class="trigger-text is-empty">Describe the event that starts the process</span>') + '</span>' +
+      '<button type="button" class="trigger-edit" data-act="edit-trigger" data-key="trigger-edit" aria-label="Edit the Trigger" title="Edit the Trigger">' + icon('pencil') + '</button>' +
+      arHandle(n, 'the Trigger', outs) + '</div>';
+  }
+  const ins = inEdges(n.id, g).length;
+  const name = nodeLabel(n);
+  const tools =
+    '<div class="card-tools">' +
+      '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(n.id) + '" data-key="edit:' + esc(n.id) + '" aria-label="Edit action ' + esc(name) + '" title="Edit">' + icon('pencil') + '</button>' +
+      '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete action ' + esc(name) + '" title="Delete">' + icon('trash') + '</button>' +
+    '</div>';
+  const by = (n.by || '').trim(), sol = (n.solution || '').trim();
+  const aria = 'Action: ' + name + '. Performed by: ' + (by || 'not set') + '. Solution: ' + (sol || 'not set') + '.' + (ins ? '' : ' Not connected.');
+  return '<div class="node node--action node--ar' + (fromStart.has(n.id) ? '' : ' is-isolated') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+    '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>' +
+    '<div class="card-head">' + tools + '</div><div class="card">' +
+    '<p class="card-title">' + esc(name) + '</p>' +
+    '<ul class="card-meta card-meta--ar">' +
+      '<li><span class="meta-ico">' + icon('user') + '</span><span class="meta-label">Performed by</span><span class="txt' + (by ? '' : ' is-unset') + '" title="' + esc(by) + '">' + esc(by || 'Not set') + '</span></li>' +
+      '<li><span class="meta-ico meta-ico--app">' + icon('package') + '</span><span class="meta-label">Solution</span><span class="txt' + (sol ? '' : ' is-unset') + '" title="' + esc(sol) + '">' + esc(sol || 'Not set') + '</span></li>' +
+    '</ul></div>' + arHandle(n, name, outs) + '</div>';
+}
+/* "+" port under every card (click: add an action after it; drag: draw an arrow),
+   with the "+ Add an Action" button while the card has no next step. */
+function arHandle(n, name, outs) {
+  return portHTML(n, name) + (outs ? '' :
+    '<div class="handle"><button type="button" class="ar-add" data-act="add-after" data-id="' + esc(n.id) + '" data-key="ar-add:' + esc(n.id) + '">' + icon('plus') + 'Add an Action</button></div>');
+}
+
+/* ---------- Arrows ---------- */
+function arEdgesMarkup(g, prefix) {
+  let paths = '', badges = '';
+  g.edges.forEach(e => {
+    const geo = edgeGeometry(e, g);
+    if (!geo || UI.relinkEdge === e.id) return;
+    const tone = arCondTone(e.cond), label = arCondLabel(e.cond);
+    // A condition explains a branch: its label sits on the last vertical segment, just above the target.
+    const pts = geo.d.slice(1).split(' L').map(q => q.split(',').map(Number)), last = pts[pts.length - 2], end = pts[pts.length - 1];
+    if (label && last && last[0] === end[0] && end[1] - last[1] > 30) geo.mid = { x: end[0], y: Math.max(last[1] + 14, end[1] - 26) };
+    const desc = nodeLabel(g.nodes[e.from]) + ' to ' + nodeLabel(g.nodes[e.to]) + (label ? ' – condition: ' + label : '');
+    badges += '<span class="edge-end edge-end--' + tone + '" data-edge-end="' + esc(e.id) + '" style="left:' + geo.tx + 'px;top:' + (geo.ty - 4) + 'px" title="Drag to connect this arrow to another step" aria-hidden="true"></span>';
+    paths += '<path class="edge edge--' + tone + '" d="' + geo.d + '" marker-end="url(#' + prefix + '-' + tone + ')"><title>' + esc(desc) + '</title></path>';
+    paths += '<path class="edge-hit" data-edge-id="' + esc(e.id) + '" d="' + geo.d + '" stroke="transparent" stroke-width="14" fill="none"><title>' + esc(desc) + ' – click to edit</title></path>';
+    badges += label
+      ? '<button type="button" class="edge-badge edge-badge--cond edge-badge--' + tone + '" style="left:' + geo.mid.x + 'px;top:' + geo.mid.y + 'px" data-act="edge" data-edge-id="' + esc(e.id) + '" data-key="edge:' + esc(e.id) + '" aria-label="' + esc(desc) + '. Edit connection" title="' + esc(label) + ' – click to edit">' +
+          icon(arCondById(e.cond.type).icon) + '<span>' + esc(label) + '</span></button>'
+      : '<button type="button" class="edge-badge edge-badge--add" style="left:' + geo.mid.x + 'px;top:' + geo.mid.y + 'px" data-act="edge" data-edge-id="' + esc(e.id) + '" data-key="edge:' + esc(e.id) + '" aria-label="' + esc(desc) + '. Add a condition" title="Add a condition">' + icon('plus') + '</button>';
+  });
+  return { paths, badges };
+}
+/** Popover shown when an arrow is created: no condition, or one of the conditions. cb(cond | null | undefined=cancel). */
+function arCondPop(ev, title, cb) {
+  closeTransPop(true);
+  const r = canvasEl.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.className = 'trans-pop ar-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'Condition of the connection');
+  pop.innerHTML = '<div class="trans-pop-head">' + icon('link') + '<span>' + esc(title) + '</span>' +
+      '<button type="button" class="icon-btn" data-pop="cancel" aria-label="Cancel">' + icon('x') + '</button></div>' +
+    '<div class="trans-pop-sub">Condition of the arrow (optional)</div>' +
+    '<button type="button" class="trans-opt ar-opt ar-opt--none" data-pop="none">' + icon('arrowRight') + 'No condition</button>' +
+    AR_CONDS.map(c => '<button type="button" class="trans-opt ar-opt ar-opt--' + arCondTone({ type: c.id }) + '" data-pop="' + c.id + '">' + icon(c.icon) + esc(c.label) + (c.id === 'noresponse' || c.id === 'custom' ? '…' : '') + '</button>').join('');
+  canvasEl.appendChild(pop);
+  pop.style.left = clamp(ev.clientX - r.left + 12, 8, r.width - pop.offsetWidth - 8) + 'px';
+  pop.style.top = clamp(ev.clientY - r.top + 12, 8, r.height - pop.offsetHeight - 8) + 'px';
+  transPop = { el: pop, cb: () => cb(undefined) };
+  pop.addEventListener('click', async e => {
+    const b = e.target.closest('[data-pop]');
+    if (!b) return;
+    const v = b.dataset.pop;
+    closeTransPop(false);
+    if (v === 'cancel') { $('#link-layer').innerHTML = ''; cb(undefined); return; }
+    if (v === 'none') { $('#link-layer').innerHTML = ''; cb(null); return; }
+    if (v === 'noresponse' || v === 'custom') {
+      const c = await arCondDialog({ type: v, text: '' });
+      $('#link-layer').innerHTML = '';
+      cb(c === undefined ? undefined : c);
+      return;
+    }
+    $('#link-layer').innerHTML = '';
+    cb({ type: v, text: '' });
+  });
+  const first = $('.ar-opt', pop); if (first) first.focus();
+}
+/** Text of a "No Response" (delay, optional) or "Custom" (required) condition. Resolves the condition, or undefined. */
+function arCondDialog(cond) {
+  const custom = cond.type === 'custom';
+  let out;
+  return openDialog({
+    title: custom ? 'Custom condition' : 'No Response', icon: custom ? 'pencil' : 'clock', size: 'sm',
+    body: '<div class="field"><label for="f-cond">' + (custom ? 'Condition<span class="req" aria-hidden="true">*</span>' : 'No Response after <span class="optional">(optional)</span>') + '</label>' +
+      '<input class="input" id="f-cond" data-field="cond" type="text" maxlength="' + AR_COND_MAX + '" autocomplete="off" placeholder="' + (custom ? 'e.g. No Response after 48h, Access is sensitive' : 'e.g. 24h, 48h, 5 days') + '" value="' + esc(cond.text || '') + '" aria-describedby="err-cond">' +
+      errorSlot('cond') + '</div>',
+    onMount(root) { const i = $('#f-cond', root); i.addEventListener('input', () => setError(root, 'cond', '')); setTimeout(() => { i.focus(); i.select(); }, 0); },
+    actions: [
+      { label: 'Cancel', value: null },
+      { label: 'Save', variant: 'primary', submit: true, icon: 'check', onClick(root) {
+        const t = $('#f-cond', root).value.replace(/\s+/g, ' ').trim();
+        if (custom && !t) { setError(root, 'cond', 'Please write the condition.'); $('#f-cond', root).focus(); return false; }
+        out = { type: cond.type, text: t };
+      } }
+    ]
+  }).then(() => out);
+}
+/** Edit an arrow: condition, target step, or delete it. */
+async function arEdgeModal(edgeId) {
+  const e = S.edges.find(x => x.id === edgeId);
+  if (!e) return;
+  const a = S.nodes[e.from], b = S.nodes[e.to];
+  const cur = e.cond && arCondById(e.cond.type) ? e.cond : null;
+  let action = null;
+  await openDialog({
+    title: 'Edit connection', icon: 'link', size: 'md',
+    body: '<p class="context-line">' + icon('workflow') + '<span><strong>' + esc(nodeLabel(a)) + '</strong> → <strong>' + esc(nodeLabel(b)) + '</strong></span></p>' +
+      '<fieldset class="field"><legend>Condition <span class="optional">(optional)</span></legend><div class="choices ar-choices" role="radiogroup">' +
+        [{ id: '', label: 'No condition', icon: 'arrowRight' }].concat(AR_CONDS).map(c =>
+          '<label class="choice"><input type="radio" name="econd" value="' + c.id + '"' + ((cur ? cur.type : '') === c.id ? ' checked' : '') + '>' +
+          '<span class="radio"></span><span class="ar-choice-ico">' + icon(c.icon) + '</span><span class="choice-text">' + esc(c.label) + '</span></label>').join('') +
+      '</div></fieldset>' +
+      '<div class="field" id="f-econd-wrap"><label for="f-econd" id="f-econd-label"></label>' +
+        '<input class="input" id="f-econd" data-field="econd" type="text" maxlength="' + AR_COND_MAX + '" autocomplete="off" value="' + esc(cur ? cur.text || '' : '') + '" aria-describedby="err-econd">' + errorSlot('econd') + '</div>' +
+      '<div class="field"><label for="e-target">Connected to</label><select class="select" id="e-target" data-field="etarget" aria-describedby="help-etarget err-etarget">' +
+        Object.values(S.nodes).filter(n => n.id === e.to || arCanConnect(e.from, n.id, e.id).ok).sort((p, q) => p.y - q.y || p.x - q.x)
+          .map(n => '<option value="' + esc(n.id) + '"' + (n.id === e.to ? ' selected' : '') + '>' + esc(nodeLabel(n)) + '</option>').join('') +
+        '</select><p class="help" id="help-etarget">Tip: you can also drag the end of the arrow onto another step.</p>' + errorSlot('etarget') + '</div>',
+    onMount(root) {
+      const wrap = $('#f-econd-wrap', root), lab = $('#f-econd-label', root), inp = $('#f-econd', root);
+      const sync = () => {
+        const t = ($('input[name="econd"]:checked', root) || {}).value || '';
+        wrap.hidden = t !== 'custom' && t !== 'noresponse';
+        lab.innerHTML = t === 'custom' ? 'Custom condition<span class="req" aria-hidden="true">*</span>' : 'No Response after <span class="optional">(optional)</span>';
+        inp.placeholder = t === 'custom' ? 'e.g. No Response after 48h' : 'e.g. 24h, 48h, 5 days';
+        setError(root, 'econd', '');
+      };
+      $$('input[name="econd"]', root).forEach(r => r.addEventListener('change', () => { if (r.checked) inp.value = ''; sync(); if (!wrap.hidden) inp.focus(); }));
+      sync();
+    },
+    actions: [
+      { label: 'Delete connection', variant: 'ghost', icon: 'trash', left: true, onClick() { action = { del: true }; } },
+      { label: 'Cancel', value: null },
+      { label: 'Save changes', variant: 'primary', submit: true, icon: 'check', onClick(root) {
+        const t = ($('input[name="econd"]:checked', root) || {}).value || '';
+        const text = $('#f-econd', root).value.replace(/\s+/g, ' ').trim();
+        if (t === 'custom' && !text) { setError(root, 'econd', 'Please write the condition.'); $('#f-econd', root).focus(); return false; }
+        const target = $('#e-target', root).value;
+        if (target !== e.to) { const r = arCanConnect(e.from, target, e.id); if (!r.ok) { setError(root, 'etarget', r.reason); return false; } }
+        action = { cond: t ? { type: t, text: t === 'custom' || t === 'noresponse' ? text : '' } : null, target };
+      } }
+    ]
+  });
+  if (!action || !S.edges.includes(e)) return;
+  if (action.del) { S.edges = S.edges.filter(x => x !== e); commit(); toast('Connection deleted.'); return; }
+  e.cond = action.cond; e.to = action.target;
+  commit();
+}
+
+/* ---------- Actions ---------- */
+/** "Add an Action" / edit: Action, Performed by, Solution (free text). */
+function arActionModal(opts) {
+  const editing = opts.mode === 'edit';
+  const node = editing ? S.nodes[opts.nodeId] : null;
+  if (editing && !node) return;
+  const parent = !editing && opts.parentId ? S.nodes[opts.parentId] : null;
+  const condText = arCondLabel(opts.cond);
+  const field = (id, key, label, val, ph, req) => '<div class="field"><label for="' + id + '">' + label + (req ? '<span class="req" aria-hidden="true">*</span>' : ' <span class="optional">(optional)</span>') + '</label>' +
+    '<input class="input" id="' + id + '" data-field="' + key + '" type="text" maxlength="' + AR_TEXT_MAX + '" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(val || '') + '"' + (req ? ' required aria-required="true"' : '') + ' aria-describedby="err-' + key + '">' + errorSlot(key) + '</div>';
+  return openDialog({
+    title: editing ? 'Edit action' : 'Add an Action', icon: editing ? 'pencil' : 'plus', size: 'lg',
+    body: (parent ? '<p class="context-line">' + icon('workflow') + '<span>Follows: <strong>' + esc(nodeLabel(parent)) + '</strong>' +
+        (condText ? ' <span class="incoming incoming--cond">' + esc(condText) + '</span>' : '') + '</span></p>' : '') +
+      field('f-ar-name', 'arname', 'Action', node && node.name, 'e.g. Submit access request', true) +
+      '<div class="grid-2">' +
+        field('f-ar-by', 'arby', 'Performed by', node && node.by, 'e.g. User, Manager, Application Owner, IGA Solution') +
+        field('f-ar-sol', 'arsol', 'Solution', node && node.solution, 'e.g. ServiceNow, SailPoint, Entra ID') +
+      '</div>',
+    onMount(root) { $$('input', root).forEach(el => el.addEventListener('input', () => setError(root, el.dataset.field, ''))); },
+    actions: [
+      { label: 'Cancel', value: null },
+      { label: editing ? 'Save changes' : 'Add action', variant: 'primary', submit: true, icon: editing ? 'check' : 'plus', onClick(root) {
+        const clean = id => $(id, root).value.replace(/\s+/g, ' ').trim();
+        const name = clean('#f-ar-name'), by = clean('#f-ar-by'), solution = clean('#f-ar-sol');
+        if (!name) { setError(root, 'arname', 'Please enter the action.'); $('#f-ar-name', root).focus(); return false; }
+        if (!inAr()) return;
+        if (editing) {
+          if (!S.nodes[node.id]) return;
+          Object.assign(node, { name, by, solution });
+          commit(); toast('Action updated.', 'success');
+          return;
+        }
+        const id = newId('a');
+        const p = opts.at ? { x: snap(opts.at.x - DEFAULT_SIZE.action.w / 2), y: snap(opts.at.y) } : placeNew(opts.parentId || null);
+        S.nodes[id] = { id, type: 'action', x: p.x, y: p.y, name, by, solution };
+        if (opts.parentId && S.nodes[opts.parentId]) S.edges.push({ id: newId('e'), from: opts.parentId, to: id, cond: opts.cond || null });
+        commit('node:' + id);
+        ensureVisible(id);
+        toast('Action “' + name + '” added.', 'success');
+      } }
+    ]
+  });
+}
+/** "+" of a card: condition of the new arrow first (optional), then the action form. */
+function arAddAfter(fromId, btn) {
+  const r = btn ? btn.getBoundingClientRect() : canvasEl.getBoundingClientRect();
+  arCondPop({ clientX: r.left, clientY: r.bottom - 8 }, 'New action after ' + nodeLabel(S.nodes[fromId]), cond => {
+    if (cond !== undefined) arActionModal({ mode: 'create', parentId: fromId, cond });
+  });
+}
+function arEditTrigger() {
+  const n = S.nodes.start;
+  return openDialog({
+    title: 'Trigger', icon: 'zap', size: 'md',
+    body: '<div class="field"><label for="f-trig">Event that starts the process</label>' +
+      '<textarea class="input textarea" id="f-trig" rows="3" maxlength="' + AR_TEXT_MAX + '" placeholder="' + esc(ARP.trigger) + '" aria-describedby="f-trig-count">' + esc(n.label || '') + '</textarea>' +
+      '<p class="help char-count" id="f-trig-count" aria-live="polite">' + (n.label || '').length + ' / ' + AR_TEXT_MAX + '</p></div>',
+    onMount(root) {
+      const t = $('#f-trig', root), cnt = $('#f-trig-count', root);
+      t.addEventListener('input', () => { cnt.textContent = t.value.length + ' / ' + AR_TEXT_MAX; });
+      t.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('.dialog-foot .btn--primary', root.closest('dialog') || document).click(); } });
+      setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 0);
+    },
+    actions: [
+      { label: 'Cancel', value: null },
+      { label: 'Save', variant: 'primary', submit: true, icon: 'check', onClick(root) {
+        if (!inAr()) return;
+        S.nodes.start.label = $('#f-trig', root).value.replace(/\s+/g, ' ').trim().slice(0, AR_TEXT_MAX);
+        commit('node:start');
+      } }
+    ]
+  });
+}
+
+/* ---------- Page ---------- */
+function arMount() {
+  AR_META = arLoadMeta();
+  S = arLoad(ARP) || arInitial(ARP);
+  document.title = ARP.label + ' · ' + arModelName() + ' · IGA Tools';
+  showAppbarLogo();
+  main.innerHTML =
+    '<div class="exercise jml ar">' +
+      '<section class="instruction jml-banner" aria-labelledby="ar-title"><div class="instruction-inner">' +
+        '<span class="instruction-icon">' + icon(exerciseIcon(AR_ROUTE)) + '</span>' +
+        '<div class="instruction-text">' +
+          '<h1 class="instruction-eyebrow" id="ar-title">' + esc(ARC.title || 'Access Request, Approval & Escalation') + '</h1>' +
+          '<label class="process-name">' +
+            '<span class="sr-only">Model name</span>' +
+            '<input type="text" id="ar-name" data-key="ar-name" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Name your model" value="' + esc(arModelName()) + '">' +
+            icon('pencil', 'process-name-ico') +
+          '</label>' +
+        '</div>' +
+        '<nav class="process-nav" id="ar-nav" aria-label="Processes"></nav>' +
+      '</div></section>' +
+      '<div class="ex-layout ex-layout--full">' + canvasSectionHTML('Process workspace') + '</div>' +
+    '</div>';
+  canvasEl = $('#canvas'); worldEl = $('#world'); edgesEl = $('#edge-paths'); nodesEl = $('#nodes'); badgesEl = $('#badges');
+  bindCanvas();
+  main.querySelector('.jml').addEventListener('click', onJmlClick);
+  const input = $('#ar-name');
+  input.addEventListener('input', () => {
+    AR_META.name = input.value.replace(/\s+/g, ' ').trimStart(); arSaveMeta();
+    document.title = ARP.label + ' · ' + arModelName() + ' · IGA Tools';
+  });
+  input.addEventListener('change', () => { AR_META.name = arModelName().trim(); input.value = AR_META.name; arSaveMeta(); });
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); input.blur(); } });
+  arRender();
+  watchWorkspace(); fitWorkspace();
+  UI.autoFit = true; fitView(undefined, 0.4);
+}
+function arRender(focusKey) {
+  const active = document.activeElement;
+  const key = focusKey || (active && active.dataset ? active.dataset.key : null);
+  arRenderNav(); arRenderToolbar(); renderCanvas();
+  if (key && !dlg.open) { const el = document.querySelector('[data-key="' + key + '"]'); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
+}
+/* The three processes, always visible in the banner. */
+function arRenderNav() {
+  $('#ar-nav').innerHTML = '<ul class="process-tabs">' + AR_PAGES.map(p => {
+    const current = p === ARP;
+    return '<li class="process-item"><a class="part-tab process-tab' + (current ? ' is-current' : '') + '" href="#/' + AR_ROUTE + '/' + p.id + '" data-key="ar-page:' + p.id + '"' + (current ? ' aria-current="page"' : '') + '>' +
+      '<span class="part-tab-state">' + icon(p.icon) + '</span><span class="process-tab-name">' + esc(p.label) + '</span></a></li>';
+  }).join('') + '</ul>';
+}
+function arRenderToolbar() {
+  $('#toolbar').innerHTML = toolbarHTML({
+    extraHTML: '<span class="ar-page-label">' + icon(ARP.icon) + esc(ARP.label) + '</span>',
+    rightHTML:
+      '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
+      '<button class="btn btn--secondary" type="button" data-act="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
+      '<button class="btn btn--secondary" type="button" data-act="export-ppt" data-key="tb:export"' + (UI.exporting ? ' disabled aria-busy="true"' : '') + '>' +
+        icon('download') + (UI.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
+  });
+}
+async function arReset() {
+  const ok = await confirmDialog('Reset workflow', 'Are you sure you want to reset the <strong>' + esc(ARP.label) + '</strong> workflow? Its Trigger, actions and connections will be reset. The other processes are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
+  if (!ok || !inAr()) return;
+  S = arInitial(ARP);
+  arSave(); arRender('tb:reset'); UI.autoFit = true; fitView(undefined, 0.4);
+  toast('The ' + ARP.label + ' workflow has been reset.');
+}
+function arShowHelp() {
+  openDialog({
+    title: 'How it works', icon: 'lightbulb', size: 'lg',
+    body: '<ol class="help-steps">' +
+      '<li><strong>Name your model</strong><span>Give your model a name in the purple banner. Use the tabs to switch between the Access Request, Approval and Escalation processes: each one has its own workflow.</span></li>' +
+      '<li><strong>Describe the Trigger</strong><span>Every process starts with a Trigger, the event that starts it. Click its pencil to describe it.</span></li>' +
+      '<li><strong>Add actions</strong><span>Click “+ Add an Action” (or the “+” under a card) and fill in the Action, who performs it and the solution used.</span></li>' +
+      '<li><strong>Connect the cards</strong><span>Drag the “+” under a card onto another card to draw an arrow, or into empty space to add an action there. A card can have several incoming and outgoing arrows.</span></li>' +
+      '<li><strong>Add conditions</strong><span>When an arrow is created, choose an optional condition: Approved, Rejected, No Response (e.g. after 48h), Condition Met, Condition Not Met or a Custom Condition. Click the label of an arrow (or its “+”) to change it.</span></li>' +
+      '<li><strong>Organize</strong><span>Drag the cards anywhere: the arrows follow. “Tidy up” arranges the workflow from top to bottom, branch by branch.</span></li>' +
+      '<li><strong>Reset or export</strong><span>“Reset Workflow” resets the process displayed only. “Export as PPT” creates one slide per process.</span></li>' +
+    '</ol>',
+    actions: [{ label: 'Got it', variant: 'primary', submit: true }]
+  });
+}
+async function arExportPpt() {
+  if (UI.exporting) return;
+  UI.exporting = true;
+  const hadFocus = document.activeElement && document.activeElement.dataset.key === 'tb:export';
+  arRenderToolbar();
+  try {
+    await loadExportLibs();
+    const pptx = new window.PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';
+    pptx.title = arModelName();
+    const brand = (getComputedStyle(document.documentElement).getPropertyValue('--primary-700') || '').trim().replace('#', '') || '4C1D95';
+    const shots = [];
+    for (const p of AR_PAGES) {
+      const g = p === ARP && S ? S : (arLoad(p) || arInitial(p));
+      shots.push({ title: p.label, shot: await captureWorkflow(g) });
+    }
+    const area = { x: 0.5, y: 1.35, w: 12.33, h: 5.8 };
+    shots.forEach(({ title, shot }) => {
+      const slide = pptx.addSlide();
+      slide.background = { color: 'FFFFFF' };
+      slide.addText(title, { x: 0.5, y: 0.25, w: 12.33, h: 0.7, fontFace: 'Arial', fontSize: 26, bold: true, color: brand, valign: 'middle', fit: 'shrink' });
+      slide.addText(arModelName(), { x: 0.5, y: 0.9, w: 12.33, h: 0.35, fontFace: 'Arial', fontSize: 13, color: '6B6880', valign: 'middle' });
+      const k = Math.min(area.w / shot.w, area.h / shot.h);
+      const w = shot.w * k, h = shot.h * k;
+      slide.addImage({ data: shot.data, x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2, w, h, altText: title + ' workflow' });
+    });
+    await pptx.writeFile({ fileName: 'Access-Request-Approval-Escalation.pptx' });
+    toast('Exported the 3 processes to Access-Request-Approval-Escalation.pptx.', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('The export failed. Your workflows have not been changed. Please try again.', 'error');
+  } finally {
+    UI.exporting = false;
+    if (inAr()) { arRenderToolbar(); if (hadFocus) { const b = $('[data-key="tb:export"]'); if (b) b.focus(); } }
+  }
+}
+
+/* =====================================================================
    16. WORKSPACE SIZE – the canvas fills the screen below the top part
    (app bar, purple banner, action bar)
    so that the whole work area and its controls are visible without
@@ -3611,7 +4154,7 @@ function watchWorkspace() {
 }
 window.addEventListener('resize', () => {
   fitWorkspace();
-  if (inJml() && canvasEl && canvasEl.isConnected) { if (UI.autoFit) fitView(undefined, 0.4); else applyView(); }
+  if ((inJml() || inAr()) && canvasEl && canvasEl.isConnected) { if (UI.autoFit) fitView(undefined, 0.4); else applyView(); }
   if (emActive()) emDrawRels();
 });
 

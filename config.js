@@ -133,8 +133,23 @@ window.IGA_CONFIG = {
       description: 'Model access structures by connecting roles, applications and entitlements to understand how access rights can be organized within an IGA model.',
       icon: 'key',
       available: true
+    },
+    {
+      id: 'access-request',        // route: #/access-request
+      title: 'Access Request, Approval & Escalation',
+      description: 'Model how access is requested, approved and escalated, from the triggering event to each action, decision and escalation path.',
+      icon: 'shieldCheck',
+      available: true
     }
   ],
+
+  /* ---------- Access Request, Approval & Escalation ----------
+   * Three processes (Access Request, Approval, Escalation), one page each,
+   * built from a Trigger with action cards and conditional arrows. */
+  accessRequest: {
+    title: 'Access Request, Approval & Escalation',
+    defaultModelName: 'Untitled model'
+  },
 
   /* ---------- Entitlement Modeling ----------
    * Free modeling tool: Roles → Applications → Entitlements. Each page is a
