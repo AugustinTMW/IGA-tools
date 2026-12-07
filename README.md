@@ -327,8 +327,8 @@ Outil de modélisation libre, accessible depuis la page d'accueil (*Start Proces
   cet endroit). Entrées et sorties multiples, branches et boucles autorisées (pas de flèche vers le
   Trigger, pas de doublon). On peut déplacer l'extrémité d'une flèche vers une autre carte.
 - **Conditions** (facultatives) : *Approved* (vert), *Rejected* (rouge), *No Response* avec délai
-  facultatif, p. ex. « No Response after 48h » (orange, pointillé), *Condition Met*, *Condition Not
-  Met*, *Custom Condition* (texte libre). Le libellé s'affiche sur la flèche, juste au-dessus de la
+  facultatif, p. ex. « No Response after 48h » (orange, pointillé), *Custom Condition* (texte
+  libre). Le libellé s'affiche sur la flèche, juste au-dessus de la
   carte cible ; cliquer dessus (ou sur le petit + d'une flèche sans condition) pour la modifier,
   changer la carte cible ou supprimer la flèche.
 - **Tidy up** range le workflow de haut en bas, branche par branche, sans modifier les actions, les
