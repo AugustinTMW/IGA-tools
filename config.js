@@ -94,7 +94,8 @@ window.IGA_CONFIG = {
    */
   connectors: [
     { id: 'and',     label: 'AND',     icon: 'split',  hint: 'All branches apply' },
-    { id: 'or',      label: 'OR',      icon: 'branch', hint: 'Alternative branches' },
+    { id: 'or',      label: 'OR',      icon: 'branch', hint: 'Alternative branches', hasDescription: true,
+      placeholder: 'e.g. Contract type is permanent' },
     { id: 'while',   label: 'WHILE',   icon: 'repeat', hint: 'Repeats while a condition holds', hasDescription: true,
       placeholder: 'e.g. While the employee remains on long-term leave' },
     { id: 'trigger', label: 'TRIGGER', icon: 'bell',   hint: 'Starts on an event', hasDescription: true,
