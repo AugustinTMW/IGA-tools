@@ -661,213 +661,121 @@ fieldset.field > legend { margin-bottom: 6px; }
 
 
 /* =====================================================================
-   EXERCISE 2 – classification & relationships (reuses the tokens above)
+   ENTITLEMENT MODELING – Roles | Applications | Entitlements
+   Three columns of equal width, colours of the former table.
    ===================================================================== */
-.x2-layout { margin: 0 auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
-.instruction-sector {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 4px 6px 4px 4px; border-radius: 999px;
-  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); font-size: 13px; font-weight: 600; color: #fff;
+.em-layout { margin: 0 auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.em-board {
+  position: relative; overflow: auto; border-radius: var(--radius); border: 1px solid var(--line-2);
+  background: var(--surface); box-shadow: var(--shadow-sm); min-height: 380px;
 }
-.instruction-sector img { width: 22px; height: 22px; border-radius: 6px; background: #fff; padding: 2px; }
-.instruction-sector a { color: #fff; font-weight: 600; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; padding: 2px 8px; border-radius: 999px; }
-.instruction-sector a:hover { background: rgba(255,255,255,.16); }
+.em-table { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 100%; }
+.em-col { position: relative; display: flex; flex-direction: column; align-items: center; padding: 14px 22px 22px; min-width: 0; --em-accent: var(--primary); }
+/* Roles: white column, dark outlined items */
+.em-col--role { background: #fcfcfd; --em-accent: #1d1630; border-right: 1px solid var(--line); }
+/* Applications: purple column, white outlined items */
+.em-col--app { background: #4a1fc4; --em-accent: #ffffff; }
+/* Entitlements: light grey column, purple outlined items */
+.em-col--ent { background: #f6f5f8; --em-accent: #8b2cf5; border-left: 1px solid var(--line); }
+.em-col-head { position: relative; z-index: 2; text-align: center; margin-bottom: 14px; }
+.em-col-head h2 { font-size: 17px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.em-col--app .em-col-head h2 { color: #fff; }
+.em-col--ent .em-col-head h2 { color: #5b21d6; }
+.em-col-count { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.em-col--app .em-col-count { color: #e3d6ff; }
+.em-col-list { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0; }
+.em-empty { margin: 0; padding: 6px 0; font-size: 13px; color: var(--muted); }
+.em-col--app .em-empty { color: #e3d6ff; }
 
-/* Tray of unclassified items */
-.x2-tray {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px;
-  box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s, background-color .15s;
-}
-.x2-tray-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-.x2-tray-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.x2-tray-head .count { font-size: 12px; color: var(--primary-700); background: var(--primary-50); padding: 1px 8px; border-radius: 999px; }
-.x2-tray-head p { font-size: 13px; color: var(--muted); }
-.x2-tray-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; max-height: clamp(92px, 16vh, 176px); overflow-y: auto; align-items: flex-start; padding: 4px 4px 8px 2px; }
-.x2-tray-empty { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 10px 4px; }
-.x2-tray-empty .ico { color: var(--success); }
-.x2-tray.is-drop-target { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-100); background: #fcfaff; }
-
-/* Canvas with the three category zones */
-.x2-canvas { height: calc(100vh - var(--appbar-h) - 250px); min-height: 380px; }
-.x2-cols { position: relative; display: grid; grid-template-columns: repeat(3, 320px); column-gap: 150px; align-items: start; padding: 0; }
-.x2-col {
-  position: relative; background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; padding: 14px 14px 18px;
-  box-shadow: var(--shadow-sm); border-top: 5px solid var(--x2-accent); transition: border-color .15s, box-shadow .15s, background-color .15s;
-  --x2-accent: var(--primary); --x2-tint: var(--primary-50);
-}
-.x2-col--actor { --x2-accent: #5221b5; --x2-tint: #f5f0fe; }
-.x2-col--activity { --x2-accent: #3343a8; --x2-tint: #e4e9ff; background: #eef2ff; border-color: #c7d2fe; }
-.x2-col--right { --x2-accent: #0f766e; --x2-tint: #e6f6f4; }
-.x2-col-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-.x2-col-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--x2-tint); color: var(--x2-accent); }
-.x2-col--activity .x2-col-icon { background: #fff; }
-.x2-col-icon .ico { width: 18px; height: 18px; }
-.x2-col-head h2 { font-size: 15px; line-height: 1.3; font-weight: 700; color: var(--ink); }
-.x2-col-head .count { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-.x2-col-list {
-  display: flex; flex-direction: column; gap: 8px; min-height: 120px; border-radius: 12px; padding: 6px;
-  border: 2px dashed transparent; transition: border-color .15s, background-color .15s;
-}
-.x2-col-empty { font-size: 13px; color: var(--muted); text-align: center; padding: 26px 10px; border: 2px dashed var(--line-2); border-radius: 12px; }
-.x2-col.is-drop-target { box-shadow: 0 0 0 3px var(--x2-tint), var(--shadow); }
-.x2-col.is-drop-target .x2-col-list { border-color: var(--x2-accent); background: rgba(255,255,255,.55); }
-
-/* Cards */
-.x2-card {
-  position: relative; background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px;
-  padding: 9px 12px; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--ink);
+/* Items: one per line */
+.em-card {
+  position: relative; z-index: 2; width: min(100%, 300px); min-height: 48px; padding: 10px 30px;
+  display: flex; flex-direction: column; justify-content: center; text-align: center;
+  border-radius: 4px; font-style: italic; font-weight: 700; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere;
   box-shadow: var(--shadow-sm); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-  transition: border-color .15s, box-shadow .15s, opacity .15s, transform .15s, background-color .15s;
+  transition: box-shadow .15s, opacity .15s, border-color .15s;
 }
-.x2-card:hover { border-color: var(--primary-200); box-shadow: var(--shadow); }
-.x2-card:focus-visible { box-shadow: var(--focus); }
-.x2-card--chip { max-width: 290px; }
-.x2-col .x2-card { border-left: 4px solid var(--x2-accent); padding-right: 22px; }
-.x2-card-app { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 1px; }
-.x2-card.is-drag-source { opacity: .35; }
-.x2-card.is-selected { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-200), var(--shadow); background: #fbf9ff; }
-.x2-card.is-compatible { border-color: #22a355; box-shadow: 0 0 0 3px #c6f0d5, var(--shadow-sm); cursor: pointer; }
-.x2-card.is-linked { box-shadow: 0 0 0 2px var(--primary-100), var(--shadow-sm); }
-.x2-card.is-dim { opacity: .45; }
-.x2-card.is-drop-ok { border-color: #22a355; box-shadow: 0 0 0 4px #86efac; }
-.x2-card.is-drop-bad { border-color: var(--danger); box-shadow: 0 0 0 4px #fca5a5; }
-.x2-card.mark-ok { border-color: #86cfa0; background: #f3fbf6; }
-.x2-card.mark-bad { border-color: #f1a5a5; background: #fff5f5; }
-.x2-mark { position: absolute; top: -8px; left: -8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: var(--shadow-sm); }
-.x2-mark .ico { width: 12px; height: 12px; stroke-width: 3; }
-.x2-mark--ok { background: var(--success); }
-.x2-mark--bad { background: var(--danger); }
-.x2-card.just-dropped { animation: x2-drop .28s ease-out; }
-@keyframes x2-drop { from { transform: scale(.94); opacity: .5; } to { transform: none; opacity: 1; } }
-.x2-ghost {
-  position: fixed; z-index: 300; pointer-events: none; margin: 0; transform: rotate(-1.5deg);
-  box-shadow: var(--shadow-lg); border-color: var(--primary); cursor: grabbing; opacity: .96;
+.em-col--role .em-card, .em-ghost--role { background: #f8f8fa; border: 2.5px solid #1d1630; color: var(--ink); }
+.em-col--app .em-card, .em-ghost--app { background: #4a1fc4; border: 2.5px solid #fff; color: #fff; }
+.em-col--ent .em-card, .em-ghost--ent { background: #fff; border: 2.5px solid #8b2cf5; color: #4a1fc4; }
+.em-card:hover { box-shadow: var(--shadow); }
+.em-col--app .em-card:hover { border-color: #e3d6ff; }
+.em-card:focus-visible { outline: none; box-shadow: var(--focus); }
+.em-card.is-selected { box-shadow: 0 0 0 4px #fbbf24; }
+.em-card.is-compatible { box-shadow: 0 0 0 4px #4ade80; cursor: pointer; }
+.em-card.is-linked { box-shadow: 0 0 0 3px #c4b5fd; }
+.em-card.is-dim { opacity: .45; }
+.em-card.is-drop-ok { box-shadow: 0 0 0 4px #86efac; }
+.em-card.is-drop-bad { box-shadow: 0 0 0 4px #fca5a5; }
+.em-card.is-drag-source { display: none; }
+.em-card.just-dropped { animation: em-drop .28s ease-out; }
+@keyframes em-drop { from { transform: scale(.96); opacity: .6; } to { transform: none; opacity: 1; } }
+/* Reordering: the item follows the pointer vertically, the others make room */
+.em-ghost { position: fixed; z-index: 300; pointer-events: none; margin: 0; box-shadow: var(--shadow-lg); opacity: .97; }
+.em-ph { flex: none; max-width: 100%; border: 2px dashed var(--em-accent); border-radius: 4px; opacity: .6; }
+.em-reordering, .em-reordering * { cursor: grabbing !important; }
+/* Rename / delete: left side of an item, shown on hover or focus */
+.em-card-tools {
+  position: absolute; left: 4px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px;
+  opacity: 0; transition: opacity .15s;
 }
-.x2-ph { border: 2px dashed var(--primary-200); border-radius: 10px; background: rgba(82,33,181,.05); flex: none; }
-.x2-ph--chip { width: 140px; height: 38px; }
-
-/* Connection port (right side of actor and activity cards) */
-.x2-port {
+.em-card:hover .em-card-tools, .em-card:focus-within .em-card-tools, .em-card.is-selected .em-card-tools { opacity: 1; }
+@media (hover: none) { .em-card-tools { opacity: 1; } }
+.em-card-tool {
+  width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; display: grid; place-items: center;
+  background: rgba(29,22,48,.06); color: var(--ink-2); cursor: pointer;
+}
+.em-card-tool .ico { width: 12px; height: 12px; }
+.em-card-tool:hover, .em-card-tool:focus-visible { background: var(--primary-50); color: var(--primary-700); }
+.em-card-tool--del:hover, .em-card-tool--del:focus-visible { background: #fdecec; color: var(--danger); }
+.em-col--app .em-card-tool { background: rgba(255,255,255,.16); color: #fff; }
+.em-col--app .em-card-tool:hover, .em-col--app .em-card-tool:focus-visible { background: #fff; color: #4a1fc4; }
+.em-col--app .em-card-tool--del:hover, .em-col--app .em-card-tool--del:focus-visible { background: #fff; color: var(--danger); }
+/* "+ Add a Role / an Application / an Entitlement", under the items of its column */
+.em-add {
+  width: min(100%, 300px); margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 12px;
+  border: 2px dashed currentColor; border-radius: 4px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 700;
+  color: #1d1630; cursor: pointer; opacity: .8; transition: opacity .15s, background-color .15s;
+}
+.em-add .ico { width: 16px; height: 16px; }
+.em-add:hover, .em-add:focus-visible { opacity: 1; background: rgba(29,22,48,.05); }
+.em-col--app .em-add { color: #fff; }
+.em-col--app .em-add:hover, .em-col--app .em-add:focus-visible { background: rgba(255,255,255,.12); }
+.em-col--ent .em-add { color: #5b21d6; }
+.em-col--ent .em-add:hover, .em-col--ent .em-add:focus-visible { background: rgba(139,44,245,.07); }
+/* Connection handle (right side of roles and applications) */
+.em-port {
   position: absolute; right: -10px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; border: 2px solid var(--x2-accent, var(--primary)); color: var(--x2-accent, var(--primary)); padding: 0;
-  display: grid; place-items: center; cursor: crosshair; box-shadow: var(--shadow-sm); touch-action: none; z-index: 2;
-  transition: transform .15s, background-color .15s, color .15s;
+  background: #fff; border: 2px solid #1d1630; color: #1d1630; padding: 0; display: grid; place-items: center;
+  cursor: crosshair; box-shadow: var(--shadow-sm); touch-action: none; z-index: 2; transition: transform .15s, background-color .15s, color .15s;
 }
-.x2-port .ico { width: 11px; height: 11px; stroke-width: 3; }
-.x2-port:hover, .x2-port.is-active { background: var(--x2-accent, var(--primary)); color: #fff; transform: translateY(-50%) scale(1.15); }
-
-/* Relationships */
-.x2-rels { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 3; }
-.x2-rel { fill: none; stroke: #6b5bb5; stroke-width: 2.2; transition: stroke .2s, stroke-width .2s, opacity .2s; }
-.x2-rel.is-verified { stroke: #1f9d55; }
-.x2-rel.is-sel { stroke: var(--primary); stroke-width: 3; }
-.x2-rel.is-faded { opacity: .25; }
-.x2-part1 .x2-rel.is-faded { opacity: .45; }
-.x2-part1 .x2-rel-halo { opacity: .5; }
-.x2-rel.eval-ok { stroke: #16a34a; stroke-width: 3.2; }
-.x2-rel.eval-bad { stroke: #dc2626; stroke-width: 3.2; stroke-dasharray: 8 5; }
-.x2-rel-del {
+.em-port .ico { width: 11px; height: 11px; stroke-width: 3; }
+.em-port:hover, .em-port.is-active { transform: translateY(-50%) scale(1.15); background: #1d1630; color: #fff; }
+.em-col--app .em-port { border-color: #fff; color: #4a1fc4; }
+.em-col--app .em-port:hover, .em-col--app .em-port.is-active { background: #e3d6ff; color: #4a1fc4; }
+/* Relationships: behind the items (visible in the gaps), in front for the selected item */
+.em-rels { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1; }
+.em-rels--top { z-index: 3; }
+.em-rel { fill: none; stroke: #6b5bb5; stroke-width: 2.2; transition: stroke .2s, stroke-width .2s, opacity .2s; }
+.em-rel.is-sel { stroke: var(--primary); stroke-width: 3; }
+.em-rel.is-faded { opacity: .25; }
+.em-rel-halo { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 5.5; }
+.em-rel-del {
   position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; padding: 0; z-index: 4;
   display: grid; place-items: center; background: #fff; color: var(--danger); border: 1.5px solid #f1a5a5; cursor: pointer;
   box-shadow: var(--shadow-sm); opacity: 0; transition: opacity .15s, background-color .15s;
 }
-.x2-rel-del .ico { width: 12px; height: 12px; stroke-width: 3; }
-.x2-rel-del:hover, .x2-rel-del:focus-visible, .x2-rel-del.is-visible { opacity: 1; }
-.x2-rel-del:hover { background: #fdecec; }
-.x2-checking .x2-rel-del, .x2-checking .x2-port { display: none; }
-.x2-checking .x2-card { cursor: default; }
-
-/* Sector selection */
-.sector-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.ex-card-icon img { width: 30px; height: 30px; }
-/* Sector icons use the Wavestone logo colour, including sectors not available yet */
-.sector-grid .ex-card-icon, .sector-grid .ex-card.is-disabled .ex-card-icon { color: #451dc7; background: var(--primary-50); }
-.x2-sector-back { margin-top: 24px; }
-.x2-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.x2-summary li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #f6f5fa; font-size: 14px; }
-.x2-summary li strong { font-size: 20px; min-width: 34px; text-align: center; color: var(--primary-700); }
-.x2-summary li.is-good strong { color: var(--success); }
-.x2-summary li.is-bad strong { color: var(--danger); }
-.x2-help-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); }
-@media (max-width: 640px) { .x2-layout { padding: 16px; } .x2-canvas { height: 70vh; } }
-
-
-/* =====================================================================
-   EXERCISE 2 – fixed table, two successive parts
-   ===================================================================== */
-.x2-board {
-  position: relative; overflow: auto; border-radius: var(--radius); border: 1px solid var(--line-2);
-  background: var(--surface); box-shadow: var(--shadow-sm); min-height: 380px;
-}
-.x2-table { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(330px, 1.75fr) minmax(470px, 2.9fr); min-height: 100%; }
-.x2-board .x2-col { border: 0; border-radius: 0; box-shadow: none; border-top: 0; padding: 14px 22px 22px; }
-.x2-board .x2-col-head { display: block; text-align: center; margin-bottom: 14px; }
-.x2-board .x2-col-head h2 { font-size: 17px; line-height: 1.25; font-weight: 800; }
-.x2-col-count { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.x2-col-count .ico { width: 13px; height: 13px; }
-.x2-col-count.is-ok { color: var(--success); }
-.x2-board .x2-col-list { display: grid; gap: 12px 14px; align-content: start; min-height: 140px; padding: 6px; }
-.x2-board .x2-col--actor .x2-col-list { grid-template-columns: minmax(0, 1fr); }
-.x2-board .x2-col--activity .x2-col-list { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
-.x2-board .x2-col--right .x2-col-list { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-/* Who: white column, dark outlined cards */
-.x2-board .x2-col--actor { background: #fcfcfd; --x2-accent: #1d1630; border-right: 1px solid var(--line); }
-.x2-board .x2-col--actor .x2-col-head h2 { color: var(--ink); }
-/* Activities: purple column, white outlined cards */
-.x2-board .x2-col--activity { background: #4a1fc4; --x2-accent: #ffffff; }
-.x2-board .x2-col--activity .x2-col-head h2 { color: #fff; }
-.x2-board .x2-col--activity .x2-col-count { color: #e3d6ff; }
-.x2-board .x2-col--activity .x2-col-count.is-ok { color: #b9f5cf; }
-/* Fine-grained rights: light grey column, purple outlined cards */
-.x2-board .x2-col--right { background: #f6f5f8; --x2-accent: #8b2cf5; border-left: 1px solid var(--line); }
-.x2-board .x2-col--right .x2-col-head h2 { color: #5b21d6; }
-.x2-board .x2-card, .x2-ghost {
-  border-radius: 4px; text-align: center; font-style: italic; font-weight: 700; font-size: 13.5px; line-height: 1.3;
-  padding: 10px 12px; min-height: 48px; display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow-sm);
-}
-.x2-board .x2-col--actor .x2-card, .x2-ghost--actor { background: #f8f8fa; border: 2.5px solid #1d1630; color: var(--ink); }
-.x2-board .x2-col--activity .x2-card, .x2-ghost--activity { background: #4a1fc4; border: 2.5px solid #fff; color: #fff; }
-.x2-board .x2-col--right .x2-card, .x2-ghost--right { background: #fff; border: 2.5px solid #8b2cf5; color: #4a1fc4; }
-.x2-board .x2-col--right .x2-card .x2-card-app, .x2-ghost--right .x2-card-app { color: #8b5cf6; font-style: normal; }
-.x2-board .x2-col--activity .x2-card-app { color: #e3d6ff; }
-.x2-board .x2-card:hover { box-shadow: var(--shadow); }
-.x2-board .x2-col--activity .x2-card:hover { border-color: #e3d6ff; }
-.x2-board .x2-col-empty { border-color: currentColor; opacity: .7; }
-.x2-board .x2-col--activity .x2-col-empty { color: #e3d6ff; }
-.x2-board .x2-col.is-drop-target { box-shadow: inset 0 0 0 3px var(--primary-200); }
-.x2-board .x2-col--activity.is-drop-target { box-shadow: inset 0 0 0 3px #c4b5fd; }
-.x2-board .x2-col.is-drop-target .x2-col-list { border-color: var(--x2-accent); background: rgba(255,255,255,.12); }
-.x2-board .x2-col--activity .x2-ph { border-color: #e3d6ff; background: rgba(255,255,255,.12); }
-/* marks and states without changing the card colours */
-.x2-board .x2-card.mark-ok { box-shadow: 0 0 0 3px #86efac; }
-.x2-board .x2-card.mark-bad { box-shadow: 0 0 0 3px #fca5a5; }
-.x2-board .x2-card.is-selected { box-shadow: 0 0 0 4px #fbbf24; }
-.x2-board .x2-card.is-compatible { box-shadow: 0 0 0 4px #4ade80; cursor: pointer; }
-.x2-board .x2-card.is-linked { box-shadow: 0 0 0 3px #c4b5fd; }
-.x2-board .x2-col--activity .x2-port { background: #fff; border-color: #fff; color: #4a1fc4; }
-.x2-board .x2-col--actor .x2-port { border-color: #1d1630; color: #1d1630; }
-.x2-part1 .x2-board .x2-card { cursor: grab; }
-.x2-part2 .x2-board .x2-card { cursor: pointer; }
-.x2-board.is-linking, .x2-board.is-linking .x2-card { cursor: crosshair; }
-/* arrows run behind the cards (visible in the gaps, never over a label) */
-.x2-board .x2-rels { z-index: 1; }
-.x2-board .x2-rels--top { z-index: 3; }
-.x2-board .x2-card { z-index: 2; }
-.x2-board .x2-col-head { position: relative; z-index: 2; }
-.x2-rel-halo { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 5.5; }
-.x2-board .link-tip { position: absolute; }
-.x2-board #x2-badges { position: absolute; left: 0; top: 0; }
-/* progress chips (Part 1) and connection steps (Part 2) */
-.x2-progress { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.x2-progress-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #f3f2f7; color: var(--ink-2); }
-.x2-progress-chip .ico { width: 14px; height: 14px; color: #a7a2b8; }
-.x2-progress-chip.is-ok { background: var(--success-bg); color: var(--success); }
-.x2-progress-chip.is-ok .ico { color: var(--success); }
-.x2-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.x2-steps li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #f3edff; }
-.x2-steps li span { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; }
-button.part-tab { font: inherit; cursor: pointer; text-align: left; }
-button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
-@media (max-width: 1100px) { .x2-table { grid-template-columns: minmax(180px, 1fr) minmax(250px, 1.5fr) minmax(300px, 2fr); } }
+.em-rel-del .ico { width: 12px; height: 12px; stroke-width: 3; }
+.em-rel-del:hover, .em-rel-del:focus-visible, .em-rel-del.is-visible { opacity: 1; }
+.em-rel-del:hover { background: #fdecec; }
+.em-board.is-linking, .em-board.is-linking .em-card { cursor: crosshair; }
+.em-board .link-tip { position: absolute; }
+#em-badges { position: absolute; left: 0; top: 0; }
+/* Export as PPT: the table drawn off-screen at a fixed width */
+.em-board--export { width: 1500px; overflow: visible; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.em-board--export .em-card { box-shadow: none; transition: none; }
+@media (max-width: 900px) { .em-table { grid-template-columns: repeat(3, minmax(240px, 1fr)); } }
+@media (max-width: 640px) { .em-layout { padding: 16px; } }
 
 
 /* JML Workflow work sheet (delimited, adaptive): a single white dotted background everywhere;
@@ -878,14 +786,6 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 .export-stage .edges { width: auto; height: auto; }
 .export-stage .node, .export-stage .node * { transition: none !important; }
 .ws-sheet { position: absolute; z-index: 0; pointer-events: none; }
-
-
-.x2-board .x2-card-flag, .x2-card-flag {
-  display: inline-block; align-self: center; margin-top: 6px; padding: 1px 8px; border-radius: 999px;
-  font-size: 11px; font-weight: 700; font-style: normal; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
-}
-.x2-col-count.is-low { color: #b45309; }
-.x2-board .x2-col--activity .x2-col-count.is-low { color: #fde68a; }
 
 
 /* Applications panel: IGA, HRIS and Active Directory applications open the list of their solutions */
@@ -914,55 +814,6 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 .sol-opt.is-current { background: var(--primary-50); color: var(--primary-700); font-weight: 700; }
 .sol-opt .legend-sub { display: block; font-weight: 400; }
 
-
-/* Collapsible instruction banner (Exercise 2) */
-.instruction-titlebar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.instruction-toggle {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 999px; cursor: pointer;
-  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600;
-}
-.instruction-toggle:hover { background: rgba(255,255,255,.22); }
-.instruction-toggle .ico { width: 15px; height: 15px; transition: transform .15s; }
-.instruction-toggle .ico.is-up { transform: rotate(180deg); }
-.instruction.is-collapsed { padding-top: 10px; padding-bottom: 10px; }
-.instruction.is-collapsed .instruction-eyebrow { display: none; }
-.instruction.is-collapsed .instruction-icon { width: 34px; height: 34px; }
-.instruction.is-collapsed .part-tab { padding-top: 4px; padding-bottom: 4px; }
-.instruction.is-collapsed .part-tabs { flex-direction: row; }
-/* more room for the items to classify when the banner is folded */
-.x2-banner-collapsed .x2-tray-list { max-height: clamp(150px, 30vh, 340px); }
-
-
-/* Exercise 2 – correct relationships listed as rows after a Part 2 check */
-.x2-table--rows { grid-auto-rows: auto; align-content: start; }
-.x2-board .x2-rows-head { padding-bottom: 8px; }
-.x2-board .x2-rows-head .x2-col-head { margin-bottom: 0; }
-.x2-board .x2-cell { display: flex; align-items: center; padding: 8px 22px; border-top: 1px solid rgba(29,22,48,.1); }
-.x2-board .x2-cell.x2-col--activity { border-top-color: rgba(255,255,255,.22); }
-.x2-board .x2-cell > .x2-card { width: 100%; }
-.x2-board .x2-cell.x2-col--right > .x2-card { max-width: 340px; }
-.x2-cell-empty {
-  width: 100%; max-width: 340px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; margin: 0;
-  border: 2px dashed currentColor; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: #8b5cf6; opacity: .8;
-}
-.x2-cell-empty .ico { width: 14px; height: 14px; }
-.x2-board .x2-col--actor .x2-cell-empty { color: #5d5873; }
-.x2-board .x2-col--activity .x2-cell-empty { color: #e3d6ff; }
-.x2-board .x2-rows-rest { padding-top: 18px; border-top: 2px solid rgba(29,22,48,.14); min-height: 120px; }
-.x2-board .x2-rows-rest.x2-col--activity { border-top-color: rgba(255,255,255,.35); }
-.x2-rows-rest-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-
-
-.x2-board .x2-cell.is-pending { position: relative; }
-.x2-board .x2-cell.is-pending > .x2-card { border-style: dashed; }
-.x2-pending-tag {
-  position: absolute; z-index: 4; top: 0; right: 34px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
-  padding: 1px 7px; border-radius: 999px; background: #fff4e0; color: #8a4b00; border: 1px solid #f0b25a;
-}
-.x2-board .x2-cell[data-fill].is-drop-target .x2-cell-empty { border-style: solid; opacity: 1; background: rgba(139,92,246,.08); }
-.x2-cell-empty span { display: block; font-weight: 400; font-size: 11px; opacity: .85; }
-.x2-cell-empty { flex-wrap: wrap; text-align: center; }
-.x2-part1 .x2-board .x2-cell .x2-card:not(.x2-ghost) { cursor: not-allowed; }
 
 /* =====================================================================
    RESPONSIVE
@@ -1010,11 +861,10 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <dialog class="dialog" id="dialog"></dialog>
 <div class="toast-region" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
-<!-- Configuration files (catalog and Exercise 2 data) -->
+<!-- Configuration file (catalog of the tools, doers, applications…) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
-     or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-07a"></script>
-<script src="exercise2-data.js?v=2026-12-04"></script>
+     changes (see README). -->
+<script src="config.js?v=2026-12-07b"></script>
 
 <script>
 (function () {
@@ -1796,12 +1646,20 @@ function route() {
   const changed = r !== currentRoute;
   currentRoute = r;
   const m = r.match(/^jml-workflow(?:\/([\w-]+))?$/);
-  const m2 = r.match(/^exercise-2(?:\/([\w-]+))?$/);
-  if (m2 && EX2) {
+  const m2 = r.match(/^entitlement-modeling(?:\/([\w-]+))?$/);
+  // Former address of Entitlement Modeling (training exercise, sector pages).
+  if (/^exercise-2(\/|$)/.test(r)) { location.replace('#/' + EM_ROUTE); return; }
+  if (!m2) MODEL = null;
+  if (m2) {
     PROC = null;
-    const sc2 = m2[1] && x2SectorById(m2[1]);
-    if (sc2 && sc2.id !== m2[1]) { location.replace('#/exercise-2/' + sc2.id); return; }
-    if (changed) { if (sc2 && sc2.available) x2Mount(sc2); else x2RenderSectors(); }
+    MODELS = emLoadModels();
+    // Unknown or missing page: open the first one (created when there is none yet).
+    if (!m2[1] || !emModelById(m2[1])) {
+      const first = MODELS[0] || emCreateModel();
+      location.replace('#/' + EM_ROUTE + '/' + first.id);
+      return;
+    }
+    if (changed) { MODEL = emModelById(m2[1]); emMount(); }
   } else if (m) {
     PROCESSES = loadProcesses();
     // Unknown or missing process: open the first one (created when there is none yet).
@@ -1817,9 +1675,9 @@ function route() {
   }
   if (changed) {
     window.scrollTo(0, 0);
-    const nameInput = UI.focusName && $('#process-name');
+    const nameInput = UI.focusName && ($('#process-name') || $('#model-name'));
     UI.focusName = false;
-    // A new process: the user can type its name right away.
+    // A new process or model page: the user can type its name right away.
     if (nameInput) { nameInput.focus({ preventScroll: true }); nameInput.select(); }
     else main.focus({ preventScroll: true });
   }
@@ -1986,20 +1844,14 @@ function renderJml(focusKey) {
 }
 
 /* ---------- Toolbar ---------- */
-/* Shared action bar (JML Workflow and Exercise 2): Back to home, counter,
-   optional extra content, then either `rightHTML` (JML Workflow) or the
-   Exercise 2 Reset / Check answer buttons. */
+/* Shared action bar (JML Workflow and Entitlement Modeling): Back to home,
+   optional counter and extra content, then the buttons on the right. */
 function toolbarHTML(o) {
   return '<a class="btn btn--secondary" href="#/" data-key="tb:home">' + icon('arrowLeft') + 'Back to home</a>' +
     (o.counterHTML != null ? '<span class="counter" title="' + esc(o.counterTitle) + '">' + icon(o.counterIcon || 'layers') + '<span>' + o.counterHTML + '</span></span>' : '') +
     (o.extraHTML || '') +
     '<span class="toolbar-spacer"></span>' +
-    (o.rightHTML != null ? o.rightHTML : o.readonly ? '' :
-    '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset"' + (o.busy ? ' disabled' : '') + '>' + icon('rotate') + 'Reset exercise</button>' +
-    '<div class="check-wrap">' +
-      (o.checkEnabled ? '' : '<span class="check-hint" id="check-hint">' + esc(o.hint) + '</span>') +
-      '<button class="btn btn--primary" type="button" data-act="check" data-key="tb:check"' + (o.checkEnabled && !o.busy ? '' : ' disabled') + (o.checkEnabled ? '' : ' aria-describedby="check-hint"') + '>' + icon('circleCheck') + 'Check answer</button>' +
-    '</div>');
+    (o.rightHTML || '');
 }
 function renderToolbar() {
   $('#toolbar').innerHTML = toolbarHTML({
@@ -2512,7 +2364,7 @@ let view = { x: 0, y: 0, z: 1 };
 let viewSaveTimer = null;
 /* =====================================================================
    Work sheet: the workflow is built on a delimited sheet (like the fixed
-   table of Exercise 2) instead of an infinite space. The sheet adapts to
+   table of Entitlement Modeling) instead of an infinite space. The sheet adapts to
    the workflow: it is the bounding box of the steps plus a margin, so it
    grows when the workflow grows. The view cannot leave the sheet. A step
    (Start, END or action) can be dragged anywhere in the visible part of the
@@ -3028,964 +2880,704 @@ async function onJmlClick(ev) {
 
 
 /* =====================================================================
-   15. EXERCISE 2 – PROFILE AND ENTITLEMENT ASSOCIATION
-   Same shell as Exercise 1 (instruction banner, action bar, canvas and view
-   controls, dialogs, toasts, cards). Business data: exercise2-data.js.
+   15. ENTITLEMENT MODELING – Roles → Applications → Entitlements
+   A free modeling tool: no exercise, no correction, no required order.
+   Several models ("pages"), each with its own name, items and
+   relationships, saved in the browser. Same shell as the JML Workflow:
+   purple banner (model name, pages, "+"), action bar, dialogs, toasts.
    ===================================================================== */
-const EX2 = window.IGA_EXERCISE2 || null;
-const X2_FLOW = { actor: 'activity', activity: 'right' };   // allowed arrow directions
-const X2_CHECK_DELAY = 2800;                                // ms the green/red correction stays visible
-let X2 = null;   // { sector, byId, root, board, cols, svg, rels, link, badges }
-let S2 = null;   // participant state of the current sector
-const UI2 = { selected: null, checking: false, evalCls: null };
+const EMC = (CFG && CFG.entitlementModeling) || {};
+const EM_ROUTE = 'entitlement-modeling';
+const EM_COLS = [
+  { id: 'role', title: 'Roles', single: 'role', plural: 'roles', add: 'Add a Role', placeholder: 'e.g. HR Manager' },
+  { id: 'app', title: 'Applications', single: 'application', plural: 'applications', add: 'Add an Application', placeholder: 'e.g. Workday' },
+  { id: 'ent', title: 'Entitlements', single: 'entitlement', plural: 'entitlements', add: 'Add an Entitlement', placeholder: 'e.g. Read employee records' }
+];
+const EM_FLOW = { role: 'app', app: 'ent' };   // allowed arrow directions
+const EM_LABEL_MAX = 80;
+const EM_INDEX_KEY = 'igaTools.em.models.v1';
+const emModelKey = id => 'igaTools.em.model.' + id + '.v1';
+const emDefaultName = () => EMC.defaultModelName || 'Untitled model';
+const emColDef = id => EM_COLS.find(c => c.id === id);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+let MODELS = [];
+let MODEL = null;   // model (page) currently displayed
+let M = null;       // its content: items, order of each column, relationships
+let EMV = null;     // DOM of the workspace
+const UI3 = { selected: null, exporting: false };
+const emActive = () => !!(MODEL && EMV && EMV.root && EMV.root.isConnected);
 
-const x2SectorById = id => EX2 && EX2.sectors.find(sc => sc.id === id || (sc.aliases || []).includes(id));
-const x2Cats = () => EX2.categories;
-const x2Card = id => X2.byId[id];
-const wait = ms => new Promise(r => setTimeout(r, ms));
-function x2Shuffle(list) {
-  const a = list.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
-/* ---------- State ---------- */
-function x2Initial(sector) {
-  return { version: 1, part: 1, tray: x2Shuffle(sector.cards.map(c => c.id)), cols: { actor: [], activity: [], right: [] },
-    rels: [], marks: {}, verified: {}, attempts: 0, solved: false, seq: 1 };
-}
-/** Loads the saved state and reconciles it with the current data (new / removed cards). */
-function x2Load(sector) {
+/* ---------- Models (pages) ---------- */
+function emLoadModels() {
   try {
-    const raw = localStorage.getItem(sector.storageKey);
+    const list = JSON.parse(localStorage.getItem(EM_INDEX_KEY) || '[]');
+    return Array.isArray(list) ? list.filter(p => p && typeof p.id === 'string' && /^[\w-]+$/.test(p.id))
+      .map(p => ({ id: p.id, name: typeof p.name === 'string' ? p.name : '' })) : [];
+  } catch (e) { return []; }
+}
+function emSaveModels() {
+  try { localStorage.setItem(EM_INDEX_KEY, JSON.stringify(MODELS)); } catch (e) { /* storage unavailable */ }
+}
+const emModelById = id => MODELS.find(p => p.id === id);
+const emModelName = p => (p && p.name && p.name.trim()) || emDefaultName();
+function emCreateModel() {
+  const p = { id: uid('m'), name: '' };
+  MODELS.push(p);
+  emSaveModels();
+  return p;
+}
+
+/* ---------- Content of a model ---------- */
+function emInitial() {
+  return { version: 1, items: {}, cols: { role: [], app: [], ent: [] }, rels: [], seq: 1 };
+}
+/** Loads a saved model and drops anything inconsistent (unknown items, invalid relationships). */
+function emLoad(model) {
+  try {
+    const raw = localStorage.getItem(emModelKey(model.id));
     if (!raw) return null;
     const st = JSON.parse(raw);
-    if (!st || st.version !== 1 || !Array.isArray(st.tray) || !st.cols) return null;
-    const ids = new Set(sector.cards.map(c => c.id)), seen = new Set();
-    const clean = list => (list || []).filter(id => ids.has(id) && !seen.has(id) && seen.add(id));
-    st.tray = clean(st.tray);
-    ['actor', 'activity', 'right'].forEach(k => { st.cols[k] = clean(st.cols[k]); });
-    sector.cards.forEach(c => { if (!seen.has(c.id)) st.tray.push(c.id); });
-    st.rels = (st.rels || []).filter(r => ids.has(r.from) && ids.has(r.to));
-    st.marks = st.marks || {}; st.verified = st.verified || {};
-    st.part = st.part === 2 ? 2 : 1;
-    return st;
+    if (!st || st.version !== 1 || !st.items || !st.cols) return null;
+    const out = emInitial();
+    out.seq = Math.max(1, Math.floor(+st.seq) || 1);
+    Object.values(st.items).forEach(it => {
+      if (!it || typeof it.id !== 'string' || !emColDef(it.col)) return;
+      out.items[it.id] = { id: it.id, col: it.col, label: String(it.label || '').slice(0, EM_LABEL_MAX) };
+    });
+    EM_COLS.forEach(c => {
+      const seen = new Set();
+      out.cols[c.id] = (Array.isArray(st.cols[c.id]) ? st.cols[c.id] : [])
+        .filter(id => out.items[id] && out.items[id].col === c.id && !seen.has(id) && seen.add(id));
+      Object.values(out.items).forEach(it => { if (it.col === c.id && !seen.has(it.id)) { seen.add(it.id); out.cols[c.id].push(it.id); } });
+    });
+    const pairs = new Set(), ids = new Set();
+    out.rels = (Array.isArray(st.rels) ? st.rels : []).filter(r => {
+      if (!r || !out.items[r.from] || !out.items[r.to] || EM_FLOW[out.items[r.from].col] !== out.items[r.to].col) return false;
+      const k = r.from + '>' + r.to;
+      if (pairs.has(k)) return false;
+      pairs.add(k); return true;
+    }).map(r => {
+      let id = String(r.id || '');
+      if (!id || ids.has(id)) id = 'rel' + (out.seq++);
+      ids.add(id);
+      return { id, from: r.from, to: r.to };
+    });
+    return out;
   } catch (e) { return null; }
 }
-function x2Save() {
-  try { localStorage.setItem(X2.sector.storageKey, JSON.stringify(S2)); } catch (e) { /* storage unavailable */ }
+function emSave() {
+  try { localStorage.setItem(emModelKey(MODEL.id), JSON.stringify(M)); } catch (e) { /* storage unavailable */ }
 }
-const x2PlacedCount = st => st.cols.actor.length + st.cols.activity.length + st.cols.right.length;
-function x2ColOf(id) {
-  for (const k of ['actor', 'activity', 'right']) if (S2.cols[k].includes(id)) return k;
-  return 'tray';
-}
-const x2ListOf = col => col === 'tray' ? S2.tray : S2.cols[col];
-const x2Label = id => (x2Card(id) || {}).label || '';
+const emColOf = id => (M.items[id] || {}).col;
+const emLabel = id => (M.items[id] || {}).label || '';
+const emNewId = prefix => prefix + (M.seq++);
 
-/* ---------- Relationship rules ---------- */
+/* ---------- Relationships ---------- */
 /** Can a and b be connected? Returns { ok, from, to, reason }. strict: a must be the source. */
-function x2CanRelate(a, b, strict) {
+function emCanRelate(a, b, strict) {
   if (a === b) return { ok: false, reason: 'An item cannot be connected to itself.' };
-  const ca = x2ColOf(a), cb = x2ColOf(b);
-  if (ca === 'tray' || cb === 'tray') return { ok: false, reason: 'Place both items in a category first.' };
+  const ca = emColOf(a), cb = emColOf(b);
   let from = null, to = null;
-  if (X2_FLOW[ca] === cb) { from = a; to = b; }
-  else if (!strict && X2_FLOW[cb] === ca) { from = b; to = a; }
+  if (EM_FLOW[ca] === cb) { from = a; to = b; }
+  else if (!strict && EM_FLOW[cb] === ca) { from = b; to = a; }
   if (!from) {
-    if (ca === cb) return { ok: false, reason: 'Connect items from two different categories.' };
-    if ((ca === 'actor' && cb === 'right') || (ca === 'right' && cb === 'actor')) return { ok: false, reason: 'An actor cannot be connected directly to a fine-grained right: go through an activity.' };
-    return { ok: false, reason: 'Arrows go from left to right: Actor → Activity → Fine-grained right.' };
+    if (ca === cb) return { ok: false, reason: 'Connect items from two different columns.' };
+    if ((ca === 'role' && cb === 'ent') || (ca === 'ent' && cb === 'role'))
+      return { ok: false, reason: 'A role reaches an entitlement through an application: connect the role to the application, then the application to the entitlement.' };
+    return { ok: false, reason: 'Relationships go from left to right: Role → Application → Entitlement.' };
   }
-  if (S2.rels.some(r => r.from === from && r.to === to)) return { ok: false, reason: 'These items are already connected.' };
-  // 1:1 and 1:N only: an item receives at most one connection from the previous column.
-  const taken = S2.rels.find(r => r.to === to && x2ColOf(r.from) === x2ColOf(from));
-  if (taken) return { ok: false, reason: '“' + x2Label(to) + '” is already connected to “' + x2Label(taken.from) + '”. An item can receive only one connection from the previous column (remove it first).' };
+  if (M.rels.some(r => r.from === from && r.to === to)) return { ok: false, reason: 'These items are already connected.' };
   return { ok: true, from, to };
 }
-/** Number of complete chains Actor → Activity → Fine-grained right. */
-function x2ChainCount() {
-  return S2.cols.activity.reduce((sum, act) => {
-    const ins = S2.rels.filter(r => r.to === act && x2ColOf(r.from) === 'actor').length;
-    const outs = S2.rels.filter(r => r.from === act && x2ColOf(r.to) === 'right').length;
-    return sum + ins * outs;
-  }, 0);
-}
-/** Removes relationships whose direction is no longer valid after a card moved. */
-function x2PruneRels() {
-  const before = S2.rels.length;
-  S2.rels = S2.rels.filter(r => X2_FLOW[x2ColOf(r.from)] === x2ColOf(r.to));
-  Object.keys(S2.verified).forEach(id => { if (!S2.rels.some(r => r.id === id)) delete S2.verified[id]; });
-  return before - S2.rels.length;
-}
-function x2AddRel(from, to) {
-  const id = 'rel' + (S2.seq++);
-  S2.rels.push({ id, from, to });
-  return id;
+function emAddRel(from, to) {
+  M.rels.push({ id: emNewId('rel'), from, to });
+  emSave();
+  toast('Relationship added: ' + emLabel(from) + ' → ' + emLabel(to) + '.', 'success');
 }
 
-/* ---------- Correction ---------- */
-/** Evaluates every relationship, chain by chain (see the rules in README). */
-function x2Evaluate() {
-  const sector = X2.sector;
-  const key = (a, b) => a + '>' + b;
-  const cat = id => x2Card(id).category;
-  const expAA = new Set(), expAR = new Set();
-  sector.relations.forEach(l => (cat(l.from) === 'actor' ? expAA : expAR).add(key(l.from, l.to)));
-  const aaRels = S2.rels.filter(r => x2ColOf(r.from) === 'actor');
-  const arRels = S2.rels.filter(r => x2ColOf(r.from) === 'activity');
-
-  const okAA = new Set(aaRels.filter(r => expAA.has(key(r.from, r.to))).map(r => r.id));
-  const okAR = new Set(arRels.filter(r => expAR.has(key(r.from, r.to))).map(r => r.id));
-  // Cards with identical labels: accept any card of the group, each card used once.
-  (sector.interchangeableCards || []).forEach(group => {
-    const inGroup = id => group.includes(id);
-    const used = new Set(arRels.filter(r => okAR.has(r.id) && inGroup(r.to)).map(r => r.to));
-    sector.relations.filter(l => inGroup(l.to)).forEach(l => {
-      if (arRels.some(r => okAR.has(r.id) && r.from === l.from && inGroup(r.to))) return;   // already satisfied
-      const cand = arRels.find(r => !okAR.has(r.id) && r.from === l.from && inGroup(r.to) && !used.has(r.to));
-      if (cand) { okAR.add(cand.id); used.add(cand.to); }
-    });
-  });
-
-  const keep = new Set(), cls = {}, why = {};
-  aaRels.forEach(r => { if (okAA.has(r.id)) { keep.add(r.id); cls[r.id] = 'ok'; } else { cls[r.id] = 'bad'; why[r.id] = 'Wrong actor for this activity.'; } });
-  arRels.forEach(r => {
-    if (!okAR.has(r.id)) { cls[r.id] = 'bad'; why[r.id] = 'Wrong fine-grained right for this activity.'; return; }
-    const firsts = aaRels.filter(x => x.to === r.from);
-    if (!firsts.length || firsts.some(x => okAA.has(x.id))) { keep.add(r.id); cls[r.id] = 'ok'; }
-    else { cls[r.id] = 'bad'; why[r.id] = 'Removed because the actor → activity link of this chain is wrong.'; }
-  });
-
-  const removed = S2.rels.filter(r => !keep.has(r.id));
-  const keptAA = aaRels.filter(r => keep.has(r.id));
-  const keptAR = arRels.filter(r => keep.has(r.id));
-  const fullChains = keptAA.reduce((n, a) => n + keptAR.filter(r => r.from === a.to).length, 0);
-  const marks = {};
-  ['actor', 'activity', 'right'].forEach(col => S2.cols[col].forEach(id => { marks[id] = cat(id) === col ? 'ok' : 'bad'; }));
-  const placedOk = Object.values(marks).filter(m => m === 'ok').length;
-  const placedBad = Object.values(marks).length - placedOk;
-  const complete = !S2.tray.length && !placedBad && keep.size === sector.relations.length && !removed.length;
-  return { keep, cls, why, removed, fullChains, keptAA: keptAA.length, marks, placedOk, placedBad, complete, total: sector.relations.length };
-}
-async function x2Check() {
-  if (UI2.checking || x2ChainCount() < EX2.minChains) return;
-  UI2.selected = null;
-  const res = x2Evaluate();
-  S2.marks = res.marks;
-  UI2.checking = true; UI2.evalCls = res;
-  x2Render();
-  await wait(X2_CHECK_DELAY);
-  const removedIds = new Set(res.removed.map(r => r.id));
-  S2.rels = S2.rels.filter(r => !removedIds.has(r.id));
-  S2.verified = {}; S2.rels.forEach(r => { S2.verified[r.id] = true; });
-  S2.attempts++;
-  S2.solved = res.complete;
-  UI2.checking = false; UI2.evalCls = null;
-  x2Save(); x2Render('tb:check');
-  if (res.complete) return x2ShowCompleted();
-  const remaining = res.total - res.keep.size;
-  const row = (n, label, tone) => '<li class="' + (tone || '') + '"><strong>' + n + '</strong><span>' + esc(label) + '</span></li>';
-  openDialog({
-    title: 'Correction', icon: 'listChecks', tone: res.removed.length || res.placedBad ? 'warning' : 'success', size: 'lg',
-    body: '<p>Correct connections have been kept. Incorrect ones have been removed: when the actor → activity link of a chain is wrong, the whole chain is removed.</p>' +
-      '<ul class="x2-summary">' +
-        row(res.fullChains, 'Complete chains entirely correct (Actor → Activity → Fine-grained right)', 'is-good') +
-        row(res.keptAA, 'Actor → Activity relationships kept', 'is-good') +
-        row(res.removed.length, 'Incorrect connections removed', res.removed.length ? 'is-bad' : '') +
-        row(res.placedOk, 'Items in the right category', 'is-good') +
-        row(res.placedBad, 'Items in the wrong category (red cross)', res.placedBad ? 'is-bad' : '') +
-      '</ul>' +
-      '<p class="attempts">' + icon('clock') + 'Attempt ' + S2.attempts + ' · ' + (remaining > 0 ? 'Keep going: add new relationships and check again. You can also go back to Part 1 to classify more items: your correct relationships are kept.' : 'Move the items marked with a red cross and check again.') + '</p>',
+/* ---------- Items ---------- */
+/** "+ Add …" (id omitted) or rename an item. */
+function emItemDialog(col, id) {
+  const c = emColDef(col), it = id ? M.items[id] : null;
+  return openDialog({
+    title: it ? 'Rename ' + c.single : c.add, icon: it ? 'pencil' : 'plus', size: 'sm',
+    body: '<div class="field"><label for="f-em-name">' + cap(c.single) + ' name<span class="req" aria-hidden="true">*</span></label>' +
+      '<input class="input" id="f-em-name" data-field="emname" type="text" maxlength="' + EM_LABEL_MAX + '" autocomplete="off" placeholder="' + esc(c.placeholder) + '"' +
+      ' value="' + esc(it ? it.label : '') + '" required aria-required="true" aria-describedby="err-emname">' + errorSlot('emname') + '</div>',
+    onMount(root) {
+      const i = $('#f-em-name', root);
+      i.addEventListener('input', () => setError(root, 'emname', ''));
+      setTimeout(() => { i.focus(); i.select(); }, 0);
+    },
     actions: [
-      { label: 'Back to Part 1', value: 'part1', icon: 'arrowLeft', left: true },
-      { label: 'Continue', variant: 'primary', submit: true, icon: 'arrowRight' }
-    ]
-  }).then(v => { if (v === 'part1') x2SetPart(1); });
-}
-async function x2ShowCompleted() {
-  const v = await openDialog({
-    title: 'Exercise completed!', icon: 'trophy', tone: 'success',
-    body: '<p>Congratulations! You have built the complete authorization model for the ' + esc(X2.sector.label) + ' sector: every item is in the right category and every relationship is correct.</p>' +
-      '<div class="stats">' +
-        '<div class="stat"><strong>' + S2.rels.length + '</strong><span>Correct relationships</span></div>' +
-        '<div class="stat"><strong>' + x2ChainCount() + '</strong><span>Complete chains</span></div>' +
-        '<div class="stat"><strong>' + S2.attempts + '</strong><span>Attempt' + (S2.attempts > 1 ? 's' : '') + '</span></div>' +
-      '</div>',
-    actions: [
-      { label: 'Review exercise', value: 'review', icon: 'eye' },
-      { label: 'Back to home', value: 'home', variant: 'primary', submit: true, icon: 'arrowLeft' }
+      { label: 'Cancel', value: null },
+      { label: it ? 'Save' : 'Add ' + c.single, variant: 'primary', submit: true, icon: it ? 'check' : 'plus', onClick(root) {
+        const input = $('#f-em-name', root), name = input.value.trim().replace(/\s+/g, ' ');
+        if (!name) { setError(root, 'emname', 'Please enter the name of the ' + c.single + '.'); input.focus(); return false; }
+        if (!emActive()) return;
+        if (it) {
+          if (!M.items[it.id]) return;
+          it.label = name;
+          emSave(); emRender();
+          toast(cap(c.single) + ' renamed to “' + name + '”.', 'success');
+        } else {
+          const nid = emNewId(col);
+          M.items[nid] = { id: nid, col, label: name };
+          M.cols[col].push(nid);
+          emSave(); emRender();
+          const el = emCardEl(nid);
+          if (el) { el.classList.add('just-dropped'); el.scrollIntoView({ block: 'nearest' }); }
+          toast(cap(c.single) + ' “' + name + '” added.', 'success');
+        }
+      } }
     ]
   });
-  if (v === 'home') location.hash = '#/';
 }
-
-/* ---------- Sector selection ---------- */
-function x2RenderSectors() {
-  X2 = null;
-  document.title = EX2.title + ' · Cyber AcaDimy';
-  showAppbarLogo();
-  main.innerHTML =
-    '<div class="exercise">' +
-      '<section class="instruction" aria-labelledby="ins-title"><div class="instruction-inner">' +
-        '<span class="instruction-icon">' + icon(exerciseIcon('exercise-2')) + '</span>' +
-        '<div class="instruction-text"><p class="instruction-eyebrow">' + esc(EX2.title) + '</p>' +
-          '<h1 id="ins-title">Choose a sector</h1><p>Each sector has its own actors, activities and fine-grained rights. Choose the organization you want to work on.</p></div>' +
-      '</div></section>' +
-      '<div class="home">' +
-        '<div class="exercise-grid sector-grid">' + EX2.sectors.map(sc => {
-          const st = sc.available ? x2Load(sc) : null;
-          const status = !sc.available ? '<span class="tag tag--soon">' + icon('clock') + 'Coming soon</span>'
-            : st && st.solved ? '<span class="tag tag--done">' + icon('circleCheck') + 'Completed</span>'
-            : st && (st.rels.length || x2PlacedCount(st)) ? '<span class="tag tag--progress">' + icon('workflow') + 'In progress</span>' : '';
-          return '<article class="ex-card' + (sc.available ? '' : ' is-disabled') + '" aria-labelledby="sc-' + esc(sc.id) + '">' +
-            '<div class="ex-card-top"><span class="ex-card-icon">' + (sc.image ? '<img src="' + esc(sc.image) + '" alt="">' : icon(sc.icon || 'building')) + '</span>' +
-            '<div><p class="eyebrow">Sector</p><h2 id="sc-' + esc(sc.id) + '">' + esc(sc.label) + '</h2></div></div>' +
-            '<p class="desc">' + esc(sc.description || '') + '</p>' +
-            (status ? '<div class="ex-card-meta">' + status + '</div>' : '') +
-            '<div class="ex-card-actions">' + (sc.available
-              ? '<a class="btn btn--primary" href="#/exercise-2/' + esc(sc.id) + '" data-key="sector-' + esc(sc.id) + '">Start exercise' + icon('arrowRight') + '</a>'
-              : '<button class="btn btn--secondary" type="button" disabled aria-disabled="true">' + icon('clock') + 'Coming soon</button>') +
-            '</div></article>';
-        }).join('') + '</div>' +
-        '<a class="btn btn--secondary x2-sector-back" href="#/" data-key="sector-home">' + icon('arrowLeft') + 'Back to home</a>' +
-      '</div>' +
-    '</div>';
+async function emDeleteItem(id) {
+  const it = M.items[id];
+  if (!it) return;
+  const c = emColDef(it.col);
+  const n = M.rels.filter(r => r.from === id || r.to === id).length;
+  const ok = await confirmDialog('Delete ' + cap(c.single) + '?', 'Are you sure you want to delete "<strong>' + esc(it.label) + '</strong>"?' +
+    (n ? ' Its ' + n + ' relationship' + (n > 1 ? 's' : '') + ' will also be deleted.' : '') + ' This cannot be undone.', 'Delete', 'danger');
+  if (!ok || !emActive() || M.items[id] !== it) return;
+  const list = M.cols[it.col], i = list.indexOf(id);
+  list.splice(i, 1);
+  delete M.items[id];
+  M.rels = M.rels.filter(r => r.from !== id && r.to !== id);
+  if (UI3.selected === id) UI3.selected = null;
+  emSave();
+  const next = list[i] || list[i - 1];
+  emRender(next ? 'em-card:' + next : 'em-add:' + it.col);
+  toast(cap(c.single) + ' “' + it.label + '” deleted.');
 }
-
-/* ---------- Exercise page ----------
-   Two successive parts on the SAME fixed table:
-   Part 1 – classify the items (drag & drop only, no relationships);
-   Part 2 – create the relationships (classification locked). */
-const X2_MIN_PER_COL = 3;
-// At least 3 items PLACED in each column: Part 1 "Check answer" becomes available.
-const x2PartReady = () => x2Cats().every(k => S2.cols[k.id].length >= X2_MIN_PER_COL);
-/* Per column: items checked as correctly placed / incorrectly placed / not checked yet.
-   A mark is removed when an item changes column, so it must be checked again. */
-function x2ColCounts() {
-  return x2Cats().map(k => {
-    const list = S2.cols[k.id];
-    const ok = list.filter(id => S2.marks[id] === 'ok').length, bad = list.filter(id => S2.marks[id] === 'bad').length;
-    return { k, n: list.length, ok, bad, todo: list.length - ok - bad };
-  });
+/** Moves an item to position `index` of its own column (never to another column). */
+function emMove(id, index) {
+  const list = M.cols[emColOf(id)], from = list ? list.indexOf(id) : -1;
+  if (from < 0) return false;
+  index = clamp(index, 0, list.length - 1);
+  if (index === from) return false;
+  list.splice(from, 1);
+  list.splice(index, 0, id);
+  emSave();
+  return true;
 }
-// At least 3 items CORRECTLY placed (after "Check answer") in each column: Part 2 is unlocked.
-const x2Part1Passed = () => x2ColCounts().every(c => c.ok >= X2_MIN_PER_COL);
-const x2Part1Checked = () => x2ColCounts().some(c => c.ok || c.bad);
-/** Part 1 "Check answer": each placed item is checked individually (never moved automatically). */
-function x2CheckPart1() {
-  if (!x2PartReady() || S2.part === 2) return;
-  const marks = {};
-  x2Cats().forEach(k => S2.cols[k.id].forEach(id => { marks[id] = x2Card(id).category === k.id ? 'ok' : 'bad'; }));
-  S2.marks = marks;
-  S2.p1Attempts = (S2.p1Attempts || 0) + 1;
-  x2Save();
-  x2Render(x2Part1Passed() ? 'tb:to-part2' : 'tb:p1check');
-  const counts = x2ColCounts(), passed = x2Part1Passed(), anyBad = counts.some(c => c.bad);
-  const short = { actor: 'Who performs this activity in my organization', activity: 'Activities in my organization', right: 'Fine-grained rights' };
-  openDialog({
-    title: passed ? 'You can continue to Part 2' : 'Some items are not correctly classified',
-    icon: passed ? 'circleCheck' : 'alert', tone: passed ? 'success' : 'warning', size: 'lg',
-    body: '<p>' + (passed
-        ? 'You have at least 3 correctly classified items in each category. You can continue to Part 2.' +
-          (anyBad ? ' Some items are still in the wrong column: they are marked “Incorrect category”.' : '')
-        : 'Some items are not correctly classified. You need at least 3 correctly classified items in each column to continue to Part 2.') + '</p>' +
-      '<ul class="x2-summary">' + counts.map(c =>
-        '<li class="' + (c.ok >= X2_MIN_PER_COL ? 'is-good' : 'is-bad') + '"><strong>' + c.ok + '</strong><span><b>' + esc(short[c.k.id]) + '</b> – correctly classified' +
-        (c.bad ? ' · ' + c.bad + ' incorrect' : '') + (c.ok >= X2_MIN_PER_COL ? '' : ' · at least ' + X2_MIN_PER_COL + ' needed') + '</span></li>').join('') + '</ul>' +
-      (anyBad ? '<p class="attempts">' + icon('info') + 'Items marked “Incorrect category” are not in the appropriate column: drag them to another column, then check again.</p>' : ''),
-    actions: passed
-      ? [{ label: 'Stay in Part 1', value: 'stay' }, { label: 'Continue to Part 2', value: 'next', variant: 'primary', submit: true, icon: 'arrowRight' }]
-      : [{ label: 'Fix my classification', value: 'stay', variant: 'primary', submit: true }]
-  }).then(v => { if (v === 'next') x2SetPart(2); });
-}
-function x2Mount(sector) {
-  const byId = {};
-  sector.cards.forEach(c => { byId[c.id] = c; });
-  X2 = { sector, byId };
-  S2 = x2Load(sector) || x2Initial(sector);
-  if (S2.part === 2 && !x2Part1Passed()) S2.part = 1;
-  UI2.selected = null; UI2.checking = false; UI2.evalCls = null;
-  document.title = EX2.title + ' – ' + sector.label + ' · Cyber AcaDimy';
-  showAppbarLogo();
-  main.innerHTML =
-    '<div class="exercise exercise--x2" id="x2-root">' +
-      '<section class="instruction" aria-labelledby="ins-title"><div class="instruction-inner" id="x2-banner"></div></section>' +
-      '<div class="x2-layout">' +
-        '<div class="toolbar" id="toolbar"></div>' +
-        '<div id="notices" aria-live="polite"></div>' +
-        '<section class="x2-tray" id="x2-tray" aria-labelledby="x2-tray-title"></section>' +
-        '<div class="x2-board" id="x2-board">' +
-          '<div class="x2-table" id="x2-cols"></div>' +
-          '<svg class="x2-rels" aria-hidden="true"><defs>' + x2Markers() + '</defs><g id="x2-rel-paths"></g></svg>' +
-          '<svg class="x2-rels x2-rels--top" aria-hidden="true"><g id="x2-rel-top"></g><g id="x2-link-layer"></g></svg>' +
-          '<div id="x2-badges"></div>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-  X2.root = $('#x2-root'); X2.board = $('#x2-board'); X2.cols = $('#x2-cols'); X2.svgs = $$('svg.x2-rels', X2.board);
-  X2.rels = $('#x2-rel-paths'); X2.relsTop = $('#x2-rel-top'); X2.link = $('#x2-link-layer'); X2.badges = $('#x2-badges');
-  x2Bind();
-  x2Render();
-  watchWorkspace(); fitWorkspace(); x2DrawRels();
-}
-function x2Markers() {
-  return [['def', '#6b5bb5'], ['verified', '#1f9d55'], ['sel', '#5221b5'], ['ok', '#16a34a'], ['bad', '#dc2626'], ['link', '#5221b5']].map(([k, c]) =>
-    '<marker id="x2-arrow-' + k + '" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">' +
-    '<path d="M1 1 L11 6 L1 11 Z" fill="' + c + '"/></marker>').join('');
-}
-function x2SetPart(part) {
-  if (part === 2 && !x2Part1Passed()) return;
-  S2.part = part; UI2.selected = null;
-  x2Save(); x2Render(part === 2 ? 'tb:check' : 'tb:to-part2');
-  window.scrollTo(0, 0);
-}
-
-/* ---------- Rendering ---------- */
-function x2Render(focusKey) {
-  if (!X2 || !X2.root || !X2.root.isConnected) return;
-  const active = document.activeElement;
-  const key = focusKey || (active && active.dataset ? active.dataset.key : null);
-  X2.root.classList.toggle('x2-part1', S2.part !== 2);
-  X2.root.classList.toggle('x2-part2', S2.part === 2);
-  x2RenderBanner(); x2RenderToolbar(); x2RenderNotices(); x2RenderTray(); x2RenderCols();
-  fitWorkspace(); x2DrawRels();
-  if (key && !dlg.open) { const el = document.querySelector('[data-key="' + key + '"]'); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
-}
-function x2RenderBanner() {
-  const p2 = S2.part === 2, ready = x2Part1Passed();
-  const sector = X2.sector;
-  const steps = p2 ? '<ol class="x2-steps" aria-label="How to create a relationship">' +
-      '<li><span>1</span>Grab the round handle on the right of an item</li>' +
-      '<li><span>2</span>Hold and drag the connection</li>' +
-      '<li><span>3</span>Drop it on an item of the next column</li></ol>' : '';
-  const collapsed = x2BannerCollapsed();
-  $('#x2-banner').closest('.instruction').classList.toggle('is-collapsed', collapsed);
-  X2.root.classList.toggle('x2-banner-collapsed', collapsed);
-  $('#x2-banner').innerHTML =
-    '<span class="instruction-icon">' + icon(exerciseIcon('exercise-2')) + '</span>' +
-    '<div class="instruction-text"><p class="instruction-eyebrow">' + esc(EX2.title) + '</p>' +
-      '<div class="instruction-titlebar"><h1 id="ins-title">' + (p2 ? 'Part 2 — Create the relationships' : 'Part 1 — Classify the items') + '</h1>' +
-        '<button type="button" class="instruction-toggle" data-x2="toggle-banner" data-key="x2-toggle-banner" aria-expanded="' + !collapsed + '" aria-controls="x2-ins-body">' +
-          icon('chevronDown', collapsed ? '' : 'is-up') + (collapsed ? 'Show instructions' : 'Hide instructions') + '</button></div>' +
-      '<div class="instruction-body" id="x2-ins-body"' + (collapsed ? ' hidden' : '') + '>' +
-      '<p>' + esc(p2 ? EX2.instructionPart2 : EX2.instructionPart1) + '</p>' + steps +
-      '<span class="instruction-sector">' + (sector.image ? '<img src="' + esc(sector.image) + '" alt="">' : icon(sector.icon || 'building')) + 'Sector: ' + esc(sector.label) +
-        '<a href="#/exercise-2" data-key="x2-change-sector">Change sector</a></span></div></div>' +
-    '<nav class="part-tabs" aria-label="Parts of Exercise 2">' +
-      '<button type="button" class="part-tab' + (p2 ? '' : ' is-current') + '" data-x2="part1" data-key="x2-tab1"' + (p2 ? '' : ' aria-current="step"') + '>' +
-        '<span class="part-tab-state">' + icon('layers') + (ready ? '<span class="part-tab-done" title="Checked">' + icon('check') + '</span>' : '') + '</span><span><span class="part-tab-label">Part 1</span>Classify the items</span></button>' +
-      '<button type="button" class="part-tab' + (p2 ? ' is-current' : '') + '" data-x2="part2" data-key="x2-tab2"' + (p2 ? ' aria-current="step"' : '') + (ready ? '' : ' disabled title="Check Part 1 first: at least 3 correctly classified items are needed in each column"') + '>' +
-        '<span class="part-tab-state">' + icon('link') + (S2.solved ? '<span class="part-tab-done" title="Checked">' + icon('check') + '</span>' : '') + '</span><span><span class="part-tab-label">Part 2</span>Create the relationships</span></button>' +
-    '</nav>';
-}
-/* Folded instruction banner: remembered in the browser (gives more room to the items). */
-const X2_BANNER_KEY = 'cyberAcademy.iga.exercise2.bannerCollapsed';
-function x2BannerCollapsed() { try { return localStorage.getItem(X2_BANNER_KEY) === '1'; } catch (e) { return false; } }
-function x2ToggleBanner() {
-  try { localStorage.setItem(X2_BANNER_KEY, x2BannerCollapsed() ? '0' : '1'); } catch (e) { /* ignore */ }
-  x2RenderBanner(); fitWorkspace(); x2DrawRels();
-  const b = $('[data-key="x2-toggle-banner"]'); if (b) b.focus();
-}
-function x2ColProgress() {
-  return x2Cats().map(k => ({ k, n: S2.cols[k.id].length, ok: S2.cols[k.id].length >= X2_MIN_PER_COL }));
-}
-function x2RenderToolbar() {
-  const p2 = S2.part === 2;
-  const left = S2.tray.length;
-  if (!p2) {
-    const prog = x2ColProgress(), ready = prog.every(x => x.ok), passed = x2Part1Passed();
-    const short = { actor: 'Who', activity: 'Activities', right: 'Rights' };
-    $('#toolbar').innerHTML = toolbarHTML({
-      counterHTML: null,
-      extraHTML:
-        '<button class="btn btn--ghost btn--sm" type="button" data-x2="help" data-key="x2-help">' + icon('lightbulb') + 'How it works</button>',
-      rightHTML:
-        '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset exercise</button>' +
-        '<div class="check-wrap">' +
-          (ready ? '' : '<span class="check-hint" id="x2-p1-hint">Place at least 3 items in each column to check your answer</span>') +
-          '<button class="btn btn--' + (passed ? 'secondary' : 'primary') + '" type="button" data-x2="p1check" data-key="tb:p1check"' + (ready ? '' : ' disabled aria-describedby="x2-p1-hint"') + '>' + icon('circleCheck') + 'Check answer</button>' +
-          '<button class="btn btn--primary" type="button" data-x2="to-part2" data-key="tb:to-part2"' + (passed ? '' : ' disabled title="At least 3 correctly classified items are needed in each column (Check answer)"') + '>Continue to Part 2' + icon('arrowRight') + '</button>' +
-        '</div>'
-    });
-    return;
-  }
-  const chains = x2ChainCount(), min = EX2.minChains;
-  const enabled = chains >= min;
-  $('#toolbar').innerHTML = toolbarHTML({
-    counterIcon: 'link',
-    counterTitle: 'Complete relationships Who → Activity → Fine-grained right',
-    counterHTML: '<strong>' + chains + '</strong> complete relationship' + (chains > 1 ? 's' : ''),
-    extraHTML: '<button class="btn btn--ghost btn--sm" type="button" data-x2="help" data-key="x2-help">' + icon('lightbulb') + 'How it works</button>' +
-      '<button class="btn btn--ghost btn--sm" type="button" data-x2="arrange" data-key="x2-tidy" title="Reorder the items in each column to limit crossing arrows (columns and relationships are kept)"' + (UI2.checking ? ' disabled' : '') + '>' + icon('sparkles') + 'Tidy up</button>',
-    rightHTML:
-      '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset"' + (UI2.checking ? ' disabled' : '') + '>' + icon('rotate') + 'Reset exercise</button>' +
-      '<button class="btn btn--secondary" type="button" data-x2="part1" data-key="tb:part1"' + (UI2.checking ? ' disabled' : '') + '>' + icon('arrowLeft') + 'Back to Part 1</button>' +
-      '<div class="check-wrap">' +
-        (enabled ? '' : '<span class="check-hint" id="check-hint">Create at least ' + min + ' complete relationships to check your answer (' + Math.min(chains, min) + '/' + min + ')</span>') +
-        '<button class="btn btn--primary" type="button" data-act="check" data-key="tb:check"' + (enabled && !UI2.checking ? '' : ' disabled') + (enabled ? '' : ' aria-describedby="check-hint"') + '>' + icon('circleCheck') + 'Check answer</button>' +
-      '</div>'
-  });
-}
-function x2RenderNotices() {
-  const box = $('#notices');
-  const bad = Object.values(S2.marks).some(m => m === 'bad');
-  let html = '';
-  if (UI2.checking) {
-    html = '<div class="notice notice--warning" role="status">' + icon('listChecks') + '<p><strong>Checking your answer…</strong> Correct connections are shown in green; connections in red will be removed.</p></div>';
-  } else if (S2.part === 2 && UI2.selected) {
-    const c = x2Card(UI2.selected);
-    html = '<div class="notice notice--correction" role="status">' + icon('link') + '<p><strong>' + esc(c.label) + '</strong> is selected. Click an item highlighted in green to connect it, or press <kbd>Esc</kbd> to cancel.</p>' +
-      '<button class="btn btn--secondary btn--sm" type="button" data-x2="deselect" data-key="x2-deselect">Cancel</button></div>';
-  } else if (S2.solved) {
-    html = '<div class="notice notice--success" role="status">' + icon('trophy') + '<p><strong>Well done!</strong> Your authorization model for the ' + esc(X2.sector.label) + ' sector is complete and correct.</p></div>';
-  } else if (S2.part !== 2 && S2.rels.length && x2Part1Passed()) {
-    const n = S2.rels.length;
-    html = '<div class="notice notice--success" role="status">' + icon('link') + '<p><strong>Your ' + n + ' relationship' + (n > 1 ? 's are' : ' is') + ' kept.</strong> ' +
-      (x2RowsModel() ? 'Correct relationships stay listed as rows and their items are locked. Classify new items in the “Other items” area, or drop an item in an empty cell of a partial relationship to complete it. ' : 'They are shown in grey and are not affected by your changes here. ') +
-      'Continue to Part 2 to complete and check them.</p>' +
-      '<button class="btn btn--primary btn--sm" type="button" data-x2="to-part2" data-key="nt:part2">Back to Part 2' + icon('arrowRight') + '</button></div>';
-  } else if (S2.part !== 2 && x2Part1Checked()) {
-    const counts = x2ColCounts(), anyBad = counts.some(c => c.bad), anyTodo = counts.some(c => c.todo);
-    const lacking = counts.filter(c => c.ok < X2_MIN_PER_COL).map(c => ({ actor: 'Who', activity: 'Activities', right: 'Fine-grained rights' })[c.k.id]);
-    html = x2Part1Passed()
-      ? '<div class="notice notice--success" role="status">' + icon('circleCheck') + '<p><strong>You have at least 3 correctly classified items in each category. You can continue to Part 2.</strong>' +
-          (anyBad ? ' Items marked “Incorrect category” are still in the wrong column.' : '') + '</p>' +
-          '<button class="btn btn--primary btn--sm" type="button" data-x2="to-part2" data-key="nt:part2">Continue to Part 2' + icon('arrowRight') + '</button></div>'
-      : '<div class="notice notice--warning" role="status">' + icon('alert') + '<p><strong>Some items are not correctly classified. You need at least 3 correctly classified items in each column to continue to Part 2.</strong> ' +
-          'Not enough yet in: ' + esc(lacking.join(', ')) + '.' + (anyTodo ? ' Check your answer again after your changes.' : '') + '</p></div>';
-  } else if (bad) {
-    html = '<div class="notice notice--warning" role="status">' + icon('alert') + '<p><strong>Some items are in the wrong column</strong> (red cross). ' +
-      (S2.part === 2 ? 'Go back to Part 1 to move them, then complete your relationships and check again.' : 'Move them to the right column, then continue to Part 2.') + '</p>' +
-      (S2.part === 2 ? '<button class="btn btn--secondary btn--sm" type="button" data-x2="part1" data-key="nt:part1">' + icon('arrowLeft') + 'Back to Part 1</button>' : '') + '</div>';
-  }
-  box.innerHTML = html;
-}
-function x2CardHTML(id, where) {
-  const c = x2Card(id);
-  const parts = c.label.split(' – ');
-  const text = parts.length > 1 ? '<span class="x2-card-app">' + esc(parts[0]) + '</span>' + esc(parts.slice(1).join(' – ')) : esc(c.label);
-  const mark = where !== 'tray' ? S2.marks[id] : null;
-  const p2 = S2.part === 2, sel = p2 ? UI2.selected : null;
-  let cls = 'x2-card' + (where === 'tray' ? ' x2-card--chip' : '');
-  if (mark) cls += ' mark-' + mark;
-  if (sel && where !== 'tray') {
-    if (id === sel) cls += ' is-selected';
-    else if (x2CanRelate(sel, id).ok) cls += ' is-compatible';
-    else if (S2.rels.some(r => (r.from === sel && r.to === id) || (r.to === sel && r.from === id))) cls += ' is-linked';
-    else cls += ' is-dim';
-  }
-  const nRels = S2.rels.filter(r => r.from === id || r.to === id).length;
-  const catTitle = where === 'tray' ? 'not classified yet' : 'in ' + x2Cats().find(k => k.id === where).short;
-  const aria = c.label + ', ' + catTitle + (nRels ? ', ' + nRels + ' relationship' + (nRels > 1 ? 's' : '') : '') +
-    (mark === 'ok' ? ', correctly classified' : mark === 'bad' ? ', incorrect category: this item is not in the appropriate category' : '') + (id === sel ? ', selected' : '');
-  const port = p2 && (where === 'actor' || where === 'activity') && !UI2.checking
-    ? '<button type="button" class="x2-port" data-x2-port="' + esc(id) + '" tabindex="-1" aria-hidden="true" title="Hold and drag onto an item of the next column to create a relationship">' + icon('plus') + '</button>' : '';
-  return '<div class="' + cls + '" data-card="' + esc(id) + '" data-key="card:' + esc(id) + '" tabindex="0" role="button"' + (p2 ? ' aria-pressed="' + (id === sel) + '"' : '') + ' aria-label="' + esc(aria) + '">' +
-    text + (mark === 'bad' ? '<span class="x2-card-flag">Incorrect category</span>' : '') +
-    (mark ? '<span class="x2-mark x2-mark--' + mark + '" title="' + (mark === 'ok' ? 'Correctly classified' : 'This item is not in the appropriate category.') + '">' + icon(mark === 'ok' ? 'check' : 'x') + '</span>' : '') + port + '</div>';
-}
-function x2RenderTray() {
-  const tray = $('#x2-tray');
-  tray.hidden = S2.part === 2;
-  if (tray.hidden) return;
-  const n = S2.tray.length;
-  tray.innerHTML =
-    '<div class="x2-tray-head"><h2 id="x2-tray-title">' + icon('layers') + 'Items to classify<span class="count">' + n + '</span></h2>' +
-      '<p>' + (n ? 'Drag each item into the appropriate column of the table below.' : '') + '</p></div>' +
-    '<div class="x2-tray-list" id="x2-tray-list" data-drop="tray">' +
-      (n ? S2.tray.map(id => x2CardHTML(id, 'tray')).join('')
-         : '<p class="x2-tray-empty">' + icon('circleCheck') + 'All items are classified. You can drag an item back here at any time.</p>') +
-    '</div>';
-}
-/* After a Part 2 check: the correct (kept) relationships are listed as rows
-   Who | Activity | Fine-grained right. An item linked to several items spans
-   their rows (merged cell); a partial relationship gets an empty cell to
-   complete. Items not in a correct relationship stay below the rows. */
-function x2RowsModel() {
-  const V = S2.rels.filter(r => S2.verified[r.id]);
-  if (!V.length) return null;   // rows appear after the first Part 2 check, in both parts
-  const P = S2.rels.filter(r => !S2.verified[r.id]);   // relations not checked yet
-  const order = col => { const m = {}; S2.cols[col].forEach((id, i) => { m[id] = i; }); return m; };
-  const oAct = order('activity'), oRight = order('right');
-  const rightsOf = (act, list) => list.filter(r => r.from === act && x2ColOf(r.to) === 'right').map(r => r.to).sort((a, b) => oRight[a] - oRight[b]);
-  const groups = [], used = new Set();
-  S2.cols.actor.forEach(actor => {
-    const acts = V.filter(r => r.from === actor && x2ColOf(r.to) === 'activity').map(r => r.to).sort((a, b) => oAct[a] - oAct[b]);
-    if (acts.length) { groups.push({ actor, acts }); acts.forEach(a => used.add(a)); }
-  });
-  // correct activity -> right chains whose activity has no correct actor yet
-  S2.cols.activity.forEach(act => { if (!used.has(act) && rightsOf(act, V).length) groups.push({ actor: null, acts: [act] }); });
-  const inRows = new Set(), pending = new Set();
-  groups.forEach(g => { if (g.actor) inRows.add(g.actor); g.acts.forEach(a => { inRows.add(a); rightsOf(a, V).forEach(r => inRows.add(r)); }); });
-  let row = 2;   // row 1 = column headers
-  const cells = [];
-  groups.forEach(g => {
-    const start = row;
-    g.acts.forEach(act => {
-      let rights = rightsOf(act, V);
-      if (!rights.length) {   // partial row: a right added since the check fills it ("to check")
-        rights = rightsOf(act, P).filter(r => !inRows.has(r));
-        rights.forEach(r => { inRows.add(r); pending.add(r); });
-      }
-      const span = Math.max(1, rights.length);
-      cells.push({ col: 'activity', id: act, row, span });
-      if (rights.length) rights.forEach((rt, i) => cells.push({ col: 'right', id: rt, row: row + i, span: 1, pending: pending.has(rt) }));
-      else cells.push({ col: 'right', id: null, row, span: 1, anchor: act });
-      row += span;
-    });
-    let actor = g.actor;
-    if (!actor) {   // partial row: an actor added since the check fills it ("to check")
-      const pa = P.find(r => r.to === g.acts[0] && x2ColOf(r.from) === 'actor' && !inRows.has(r.from));
-      if (pa) { actor = pa.from; inRows.add(actor); pending.add(actor); }
-    }
-    cells.push({ col: 'actor', id: actor, row: start, span: row - start, pending: pending.has(actor), anchor: g.acts[0] });
-  });
-  return { cells, inRows, pending, lastRow: row, chains: groups.length };
-}
-/** Items shown in the rows of correct relationships (locked in Part 1). */
-function x2InRows(id) { const m = x2RowsModel(); return !!(m && m.inRows.has(id)); }
-function x2RenderRows(model) {
-  const colNum = { actor: 1, activity: 2, right: 3 };
-  const empty = { actor: 'Actor to complete', activity: 'Activity to complete', right: 'Fine-grained right to complete' };
-  const rest = x2Cats().map(k => ({ k, list: S2.cols[k.id].filter(id => !model.inRows.has(id)) }));
-  X2.cols.classList.add('x2-table--rows');
-  X2.cols.innerHTML =
-    x2Cats().map(k => '<section class="x2-col x2-col--' + k.id + ' x2-rows-head" style="grid-column:' + colNum[k.id] + ';grid-row:1">' +
-      '<header class="x2-col-head"><h2 id="x2-col-' + k.id + '">' + esc(k.title) + '</h2>' +
-      (k.id === 'actor' ? '<span class="x2-col-count is-ok">' + icon('check') + 'Correct relationships, one per row</span>' : '<span class="x2-col-count">&nbsp;</span>') + '</header></section>').join('') +
-    model.cells.map(c => '<div class="x2-col x2-col--' + c.col + ' x2-cell' + (c.pending ? ' is-pending' : '') + '" role="cell" style="grid-column:' + colNum[c.col] + ';grid-row:' + c.row + ' / span ' + c.span + '"' +
-      (!c.id ? ' data-fill="' + c.col + '" data-anchor="' + esc(c.anchor) + '"' : '') + '>' +
-      (c.id ? x2CardHTML(c.id, c.col) + (c.pending ? '<span class="x2-pending-tag">To check</span>' : '')
-            : '<p class="x2-cell-empty">' + icon('plus') + esc(empty[c.col]) + (S2.part !== 2 ? '<span>Drop an item here</span>' : '') + '</p>') + '</div>').join('') +
-    rest.map(r => '<section class="x2-col x2-col--' + r.k.id + ' x2-rows-rest" data-col="' + r.k.id + '" style="grid-column:' + colNum[r.k.id] + ';grid-row:' + model.lastRow + '">' +
-      '<p class="x2-rows-rest-title">' + (r.k.id === 'actor' ? 'Other items – not yet in a correct relationship' : '&nbsp;') + '</p>' +
-      '<div class="x2-col-list" data-drop="' + r.k.id + '">' + (r.list.length ? r.list.map(id => x2CardHTML(id, r.k.id)).join('')
-        : (S2.part !== 2 ? '<p class="x2-col-empty">Drop items here</p>' : '')) + '</div></section>').join('');
-}
-function x2RenderCols() {
-  const p2 = S2.part === 2;
-  const model = x2RowsModel();
-  if (model) return x2RenderRows(model);   // kept in Part 1 too (see x2RowsModel)
-  X2.cols.classList.remove('x2-table--rows');
-  X2.cols.innerHTML = x2Cats().map(k => {
-    const list = S2.cols[k.id], ok = list.length >= X2_MIN_PER_COL;
-    return '<section class="x2-col x2-col--' + k.id + '" data-col="' + k.id + '" aria-labelledby="x2-col-' + k.id + '">' +
-      '<header class="x2-col-head"><h2 id="x2-col-' + k.id + '">' + esc(k.title) + '</h2>' +
-        (!p2 && x2Part1Checked() ? (() => {
-          const c = x2ColCounts().find(x => x.k.id === k.id);
-          return '<span class="x2-col-count' + (c.ok >= X2_MIN_PER_COL ? ' is-ok' : ' is-low') + '">' + icon(c.ok >= X2_MIN_PER_COL ? 'check' : 'alert') + c.ok + ' correct' +
-            (c.bad ? ' · ' + c.bad + ' incorrect' : '') + (c.todo ? ' · ' + c.todo + ' to check' : '') + '</span>';
-        })() :
-        '<span class="x2-col-count' + (!p2 && ok ? ' is-ok' : '') + '">' + list.length + ' item' + (list.length > 1 ? 's' : '') +
-          (!p2 ? ' · ' + (ok ? icon('check') + 'min. 3 reached' : 'min. 3') : '') + '</span>') + '</header>' +
-      '<div class="x2-col-list" data-drop="' + k.id + '">' +
-        (list.length ? list.map(id => x2CardHTML(id, k.id)).join('') : '<p class="x2-col-empty">' + (p2 ? 'No item' : 'Drop items here') + '</p>') +
-      '</div></section>';
-  }).join('');
-}
-/* Position of an element in the board's scrollable content (px). */
-function x2BoardRect(el) {
-  const br = X2.board.getBoundingClientRect(), r = el.getBoundingClientRect();
-  return { x: r.left - br.left + X2.board.scrollLeft, y: r.top - br.top + X2.board.scrollTop, w: r.width, h: r.height };
-}
-function x2BoardPoint(ev) {
-  const br = X2.board.getBoundingClientRect();
-  return { x: ev.clientX - br.left + X2.board.scrollLeft, y: ev.clientY - br.top + X2.board.scrollTop };
-}
-function x2CardEl(id) { return X2.cols.querySelector('[data-card="' + id + '"]'); }
-function x2RelPath(x1, y1, x2, y2) {
-  const dx = Math.max(30, (x2 - x1) / 2);
-  return 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2;
-}
-function x2DrawRels() {
-  if (!X2 || !X2.rels || !X2.root.isConnected) return;
-  X2.svgs.forEach(svg => { svg.setAttribute('width', X2.board.scrollWidth); svg.setAttribute('height', X2.board.scrollHeight); });
-  const sel = UI2.selected, ev = UI2.evalCls;
-  let paths = '', top = '', badges = '';
-  const p1 = S2.part !== 2;
-  S2.rels.forEach(r => {
-    const a = x2CardEl(r.from), b = x2CardEl(r.to);
-    if (!a || !b) return;
-    const ra = x2BoardRect(a), rb = x2BoardRect(b);
-    const x1 = ra.x + ra.w + 10, y1 = ra.y + ra.h / 2, x2 = rb.x - 3, y2 = rb.y + rb.h / 2;
-    const d = x2RelPath(x1, y1, x2, y2);
-    let cls = 'x2-rel', mk = 'def';
-    const touches = sel && (r.from === sel || r.to === sel);
-    if (ev) { cls += ' eval-' + ev.cls[r.id]; mk = ev.cls[r.id]; }
-    else if (touches) { cls += ' is-sel'; mk = 'sel'; }
-    else {
-      if (S2.verified[r.id]) { cls += ' is-verified'; mk = 'verified'; }
-      if (sel || p1) cls += ' is-faded';
-    }
-    const label = x2Label(r.from) + ' → ' + x2Label(r.to);
-    const title = ev ? (ev.cls[r.id] === 'ok' ? 'Correct: ' : 'Incorrect: ') + label + (ev.why[r.id] ? ' – ' + ev.why[r.id] : '') : label + (S2.verified[r.id] ? ' (checked: correct)' : '');
-    const svgPath = '<path class="x2-rel-halo" d="' + d + '"/><path class="' + cls + '" d="' + d + '" marker-end="url(#x2-arrow-' + mk + ')"><title>' + esc(title) + '</title></path>';
-    // Normally behind the cards; in front of them for the selected item and during the correction.
-    if (ev || touches) top += svgPath; else paths += svgPath;
-    if (!ev && !p1) {
-      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      badges += '<button type="button" class="x2-rel-del' + (touches ? ' is-visible' : '') + '" style="left:' + mx + 'px;top:' + my + 'px" data-rel-del="' + esc(r.id) + '" data-key="rel:' + esc(r.id) + '" aria-label="Remove the relationship ' + esc(label) + '" title="Remove this relationship">' + icon('x') + '</button>';
-    }
-  });
-  X2.rels.innerHTML = paths;
-  X2.relsTop.innerHTML = top;
-  X2.badges.innerHTML = badges;
-  X2.root.classList.toggle('x2-checking', UI2.checking);
-}
-
-/* ---------- Moving cards (Part 1) ---------- */
-function x2Move(id, to, index) {
-  if (S2.part === 2) return;
-  const fromCol = x2ColOf(id);
-  const src = x2ListOf(fromCol);
-  src.splice(src.indexOf(id), 1);
-  const dst = x2ListOf(to);
-  dst.splice(index == null ? dst.length : clamp(index, 0, dst.length), 0, id);
-  let removed = 0;
-  if (fromCol !== to) {
-    delete S2.marks[id];
-    if (to === 'tray') { const n = S2.rels.length; S2.rels = S2.rels.filter(r => r.from !== id && r.to !== id); removed = n - S2.rels.length; }
-    removed += x2PruneRels();
-    S2.solved = false;
-  }
-  x2Save();
-  x2Render();
-  const el = document.querySelector('[data-card="' + id + '"]');
-  if (el) { el.classList.add('just-dropped'); el.focus({ preventScroll: true }); }
-  if (removed) toast(removed + ' relationship' + (removed > 1 ? 's' : '') + ' removed because the item changed column.');
-}
-/** Part 1: an item dropped in the empty cell of a partial relationship is
-   classified in that column and connected to the row (checked in Part 2). */
-function x2Fill(id, col, anchor) {
-  const fromCol = x2ColOf(id);
-  const from = col === 'right' ? anchor : id, to = col === 'right' ? id : anchor;
-  const prev = { list: x2ListOf(fromCol).slice(), col: S2.cols[col].slice(), marks: Object.assign({}, S2.marks), rels: S2.rels.slice() };
-  if (fromCol !== col) {
-    x2ListOf(fromCol).splice(x2ListOf(fromCol).indexOf(id), 1);
-    S2.cols[col].push(id);
-    delete S2.marks[id];
-    S2.rels = S2.rels.filter(r => r.from !== id && r.to !== id);
-  }
-  const c = x2CanRelate(from, to, true);
-  if (!c.ok) {   // undo
-    if (fromCol !== col) { const l = x2ListOf(fromCol); l.length = 0; prev.list.forEach(x => l.push(x)); S2.cols[col] = prev.col; S2.marks = prev.marks; S2.rels = prev.rels; }
-    toast(c.reason, 'error'); x2Render(); return;
-  }
-  x2AddRel(from, to);
-  S2.solved = false;
-  x2Save(); x2Render();
-  const el = document.querySelector('[data-card="' + id + '"]');
-  if (el) el.classList.add('just-dropped');
-  toast('“' + x2Label(id) + '” added to the relationship with “' + x2Label(anchor) + '”. It will be checked in Part 2.', 'success');
-}
-/** Tidy up (Part 2): reorder items to limit crossing arrows, keeping columns and relationships. */
-function x2Tidy() {
+/** Tidy up: reorders the items of each column to limit crossing arrows (relationships unchanged). */
+function emTidy() {
   const pos = list => { const m = {}; list.forEach((id, i) => { m[id] = i; }); return m; };
   const sortBy = (list, score) => list.map((id, i) => ({ id, i, s: score(id) })).sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(x => x.id);
   const bary = (id, idx, dir) => {
-    const ns = S2.rels.filter(r => dir === 'in' ? r.to === id : r.from === id).map(r => idx[dir === 'in' ? r.from : r.to]).filter(v => v != null);
+    const ns = M.rels.filter(r => dir === 'in' ? r.to === id : r.from === id).map(r => idx[dir === 'in' ? r.from : r.to]).filter(v => v != null);
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : Infinity;
   };
   for (let pass = 0; pass < 2; pass++) {
-    S2.cols.activity = sortBy(S2.cols.activity, id => bary(id, pos(S2.cols.actor), 'in'));
-    S2.cols.right = sortBy(S2.cols.right, id => bary(id, pos(S2.cols.activity), 'in'));
-    S2.cols.actor = sortBy(S2.cols.actor, id => bary(id, pos(S2.cols.activity), 'out'));
+    M.cols.app = sortBy(M.cols.app, id => bary(id, pos(M.cols.role), 'in'));
+    M.cols.ent = sortBy(M.cols.ent, id => bary(id, pos(M.cols.app), 'in'));
+    M.cols.role = sortBy(M.cols.role, id => bary(id, pos(M.cols.app), 'out'));
   }
-  S2.cols.activity = sortBy(S2.cols.activity, id => bary(id, pos(S2.cols.actor), 'in'));
-  S2.cols.right = sortBy(S2.cols.right, id => bary(id, pos(S2.cols.activity), 'in'));
-  x2Save(); x2Render();
-  toast('Items tidied up. Columns and relationships are unchanged.');
+  M.cols.app = sortBy(M.cols.app, id => bary(id, pos(M.cols.role), 'in'));
+  M.cols.ent = sortBy(M.cols.ent, id => bary(id, pos(M.cols.app), 'in'));
+  emSave(); emRender();
+  toast('Model tidied up. Items and relationships are unchanged.');
 }
 
-/* ---------- Pointer interactions ---------- */
-function x2Bind() {
-  const root = X2.root;
-  let drag = null;
+/* ---------- Page ---------- */
+function emMount() {
+  M = emLoad(MODEL) || emInitial();
+  UI3.selected = null;
+  document.title = emModelName(MODEL) + ' · Entitlement Modeling · IGA Tools';
+  showAppbarLogo();
+  main.innerHTML =
+    '<div class="exercise em" id="em-root">' +
+      '<section class="instruction jml-banner" aria-labelledby="em-title"><div class="instruction-inner">' +
+        '<span class="instruction-icon">' + icon(exerciseIcon(EM_ROUTE)) + '</span>' +
+        '<div class="instruction-text">' +
+          '<h1 class="instruction-eyebrow" id="em-title">' + esc(EMC.title || 'Entitlement Modeling') + '</h1>' +
+          '<label class="process-name">' +
+            '<span class="sr-only">Model name</span>' +
+            '<input type="text" id="model-name" data-key="model-name" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Name your model" value="' + esc(emModelName(MODEL)) + '">' +
+            icon('pencil', 'process-name-ico') +
+          '</label>' +
+        '</div>' +
+        '<nav class="process-nav" id="em-nav" aria-label="Entitlement models"></nav>' +
+      '</div></section>' +
+      '<div class="em-layout">' +
+        '<div class="toolbar" id="toolbar"></div>' +
+        '<div class="em-board" id="em-board">' +
+          '<div class="em-table" id="em-cols"></div>' +
+          '<svg class="em-rels" aria-hidden="true"><defs>' + emMarkers('em-arrow') + '</defs><g id="em-rel-paths"></g></svg>' +
+          '<svg class="em-rels em-rels--top" aria-hidden="true"><g id="em-rel-top"></g><g id="em-link-layer"></g></svg>' +
+          '<div id="em-badges"></div>' +
+        '</div>' +
+        '<p class="sr-only" id="em-card-help">Enter: select the item, or connect it to the selected item. Alt + arrow up or down: move it in its column. F2: rename. Delete: delete.</p>' +
+      '</div>' +
+    '</div>';
+  EMV = {
+    root: $('#em-root'), board: $('#em-board'), cols: $('#em-cols'), svgs: $$('#em-board svg.em-rels'),
+    rels: $('#em-rel-paths'), relsTop: $('#em-rel-top'), link: $('#em-link-layer'), badges: $('#em-badges')
+  };
+  emBind();
+  emBindName();
+  emRender();
+  watchWorkspace(); fitWorkspace(); emDrawRels();
+}
+function emMarkers(prefix) {
+  return [['def', '#6b5bb5'], ['sel', '#5221b5'], ['link', '#5221b5'], ['onapp', '#ffffff']].map(([k, c]) =>
+    '<marker id="' + prefix + '-' + k + '" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">' +
+    '<path d="M1 1 L11 6 L1 11 Z" fill="' + c + '"/></marker>').join('');
+}
+/* Model name, edited in the purple banner (saved as you type). */
+function emBindName() {
+  const input = $('#model-name');
+  input.addEventListener('input', () => {
+    MODEL.name = input.value.replace(/\s+/g, ' ').trimStart();
+    emSaveModels();
+    const tab = $('[data-key="em-page:' + MODEL.id + '"] .process-tab-name');
+    if (tab) tab.textContent = emModelName(MODEL);
+    document.title = emModelName(MODEL) + ' · Entitlement Modeling · IGA Tools';
+  });
+  input.addEventListener('change', () => {
+    MODEL.name = emModelName(MODEL).trim();
+    input.value = MODEL.name;
+    emSaveModels();
+    emRenderNav();
+  });
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); input.blur(); } });
+}
+/* Pages of the tool (purple banner) and "+" to add a new one. */
+function emRenderNav() {
+  const nav = $('#em-nav');
+  if (!nav) return;
+  nav.innerHTML = '<ul class="process-tabs">' + MODELS.map(p => {
+    const current = p === MODEL;
+    return '<li class="process-item"><a class="part-tab process-tab' + (current ? ' is-current' : '') + '" href="#/' + EM_ROUTE + '/' + esc(p.id) + '" data-key="em-page:' + esc(p.id) + '"' +
+      (current ? ' aria-current="page"' : '') + ' title="' + esc(emModelName(p)) + '">' +
+      '<span class="part-tab-state">' + icon('key') + '</span><span class="process-tab-name">' + esc(emModelName(p)) + '</span></a>' +
+      '<button type="button" class="process-del" data-em="delete-model" data-id="' + esc(p.id) + '" data-key="em-page-del:' + esc(p.id) + '" aria-label="Delete page ' + esc(emModelName(p)) + '" title="Delete page">' + icon('trash') + '</button></li>';
+  }).join('') +
+    '<li><button type="button" class="process-add" data-em="new-model" data-key="em-page:new" aria-label="Add a new page" title="Add a new page">' + icon('plus') + '</button></li></ul>';
+}
+function emNewModel() {
+  const p = emCreateModel();
+  UI.focusName = true;
+  location.hash = '#/' + EM_ROUTE + '/' + p.id;
+}
+async function emDeleteModel(id) {
+  const p = emModelById(id);
+  if (!p) return;
+  const name = emModelName(p);
+  const ok = await confirmDialog('Delete page?', 'Are you sure you want to delete "<strong>' + esc(name) + '</strong>"? Its roles, applications, entitlements and relationships will be deleted. This action cannot be undone.', 'Delete', 'danger');
+  if (!ok || !emModelById(id)) return;
+  const i = MODELS.indexOf(p);
+  MODELS.splice(i, 1);
+  emSaveModels();
+  try { localStorage.removeItem(emModelKey(id)); } catch (e) { /* ignore */ }
+  toast('Page “' + name + '” deleted.');
+  if (p !== MODEL) { emRenderNav(); const f = $('[data-key="em-page:' + MODEL.id + '"]'); if (f) f.focus(); return; }
+  MODEL = null; M = null;
+  const next = MODELS[i] || MODELS[i - 1] || emCreateModel();
+  location.hash = '#/' + EM_ROUTE + '/' + next.id;
+}
 
-  const dropZoneAt = ev => {
-    const el = document.elementFromPoint(ev.clientX, ev.clientY);
-    if (!el) return null;
-    if (el.closest('#x2-tray')) return 'tray';
-    const fill = el.closest('[data-fill]');   // empty cell of a partial relationship
-    if (fill) return 'fill:' + fill.dataset.fill + ':' + fill.dataset.anchor;
-    const col = el.closest('.x2-col[data-col]');
-    return col ? col.dataset.col : null;
-  };
-  // Insertion index in a list or a grid: before / after the nearest item.
-  const placeholderIndex = (zone, ev) => {
-    if (zone.indexOf('fill:') === 0) return 0;
-    const list = zone === 'tray' ? $('#x2-tray-list') : $('.x2-col[data-col="' + zone + '"] .x2-col-list', X2.cols);
-    const items = $$('.x2-card', list).filter(c => c.dataset.card !== drag.id);
-    if (!items.length) return 0;
-    let best = 0, bestD = Infinity;
-    items.forEach((c, i) => {
-      const r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const d = Math.hypot((ev.clientX - cx) / 2, ev.clientY - cy);
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    const r = items[best].getBoundingClientRect();
-    const after = (zone === 'actor') ? ev.clientY > r.top + r.height / 2
-      : (ev.clientY > r.bottom) || (ev.clientY >= r.top && ev.clientX > r.left + r.width / 2);
-    return best + (after ? 1 : 0);
-  };
-  const showPlaceholder = (zone, index) => {
-    if (drag.zone === zone && drag.index === index) return;
-    $$('.is-drop-target', root).forEach(e => e.classList.remove('is-drop-target'));
-    if (drag.ph) drag.ph.remove();
-    drag.zone = zone; drag.index = index;
-    if (!zone) return;
-    if (zone.indexOf('fill:') === 0) {
-      const [, col, anchor] = zone.split(':');
-      const cell = $('[data-fill="' + col + '"][data-anchor="' + anchor + '"]', X2.cols);
-      if (cell) cell.classList.add('is-drop-target');
-      return;
+/* ---------- Rendering ---------- */
+function emRender(focusKey) {
+  if (!emActive()) return;
+  const active = document.activeElement;
+  const key = focusKey || (active && active.dataset ? active.dataset.key : null);
+  emRenderNav(); emRenderToolbar(); emRenderCols();
+  fitWorkspace(); emDrawRels();
+  if (key && !dlg.open) { const el = document.querySelector('[data-key="' + key + '"]'); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
+}
+function emRenderToolbar() {
+  $('#toolbar').innerHTML = toolbarHTML({
+    extraHTML: '<button class="btn btn--ghost btn--sm" type="button" data-em="tidy" data-key="em-tidy" title="Reorder the items of each column to limit crossing arrows (relationships are kept)">' + icon('sparkles') + 'Tidy up</button>',
+    rightHTML:
+      '<button class="btn btn--secondary" type="button" data-em="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
+      '<button class="btn btn--secondary" type="button" data-em="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
+      '<button class="btn btn--secondary" type="button" data-em="export-ppt" data-key="tb:export"' + (UI3.exporting ? ' disabled aria-busy="true"' : '') + '>' +
+        icon('download') + (UI3.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
+  });
+}
+function emCardHTML(id) {
+  const it = M.items[id], c = emColDef(it.col), sel = UI3.selected;
+  let cls = 'em-card';
+  if (sel) {
+    if (id === sel) cls += ' is-selected';
+    else if (emCanRelate(sel, id).ok) cls += ' is-compatible';
+    else if (M.rels.some(r => (r.from === sel && r.to === id) || (r.to === sel && r.from === id))) cls += ' is-linked';
+    else cls += ' is-dim';
+  }
+  const n = M.rels.filter(r => r.from === id || r.to === id).length;
+  const aria = it.label + ', ' + c.single + (n ? ', ' + n + ' relationship' + (n > 1 ? 's' : '') : '') + (id === sel ? ', selected' : '');
+  const port = EM_FLOW[it.col]
+    ? '<button type="button" class="em-port" data-em-port="' + esc(id) + '" tabindex="-1" aria-hidden="true" title="Drag onto ' + (it.col === 'role' ? 'an application' : 'an entitlement') + ' to create a relationship">' + icon('plus') + '</button>' : '';
+  return '<div class="' + cls + '" data-card="' + esc(id) + '" data-key="em-card:' + esc(id) + '" tabindex="0" role="button" aria-pressed="' + (id === sel) + '" aria-label="' + esc(aria) + '" aria-describedby="em-card-help">' +
+    '<span class="em-card-label">' + esc(it.label) + '</span>' +
+    '<span class="em-card-tools">' +
+      '<button type="button" class="em-card-tool" data-em="rename" data-id="' + esc(id) + '" tabindex="-1" aria-label="Rename ' + esc(it.label) + '" title="Rename">' + icon('pencil') + '</button>' +
+      '<button type="button" class="em-card-tool em-card-tool--del" data-em="delete" data-id="' + esc(id) + '" tabindex="-1" aria-label="Delete ' + esc(it.label) + '" title="Delete">' + icon('trash') + '</button>' +
+    '</span>' + port + '</div>';
+}
+function emColHTML(c, forExport) {
+  const list = M.cols[c.id];
+  return '<section class="em-col em-col--' + c.id + '" data-col="' + c.id + '" aria-labelledby="em-col-' + c.id + '">' +
+    '<header class="em-col-head"><h2 id="em-col-' + c.id + '">' + esc(c.title) + '</h2>' +
+      (forExport ? '' : '<span class="em-col-count">' + list.length + ' ' + (list.length === 1 ? c.single : c.plural) + '</span>') + '</header>' +
+    '<div class="em-col-list" data-list="' + c.id + '">' +
+      (list.length ? list.map(emCardHTML).join('') : (forExport ? '' : '<p class="em-empty">No ' + c.plural + ' yet</p>')) + '</div>' +
+    (forExport ? '' : '<button type="button" class="em-add" data-em="add" data-col="' + c.id + '" data-key="em-add:' + c.id + '">' + icon('plus') + esc(c.add) + '</button>') +
+  '</section>';
+}
+function emRenderCols() {
+  EMV.cols.innerHTML = EM_COLS.map(c => emColHTML(c)).join('');
+}
+const emCardEl = id => EMV.cols.querySelector('[data-card="' + id + '"]');
+/* Position of an element in the scrollable content of `box` (px). */
+function emRectIn(el, box) {
+  const br = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - br.left + box.scrollLeft, y: r.top - br.top + box.scrollTop, w: r.width, h: r.height };
+}
+function emBoardPoint(ev) {
+  const br = EMV.board.getBoundingClientRect();
+  return { x: ev.clientX - br.left + EMV.board.scrollLeft, y: ev.clientY - br.top + EMV.board.scrollTop };
+}
+function emRelPath(x1, y1, x2, y2) {
+  const dx = Math.max(30, (x2 - x1) / 2);
+  return 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2;
+}
+/** Arrows of the current model drawn in `box`. elOf(id) gives the element of an item (the
+   dragged copy while an item is moved). Returns { back, front, badges } markup. */
+function emRelsMarkup(box, elOf, prefix, opts) {
+  const sel = UI3.selected, moving = opts && opts.moving;
+  let back = '', front = '', badges = '';
+  M.rels.forEach(r => {
+    const a = elOf(r.from), b = elOf(r.to);
+    if (!a || !b) return;
+    const ra = emRectIn(a, box), rb = emRectIn(b, box);
+    const x1 = ra.x + ra.w + (opts && opts.noPorts ? 2 : 10), y1 = ra.y + ra.h / 2, x2 = rb.x - 3, y2 = rb.y + rb.h / 2;
+    const d = emRelPath(x1, y1, x2, y2);
+    const hot = (sel && (r.from === sel || r.to === sel)) || (moving && (r.from === moving || r.to === moving));
+    const cls = 'em-rel' + (hot ? ' is-sel' : sel ? ' is-faded' : '');
+    const label = emLabel(r.from) + ' → ' + emLabel(r.to);
+    const svg = '<path class="em-rel-halo" d="' + d + '"/><path class="' + cls + '" d="' + d + '" marker-end="url(#' + prefix + '-' + (emColOf(r.to) === 'app' ? 'onapp' : hot ? 'sel' : 'def') + ')"><title>' + esc(label) + '</title></path>';
+    if (hot) front += svg; else back += svg;
+    if (opts && opts.badges) {
+      badges += '<button type="button" class="em-rel-del' + (sel && hot ? ' is-visible' : '') + '" style="left:' + ((x1 + x2) / 2) + 'px;top:' + ((y1 + y2) / 2) + 'px" data-rel-del="' + esc(r.id) + '" data-key="rel:' + esc(r.id) + '"' +
+        ' aria-label="Remove the relationship ' + esc(label) + '" title="Remove this relationship">' + icon('x') + '</button>';
     }
-    const box = zone === 'tray' ? $('#x2-tray') : $('.x2-col[data-col="' + zone + '"]', X2.cols);
-    box.classList.add('is-drop-target');
-    const list = zone === 'tray' ? $('#x2-tray-list') : $('.x2-col-list', box);
-    $$('.x2-col-empty, .x2-tray-empty', list).forEach(e => { e.hidden = true; });
-    const ph = document.createElement('div');
-    ph.className = 'x2-ph' + (zone === 'tray' ? ' x2-ph--chip' : '');
-    if (zone !== 'tray') ph.style.minHeight = drag.h + 'px';
-    const items = $$('.x2-card', list).filter(c => c.dataset.card !== drag.id);
-    list.insertBefore(ph, items[index] || null);
-    drag.ph = ph;
-  };
-  const endCardDrag = commit => {
-    const d = drag; drag = null;
-    if (d.ghost) d.ghost.remove();
-    if (d.ph) d.ph.remove();
-    $$('.is-drop-target', root).forEach(e => e.classList.remove('is-drop-target'));
-    if (commit && d.zone && d.zone.indexOf('fill:') === 0) { const [, col, anchor] = d.zone.split(':'); x2Fill(d.id, col, anchor); }
-    else if (commit && d.zone) x2Move(d.id, d.zone, d.index);
-    else x2Render();
-  };
+  });
+  return { back, front, badges };
+}
+function emDrawRels(drag) {
+  if (!emActive()) return;
+  EMV.svgs.forEach(svg => { svg.setAttribute('width', EMV.board.scrollWidth); svg.setAttribute('height', EMV.board.scrollHeight); });
+  const elOf = id => (drag && drag.ghost && drag.id === id) ? drag.ghost : emCardEl(id);
+  const mk = emRelsMarkup(EMV.board, elOf, 'em-arrow', { badges: !drag, moving: drag && drag.ghost ? drag.id : null });
+  EMV.rels.innerHTML = mk.back;
+  EMV.relsTop.innerHTML = mk.front;
+  EMV.badges.innerHTML = mk.badges;
+}
+
+/* ---------- Selection (click / Enter on an item) ---------- */
+/** Selects an item, or connects it to the selected item when the relationship is possible. */
+function emActivate(id) {
+  if (!M.items[id]) return;
+  const sel = UI3.selected;
+  if (!sel || sel === id) { UI3.selected = sel === id ? null : id; emRender('em-card:' + id); return; }
+  const c = emCanRelate(sel, id);
+  if (c.ok) { emAddRel(c.from, c.to); emRender('em-card:' + id); return; }
+  const linked = M.rels.some(r => (r.from === sel && r.to === id) || (r.to === sel && r.from === id));
+  if (!linked && emColOf(sel) !== emColOf(id)) toast(c.reason, 'error');
+  UI3.selected = id; emRender('em-card:' + id);
+}
+async function emReset() {
+  const ok = await confirmDialog('Reset model', 'Are you sure you want to reset <strong>' + esc(emModelName(MODEL)) + '</strong>? All its roles, applications, entitlements and relationships will be deleted. Your other pages are not affected. This cannot be undone.', 'Reset Workflow', 'danger');
+  if (!ok || !emActive()) return;
+  M = emInitial(); UI3.selected = null;
+  emSave(); emRender('tb:reset');
+  toast('The model has been reset.');
+}
+function emShowHelp() {
+  openDialog({
+    title: 'How it works', icon: 'lightbulb', size: 'lg',
+    body: '<ol class="help-steps">' +
+      '<li><strong>Name your model</strong><span>Give your model a clear name in the purple banner, such as “Finance access model”.</span></li>' +
+      '<li><strong>Add items</strong><span>Use “+ Add a Role”, “+ Add an Application” and “+ Add an Entitlement”. Each new item appears at the bottom of its column. Hover an item to rename or delete it.</span></li>' +
+      '<li><strong>Create relationships</strong><span>Drag the round handle on the right of a role onto an application, or of an application onto an entitlement. You can also click an item, then click an item highlighted in green. An item can have as many relationships as you need.</span></li>' +
+      '<li><strong>Remove a relationship</strong><span>Hover the middle of an arrow (or select one of its items) and click the red ×.</span></li>' +
+      '<li><strong>Reorder the items</strong><span>Drag an item up or down in its column: the other items make room and the arrows follow. With the keyboard, use <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd>.</span></li>' +
+      '<li><strong>Tidy up</strong><span>Automatically reorders the items of each column to limit crossing arrows. Relationships are kept.</span></li>' +
+      '<li><strong>Add pages</strong><span>Click “+” in the banner to create another model. Use the tabs to switch between pages, and the trash icon of a tab to delete it.</span></li>' +
+      '<li><strong>Reset or export</strong><span>“Reset Workflow” clears the current page. “Export as PPT” creates one slide per page.</span></li>' +
+    '</ol>',
+    actions: [{ label: 'Got it', variant: 'primary', submit: true }]
+  });
+}
+
+/* ---------- Pointer and keyboard interactions ---------- */
+function emBind() {
+  const root = EMV.root;
+  let drag = null;
   const linkTarget = (ev, from) => {
     const el = document.elementFromPoint(ev.clientX, ev.clientY);
-    const card = el && el.closest ? el.closest('.x2-col [data-card]') : null;
+    const card = el && el.closest ? el.closest('#em-cols [data-card]') : null;
     if (!card) return { el: null };
-    return { el: card, id: card.dataset.card, check: x2CanRelate(from, card.dataset.card, true) };
+    return { el: card, id: card.dataset.card, check: emCanRelate(from, card.dataset.card, true) };
+  };
+  // Reordering an item: a copy follows the pointer vertically, a placeholder shows its new place.
+  const startMove = () => {
+    const el = drag.el, r = el.getBoundingClientRect();
+    const g = el.cloneNode(true);
+    g.className = 'em-card em-ghost em-ghost--' + drag.col;
+    ['data-card', 'data-key', 'tabindex', 'role', 'aria-pressed', 'aria-label', 'aria-describedby'].forEach(a => g.removeAttribute(a));
+    g.setAttribute('aria-hidden', 'true');
+    g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+    document.body.appendChild(g);
+    const ph = document.createElement('div');
+    ph.className = 'em-ph';
+    ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px';
+    el.parentNode.insertBefore(ph, el);
+    el.classList.add('is-drag-source');
+    Object.assign(drag, { ghost: g, ph, index: M.cols[drag.col].indexOf(drag.id) });
+    document.documentElement.classList.add('em-reordering');
+  };
+  const doMove = ev => {
+    const list = $('[data-list="' + drag.col + '"]', EMV.cols);
+    const br = EMV.board.getBoundingClientRect();
+    if (ev.clientY < br.top + 36) EMV.board.scrollTop -= 14;
+    else if (ev.clientY > br.bottom - 36) EMV.board.scrollTop += 14;
+    const lr = list.getBoundingClientRect();
+    const top = clamp(ev.clientY - drag.oy, lr.top - drag.h / 2, lr.bottom - drag.h / 2);
+    drag.ghost.style.top = top + 'px';
+    const mid = top + drag.h / 2;
+    const items = $$('.em-card', list).filter(c => c !== drag.el);
+    let index = items.findIndex(c => { const r = c.getBoundingClientRect(); return mid < r.top + r.height / 2; });
+    if (index < 0) index = items.length;
+    if (index !== drag.index) { list.insertBefore(drag.ph, items[index] || null); drag.index = index; }
+    emDrawRels(drag);
+  };
+  const endMove = commit => {
+    const d = drag; drag = null;
+    d.ghost.remove(); d.ph.remove(); d.el.classList.remove('is-drag-source');
+    document.documentElement.classList.remove('em-reordering');
+    const moved = commit && emMove(d.id, d.index);
+    emRender('em-card:' + d.id);
+    if (moved) { const el = emCardEl(d.id); if (el) el.classList.add('just-dropped'); }
   };
   const endLink = ev => {
     const d = drag; drag = null;
     if (d.tip) d.tip.remove();
-    X2.link.innerHTML = '';
-    X2.board.classList.remove('is-linking');
+    EMV.link.innerHTML = '';
+    EMV.board.classList.remove('is-linking');
     if (d.hover) d.hover.classList.remove('is-drop-ok', 'is-drop-bad');
-    UI2.selected = d.prevSel;
-    if (!ev) { x2Render(); return; }
+    UI3.selected = d.prevSel;
+    if (!ev) { emRender(); return; }
     const t = linkTarget(ev, d.from);
-    if (t.el && t.check.ok) {
-      x2AddRel(t.check.from, t.check.to);
-      S2.solved = false; x2Save(); x2Render();
-      toast('Relationship added: ' + x2Label(t.check.from) + ' → ' + x2Label(t.check.to) + '.', 'success');
-    } else {
-      if (t.el && t.id !== d.from) toast(t.check.reason, 'error');
-      x2Render();
-    }
+    if (t.el && t.check.ok) { emAddRel(t.check.from, t.check.to); emRender(); return; }
+    if (t.el && t.id !== d.from) toast(t.check.reason, 'error');
+    emRender();
   };
 
   root.addEventListener('pointerdown', ev => {
-    if (ev.button !== 0 || dlg.open || UI2.checking) return;
-    const port = ev.target.closest('[data-x2-port]');
-    const cardEl = ev.target.closest('[data-card]');
-    if (port && S2.part === 2) {
+    if (ev.button !== 0 || dlg.open || drag) return;
+    if (ev.target.closest('.em-card-tool, .em-rel-del')) return;
+    const port = ev.target.closest('[data-em-port]');
+    if (port) {
       ev.preventDefault();
-      drag = { kind: 'link', from: port.dataset.x2Port, el: port, sx: ev.clientX, sy: ev.clientY, moved: false, prevSel: UI2.selected };
-      root.setPointerCapture(ev.pointerId); return;
+      drag = { kind: 'link', from: port.dataset.emPort, sx: ev.clientX, sy: ev.clientY, moved: false, prevSel: UI3.selected };
+      root.setPointerCapture(ev.pointerId);
+      return;
     }
-    if (cardEl) {
-      if (S2.part !== 2 && x2InRows(cardEl.dataset.card)) {
-        toast('This item is part of a relationship kept by the correction: it can no longer be moved.');
-        return;
-      }
-      const r = cardEl.getBoundingClientRect();
-      drag = { kind: S2.part === 2 ? 'click' : 'card', id: cardEl.dataset.card, el: cardEl, sx: ev.clientX, sy: ev.clientY, moved: false,
-        ox: ev.clientX - r.left, oy: ev.clientY - r.top, w: cardEl.offsetWidth, h: cardEl.offsetHeight, zone: undefined, index: undefined };
+    const card = ev.target.closest('#em-cols [data-card]');
+    if (!card && UI3.selected && ev.target.closest('#em-board') && !ev.target.closest('.em-add')) { UI3.selected = null; emRender(); return; }
+    if (card) {
+      const r = card.getBoundingClientRect();
+      drag = { kind: 'card', id: card.dataset.card, col: emColOf(card.dataset.card), el: card, sx: ev.clientX, sy: ev.clientY, oy: ev.clientY - r.top, h: r.height, moved: false };
       root.setPointerCapture(ev.pointerId);
     }
   });
   root.addEventListener('pointermove', ev => {
     if (!drag) return;
-    const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
-    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
-    if (drag.kind === 'click') { drag.moved = true; return; }   // Part 2: cards cannot be moved
+    if (!drag.moved && Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) < 5) return;
     if (!drag.moved) {
       drag.moved = true;
-      if (drag.kind === 'card') {
-        const g = drag.el.cloneNode(true);
-        g.classList.add('x2-ghost'); g.classList.remove('just-dropped');
-        g.removeAttribute('data-card'); g.removeAttribute('data-key'); g.removeAttribute('tabindex');
-        const col = drag.el.closest('.x2-col');
-        if (col) g.classList.add('x2-ghost--' + col.dataset.col);
-        g.style.width = drag.w + 'px';
-        document.body.appendChild(g);
-        drag.ghost = g;
-        drag.el.classList.add('is-drag-source');
-      } else if (drag.kind === 'link') {
-        UI2.selected = drag.from; x2RenderCols(); x2DrawRels();
-        drag.el = $('[data-x2-port="' + drag.from + '"]', X2.cols);
-        if (drag.el) drag.el.classList.add('is-active');
-        drag.tip = document.createElement('div'); drag.tip.className = 'link-tip'; X2.board.appendChild(drag.tip);
-        X2.board.classList.add('is-linking');
+      if (drag.kind === 'card') startMove();
+      else {
+        UI3.selected = drag.from; emRenderCols(); emDrawRels();
+        const p = $('[data-em-port="' + drag.from + '"]', EMV.cols);
+        if (p) p.classList.add('is-active');
+        drag.tip = document.createElement('div'); drag.tip.className = 'link-tip'; EMV.board.appendChild(drag.tip);
+        EMV.board.classList.add('is-linking');
       }
     }
-    if (drag.kind === 'card') {
-      drag.ghost.style.left = (ev.clientX - drag.ox) + 'px';
-      drag.ghost.style.top = (ev.clientY - drag.oy) + 'px';
-      const zone = dropZoneAt(ev);
-      showPlaceholder(zone, zone ? placeholderIndex(zone, ev) : null);
-      return;
+    if (drag.kind === 'card') { doMove(ev); return; }
+    const p = emBoardPoint(ev), src = emCardEl(drag.from);
+    if (!src) return;
+    const r = emRectIn(src, EMV.board), x1 = r.x + r.w + 10, y1 = r.y + r.h / 2;
+    const t = linkTarget(ev, drag.from);
+    if (drag.hover && drag.hover !== t.el) drag.hover.classList.remove('is-drop-ok', 'is-drop-bad');
+    drag.hover = t.el;
+    let tip = 'Drop on ' + (emColOf(drag.from) === 'role' ? 'an application' : 'an entitlement') + ' (highlighted in green)', cls = '';
+    if (t.el && t.id !== drag.from) {
+      t.el.classList.toggle('is-drop-ok', t.check.ok); t.el.classList.toggle('is-drop-bad', !t.check.ok);
+      tip = t.check.ok ? 'Release to connect to ' + emLabel(t.id) : t.check.reason; cls = t.check.ok ? 'is-ok' : 'is-bad';
     }
-    if (drag.kind === 'link') {
-      const p = x2BoardPoint(ev), src = x2CardEl(drag.from);
-      const r = x2BoardRect(src), x1 = r.x + r.w + 10, y1 = r.y + r.h / 2;
-      const t = linkTarget(ev, drag.from);
-      if (drag.hover && drag.hover !== t.el) drag.hover.classList.remove('is-drop-ok', 'is-drop-bad');
-      drag.hover = t.el;
-      let tip = 'Drop on a compatible item of the next column (highlighted in green)', cls = '';
-      if (t.el && t.id !== drag.from) {
-        t.el.classList.toggle('is-drop-ok', t.check.ok); t.el.classList.toggle('is-drop-bad', !t.check.ok);
-        tip = t.check.ok ? 'Release to connect to ' + x2Label(t.id) : t.check.reason; cls = t.check.ok ? 'is-ok' : 'is-bad';
-      }
-      drag.tip.textContent = tip; drag.tip.className = 'link-tip ' + cls;
-      drag.tip.style.left = p.x + 'px'; drag.tip.style.top = p.y + 'px';
-      X2.link.innerHTML = '<path class="link-preview' + (cls === 'is-bad' ? ' is-bad' : '') + '" d="' + x2RelPath(x1, y1, p.x, p.y) + '" marker-end="url(#x2-arrow-link)"/>';
-    }
+    drag.tip.textContent = tip; drag.tip.className = 'link-tip ' + cls;
+    drag.tip.style.left = p.x + 'px'; drag.tip.style.top = p.y + 'px';
+    EMV.link.innerHTML = '<path class="link-preview' + (cls === 'is-bad' ? ' is-bad' : '') + '" d="' + emRelPath(x1, y1, p.x, p.y) + '" marker-end="url(#em-arrow-link)"/>';
   });
   const up = ev => {
     if (!drag) return;
     try { root.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
     const cancel = ev.type === 'pointercancel';
-    if (drag.kind === 'click') { const id = drag.id, moved = drag.moved; drag = null; if (!moved) x2Activate(id); return; }
-    if (drag.kind === 'card') {
-      if (!drag.moved) { drag = null; return; }
-      endCardDrag(!cancel); return;
-    }
-    if (drag.kind === 'link') {
-      if (!drag.moved) { const id = drag.from; drag = null; x2Activate(id); return; }
-      endLink(cancel ? null : ev);
-    }
+    if (!drag.moved) { const id = drag.kind === 'link' ? drag.from : drag.id; drag = null; if (!cancel) emActivate(id); return; }
+    if (drag.kind === 'card') endMove(!cancel);
+    else endLink(cancel ? null : ev);
   };
   root.addEventListener('pointerup', up);
   root.addEventListener('pointercancel', up);
 
-  root.addEventListener('click', async ev => {
+  root.addEventListener('click', ev => {
     const del = ev.target.closest('[data-rel-del]');
-    if (del && !UI2.checking) {
-      const r = S2.rels.find(x => x.id === del.dataset.relDel);
-      if (r) { S2.rels = S2.rels.filter(x => x !== r); delete S2.verified[r.id]; S2.solved = false; x2Save(); x2Render(UI2.selected ? 'card:' + UI2.selected : null); toast('Relationship removed: ' + x2Label(r.from) + ' → ' + x2Label(r.to) + '.'); }
+    if (del) {
+      const r = M.rels.find(x => x.id === del.dataset.relDel);
+      if (r) {
+        M.rels = M.rels.filter(x => x !== r);
+        emSave(); emRender(UI3.selected ? 'em-card:' + UI3.selected : null);
+        toast('Relationship removed: ' + emLabel(r.from) + ' → ' + emLabel(r.to) + '.');
+      }
       return;
     }
-    const b = ev.target.closest('[data-x2], [data-act]');
+    const b = ev.target.closest('[data-em]');
     if (!b || b.disabled) return;
-    switch (b.dataset.x2 || b.dataset.act) {
-      case 'p1check': x2CheckPart1(); break;
-      case 'to-part2': case 'part2': x2SetPart(2); break;
-      case 'part1': x2SetPart(1); break;
-      case 'arrange': if (!UI2.checking) x2Tidy(); break;
-      case 'deselect': UI2.selected = null; x2Render(); break;
-      case 'help': x2ShowHelp(); break;
-      case 'toggle-banner': x2ToggleBanner(); break;
-      case 'check': if (S2.part === 2) x2Check(); break;
-      case 'reset': {
-        const ok = await confirmDialog('Reset exercise', 'Are you sure you want to reset <strong>Exercise 2 – ' + esc(X2.sector.label) + '</strong>? Your classification and all the relationships you created will be deleted. This cannot be undone.', 'Reset exercise', 'danger');
-        if (!ok) return;
-        S2 = x2Initial(X2.sector); UI2.selected = null;
-        x2Save(); x2Render('tb:reset');
-        toast('The exercise has been reset.');
-        break;
-      }
+    switch (b.dataset.em) {
+      case 'add': emItemDialog(b.dataset.col); break;
+      case 'rename': if (M.items[b.dataset.id]) emItemDialog(emColOf(b.dataset.id), b.dataset.id); break;
+      case 'delete': emDeleteItem(b.dataset.id); break;
+      case 'tidy': emTidy(); break;
+      case 'reset': emReset(); break;
+      case 'help': emShowHelp(); break;
+      case 'export-ppt': emExportPpt(); break;
+      case 'new-model': emNewModel(); break;
+      case 'delete-model': emDeleteModel(b.dataset.id); break;
     }
   });
   // Show the × of an arrow when the pointer is close to its middle.
-  X2.board.addEventListener('pointermove', ev => {
-    if (drag || UI2.checking || S2.part !== 2) return;
-    const p = x2BoardPoint(ev);
-    $$('.x2-rel-del', X2.badges).forEach(bt => {
+  EMV.board.addEventListener('pointermove', ev => {
+    if (drag) return;
+    const p = emBoardPoint(ev);
+    $$('.em-rel-del', EMV.badges).forEach(bt => {
       const near = Math.abs(parseFloat(bt.style.left) - p.x) < 40 && Math.abs(parseFloat(bt.style.top) - p.y) < 22;
       bt.style.opacity = near ? 1 : '';
     });
   });
-
   root.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && UI2.selected && !dlg.open) { UI2.selected = null; x2Render(); return; }
-    const cardEl = ev.target.closest && ev.target.closest('[data-card]');
-    if (!cardEl || ev.target !== cardEl || UI2.checking) return;
-    const id = cardEl.dataset.card, col = x2ColOf(id);
-    if (S2.part !== 2 && x2InRows(id)) {
-      if (/^[0-3]$/.test(ev.key) || (ev.altKey && /Arrow(Up|Down)/.test(ev.key))) { ev.preventDefault(); toast('This item is part of a relationship kept by the correction: it can no longer be moved.'); }
-      return;
-    }
-    if (S2.part !== 2) {
-      const keyCols = { '1': 'actor', '2': 'activity', '3': 'right', '0': 'tray' };
-      if (keyCols[ev.key] && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
-        ev.preventDefault();
-        if (keyCols[ev.key] !== col) {
-          x2Move(id, keyCols[ev.key]);
-          const k = x2Cats().find(c => c.id === keyCols[ev.key]);
-          toast('Moved to ' + (k ? k.short : 'the banner') + '.');
-        }
-      } else if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
-        ev.preventDefault();
-        const list = x2ListOf(col), i = list.indexOf(id), j = i + (ev.key === 'ArrowUp' ? -1 : 1);
-        if (j >= 0 && j < list.length) x2Move(id, col, j);
-      }
+    if (dlg.open) return;
+    if (ev.key === 'Escape' && UI3.selected) { const id = UI3.selected; UI3.selected = null; emRender('em-card:' + id); return; }
+    const card = ev.target.closest && ev.target.closest('#em-cols [data-card]');
+    if (!card || ev.target !== card) return;
+    const id = card.dataset.card;
+    if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
+      ev.preventDefault();
+      const list = M.cols[emColOf(id)], i = list.indexOf(id);
+      if (emMove(id, i + (ev.key === 'ArrowUp' ? -1 : 1))) emRender('em-card:' + id);
     } else if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault(); x2Activate(id);
+      ev.preventDefault(); emActivate(id);
+    } else if (ev.key === 'F2') {
+      ev.preventDefault(); emItemDialog(emColOf(id), id);
+    } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+      ev.preventDefault(); emDeleteItem(id);
     }
   });
-  X2.board.addEventListener('scroll', () => { /* arrows live in the scrolled content: nothing to redraw */ });
 }
-function x2ShowHelp() {
-  const p2 = S2.part === 2;
-  openDialog({
-    title: p2 ? 'Part 2 — Create the relationships' : 'Part 1 — Classify the items', icon: 'lightbulb', size: 'lg',
-    body: '<ul class="x2-help-list">' + (p2
-      ? '<li><strong>Create a relationship:</strong> grab the round handle on the right of an item, hold and drag it, then drop it on an item of the next column. You can also click an item, then click one of the items highlighted in green.</li>' +
-        '<li>Direction: <strong>Who → Activity</strong>, then <strong>Activity → Fine-grained right</strong>. A Who item cannot be connected directly to a right.</li>' +
-        '<li>One item can be connected to <strong>several items of the next column</strong> (1:1 or 1:N), but an item can receive only <strong>one connection</strong> from the previous column.</li>' +
-        '<li><strong>Remove a relationship:</strong> select one of its items (or hover the middle of the arrow) and click the red ×.</li>' +
-        '<li><strong>Check answer</strong> needs at least ' + EX2.minChains + ' complete Who → Activity → Fine-grained right relationships. Correct connections are kept, incorrect ones are removed; you can check as many times as you like.</li>' +
-        '<li>To change the classification, go <strong>Back to Part 1</strong>. Keyboard: <kbd>Tab</kbd> to an item, <kbd>Enter</kbd> to select / connect, <kbd>Esc</kbd> to cancel.</li>'
-      : '<li><strong>Drag and drop</strong> each item from the banner into the appropriate column: <em>Who performs this activity in my organization</em>, <em>Activities in my organization</em> or <em>Fine-grained rights</em>.</li>' +
-        '<li>You can move an item to another column, reorder it, or drag it back to the banner.</li>' +
-        '<li>Place at least <strong>3 items in each column</strong>, then click <strong>Check answer</strong>: each item is checked. Items in the wrong column are marked <em>Incorrect category</em> – move them yourself and check again.</li>' +
-        '<li><strong>Continue to Part 2</strong> is unlocked when each column contains at least <strong>3 correctly classified items</strong> (other items may still be wrong).</li>' +
-        '<li>Keyboard: <kbd>Tab</kbd> to an item, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to place it in a column, <kbd>0</kbd> to send it back to the banner, <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> to reorder.</li>') +
-      '</ul>',
-    actions: [{ label: 'Got it', variant: 'primary', submit: true }]
-  });
+
+/* ---------- Export as PPT (one slide per page) ---------- */
+/** Draws the table of a model off-screen and returns a PNG (data URL) with its size. */
+async function emCapture(g) {
+  const host = document.createElement('div');
+  host.className = 'export-host';
+  const stage = document.createElement('div');
+  stage.className = 'em export-stage';
+  stage.setAttribute('aria-hidden', 'true');
+  host.appendChild(stage);
+  document.body.appendChild(host);
+  try {
+    let board;
+    const prevM = M, prevSel = UI3.selected;
+    M = g; UI3.selected = null;   // emCardHTML / emRelsMarkup read the current model
+    try {
+      stage.innerHTML = '<div class="em-board em-board--export"><div class="em-table">' + EM_COLS.map(c => emColHTML(c, true)).join('') + '</div>' +
+        '<svg class="em-rels"><defs>' + emMarkers('xem') + '</defs><g></g></svg></div>';
+      board = $('.em-board', stage);
+      $$('.em-card-tools, .em-port', board).forEach(el => el.remove());
+      const W = board.offsetWidth, H = board.offsetHeight;
+      const svg = $('svg', board);
+      svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.style.width = W + 'px'; svg.style.height = H + 'px';
+      const mk = emRelsMarkup(board, id => $('[data-card="' + id + '"]', board), 'xem', { noPorts: true });
+      $('g', svg).innerHTML = mk.back + mk.front;
+    } finally { M = prevM; UI3.selected = prevSel; }
+    // SVG is drawn as an image by html2canvas: its CSS styles must be inline.
+    const svg = $('svg', board);
+    [svg].concat($$('*', svg)).forEach(el => {
+      const cs = getComputedStyle(el);
+      ['stroke', 'fill', 'stroke-width', 'stroke-dasharray', 'opacity'].forEach(p => { const v = cs.getPropertyValue(p); if (v) el.style.setProperty(p, v); });
+    });
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const W = board.offsetWidth, H = board.offsetHeight;
+    const scale = Math.max(1, Math.min(2.5, 4800 / W, 4800 / H));
+    const canvas = await window.html2canvas(board, { backgroundColor: '#ffffff', scale, logging: false, useCORS: true, width: W, height: H, windowWidth: W, windowHeight: H, scrollX: 0, scrollY: 0 });
+    return { data: canvas.toDataURL('image/png'), w: W, h: H };
+  } finally { host.remove(); }
 }
-/** Click / Enter on a card (Part 2): select it, or connect it to the selected card. */
-function x2Activate(id) {
-  if (UI2.checking || S2.part !== 2) return;
-  if (x2ColOf(id) === 'tray') return;
-  const sel = UI2.selected;
-  if (!sel || sel === id) { UI2.selected = sel === id ? null : id; x2Render('card:' + id); return; }
-  const c = x2CanRelate(sel, id);
-  if (c.ok) {
-    x2AddRel(c.from, c.to);
-    S2.solved = false; x2Save(); x2Render('card:' + id);
-    toast('Relationship added: ' + x2Label(c.from) + ' → ' + x2Label(c.to) + '.', 'success');
-    return;
+async function emExportPpt() {
+  if (UI3.exporting) return;
+  if (!MODELS.length) { toast('There is no model to export.', 'error'); return; }
+  UI3.exporting = true;
+  const hadFocus = document.activeElement && document.activeElement.dataset.key === 'tb:export';
+  emRenderToolbar();
+  try {
+    await loadExportLibs();
+    const pptx = new window.PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';   // 13.33 x 7.5 in (16:9)
+    pptx.title = 'Entitlement Models';
+    const brand = (getComputedStyle(document.documentElement).getPropertyValue('--primary-700') || '').trim().replace('#', '') || '4C1D95';
+    const shots = [];
+    for (const p of MODELS.slice()) {
+      const g = p === MODEL && M ? M : (emLoad(p) || emInitial());
+      shots.push({ title: (p.name || '').trim() || emDefaultName(), shot: await emCapture(g) });
+    }
+    const area = { x: 0.5, y: 1.2, w: 12.33, h: 5.9 };
+    shots.forEach(({ title, shot }) => {
+      const slide = pptx.addSlide();
+      slide.background = { color: 'FFFFFF' };
+      slide.addText(title, { x: 0.5, y: 0.3, w: 12.33, h: 0.75, fontFace: 'Arial', fontSize: 26, bold: true, color: brand, valign: 'middle', fit: 'shrink' });
+      const k = Math.min(area.w / shot.w, area.h / shot.h);
+      const w = shot.w * k, h = shot.h * k;
+      slide.addImage({ data: shot.data, x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2, w, h, altText: 'Entitlement model: ' + title });
+    });
+    await pptx.writeFile({ fileName: 'Entitlement-Models.pptx' });
+    toast('Exported ' + shots.length + ' page' + (shots.length > 1 ? 's' : '') + ' to Entitlement-Models.pptx.', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('The export failed. Your models have not been changed. Please try again.', 'error');
+  } finally {
+    UI3.exporting = false;
+    if (emActive()) { emRenderToolbar(); if (hadFocus) { const b = $('[data-key="tb:export"]'); if (b) b.focus(); } }
   }
-  if (S2.rels.every(r => !(r.from === sel && r.to === id) && !(r.to === sel && r.from === id)) && x2ColOf(sel) !== x2ColOf(id)) toast(c.reason, 'error');
-  UI2.selected = id; x2Render('card:' + id);
 }
 
 /* =====================================================================
    16. WORKSPACE SIZE – the canvas fills the screen below the top part
-   (app bar, instruction banner, action bar, notices, Exercise 2 banner)
+   (app bar, purple banner, action bar)
    so that the whole work area and its controls are visible without
-   scrolling. Shared by the JML Workflow and Exercise 2.
+   scrolling. Shared by the JML Workflow and Entitlement Modeling.
    ===================================================================== */
 const WS_MARGIN = 16, WS_MIN = 380;
 function fitWorkspace() {
-  const canvas = $('#canvas') || $('#x2-board');
+  const canvas = $('#canvas') || $('#em-board');
   if (!canvas || !canvas.isConnected) return false;
-  // side panel first (Exercise 1): it must not push the page down
+  // side panel first (JML Workflow): it must not push the page down
   const panel = $('#panel');
   if (panel) {
     if (window.matchMedia('(max-width: 1100px)').matches) panel.style.maxHeight = '';
@@ -3999,7 +3591,7 @@ function fitWorkspace() {
   const top = cr.top + window.scrollY;
   // space used under the canvas by its own layout (bottom padding), independent of the side panel
   let below = WS_MARGIN;
-  const host = canvas.closest('.ex-layout, .x2-layout');
+  const host = canvas.closest('.ex-layout, .em-layout');
   if (host) {
     const pb = parseFloat(getComputedStyle(host).paddingBottom) || 0, par = canvas.parentElement;
     const after = par.getBoundingClientRect().bottom - (par === host ? pb : 0) - cr.bottom;
@@ -4011,16 +3603,16 @@ function fitWorkspace() {
 /* Recompute when something above the canvas changes height (notice, long
    instruction, wrapped toolbar…). The view itself is only re-fitted on a
    window resize, so the content does not jump when a notice appears. */
-const wsObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => requestAnimationFrame(() => { fitWorkspace(); if (X2 && X2.root && X2.root.isConnected) x2DrawRels(); })) : null;
+const wsObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => requestAnimationFrame(() => { fitWorkspace(); if (emActive()) emDrawRels(); })) : null;
 function watchWorkspace() {
   if (!wsObserver) return;
   wsObserver.disconnect();
-  ['.instruction', '#toolbar', '#notices', '#x2-tray', '#panel', '#x2-cols'].forEach(sel => { const el = $(sel); if (el) wsObserver.observe(el); });
+  ['.instruction', '#toolbar', '#panel', '#em-cols'].forEach(sel => { const el = $(sel); if (el) wsObserver.observe(el); });
 }
 window.addEventListener('resize', () => {
   fitWorkspace();
   if (inJml() && canvasEl && canvasEl.isConnected) { if (UI.autoFit) fitView(undefined, 0.4); else applyView(); }
-  if (X2 && X2.root && X2.root.isConnected) x2DrawRels();
+  if (emActive()) emDrawRels();
 });
 
 /* =====================================================================

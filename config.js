@@ -128,13 +128,21 @@ window.IGA_CONFIG = {
       available: true
     },
     {
-      id: 'exercise-2',            // route kept: #/exercise-2
+      id: 'entitlement-modeling',  // route: #/entitlement-modeling
       title: 'Entitlement Modeling',
-      description: 'Model access structures by connecting business profiles, activities and fine-grained entitlements to understand how access rights can be organized within an IGA model.',
+      description: 'Model access structures by connecting roles, applications and entitlements to understand how access rights can be organized within an IGA model.',
       icon: 'key',
       available: true
     }
   ],
+
+  /* ---------- Entitlement Modeling ----------
+   * Free modeling tool: Roles → Applications → Entitlements. Each page is a
+   * separate model with its own name, saved in the browser. */
+  entitlementModeling: {
+    title: 'Entitlement Modeling',
+    defaultModelName: 'Untitled model'
+  },
 
   /* ---------- JML Workflow ----------
    * The user creates as many JML processes as needed (Arrival Process,
