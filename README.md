@@ -101,8 +101,11 @@ Ces fichiers doivent rester dans le même dossier (avec les sous-dossiers `asset
   - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Seuls les connecteurs se glissent dans le
     workflow (ou s'ajoutent au centre de la vue par clic / Entrée). Ce sont des blocs autonomes, comme
     *Start* / *END* : déplaçables, supprimables, reliés par les flèches existantes (plusieurs entrées et
-    sorties). WHILE et TRIGGER portent une description facultative (120 caractères max., compteur),
-    modifiable avec le crayon. Représentation visuelle uniquement : rien n'est exécuté ;
+    sorties). OR, WHILE et TRIGGER portent une condition facultative (120 caractères max., compteur),
+    modifiable avec le crayon. Les flèches d'un connecteur partent ou arrivent par son côté gauche ou
+    droit quand l'élément relié est nettement de ce côté (par le bas / le haut sinon) ; la flèche de
+    retour d'une boucle WHILE part de son côté droit. Les actions, *Start* et *END* gardent le haut et
+    le bas. Représentation visuelle uniquement : rien n'est exécuté ;
   - **Transitions** : légende des flèches.
 
   Les doers et applications ajoutés forment une bibliothèque commune à tous les processus ; ils se

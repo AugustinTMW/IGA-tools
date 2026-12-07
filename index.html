@@ -1013,7 +1013,7 @@ button.part-tab:disabled { opacity: .55; cursor: not-allowed; }
 <!-- Configuration files (catalog and Exercise 2 data) -->
 <!-- ?v=… forces browsers to reload the configuration after an update: change it when config.js
      or exercise2-data.js change (see README). -->
-<script src="config.js?v=2026-12-04f"></script>
+<script src="config.js?v=2026-12-07a"></script>
 <script src="exercise2-data.js?v=2026-12-04"></script>
 
 <script>
@@ -1221,7 +1221,7 @@ const appCategoryLabel = a => (a.category === 'other' && a.categoryLabel) ? a.ca
 const CONNECTORS = CFG.connectors || [];
 const connectorById = type => CONNECTORS.find(c => c.id === type);
 const isConnector = n => !!(n && connectorById(n.type));
-const DESC_MAX = 120;   // WHILE / TRIGGER description
+const DESC_MAX = 120;   // OR / WHILE / TRIGGER description (condition)
 const transById = id => CFG.transitions.find(t => t.id === id);
 const transLabel = id => (transById(id) || {}).label || 'Unspecified transition';
 const transShort = id => (transById(id) || {}).short || 'Unspecified';
@@ -2017,7 +2017,7 @@ function showHowItWorks() {
       '<li><strong>Name your process</strong><span>Give your JML process a clear name, such as “Arrival Process” or “Departure Process”.</span></li>' +
       '<li><strong>Build your workflow</strong><span>Add actions from the Start block and connect the steps with arrows. Choose the doer and the application of each action in its form.</span></li>' +
       '<li><strong>Add doers and applications</strong><span>Use “+ Add Doer” and “+ Add Application”. You can use several applications of the same category, e.g. two IGA tools or several directories.</span></li>' +
-      '<li><strong>Use connectors</strong><span>Drag AND, OR, WHILE or TRIGGER into the workflow and connect them with arrows. Add a short description to WHILE and TRIGGER.</span></li>' +
+      '<li><strong>Use connectors</strong><span>Drag AND, OR, WHILE or TRIGGER into the workflow and connect them with arrows. Add a short condition to OR, WHILE and TRIGGER.</span></li>' +
       '<li><strong>Reset your workflow</strong><span>Use “Reset Workflow” if you want to clear the current process and start again.</span></li>' +
       '<li><strong>Create another process</strong><span>Click the “+” button to create an additional JML process. Each process has its own name and workflow.</span></li>' +
       '<li><strong>Navigate between processes</strong><span>Use the process navigation to switch between the different workflows you have created.</span></li>' +
@@ -2236,40 +2236,106 @@ function orthoPath(pts) {
   }
   return { d, mid: best || { x: pts[0][0], y: pts[0][1] } };
 }
+/* Side of a block where an arrow leaves (bottom, left, right) or arrives (top,
+   left, right). Only the connectors (AND, OR, WHILE, TRIGGER) use their sides:
+   an arrow goes out / in by the left or right side when the other block is
+   clearly on that side. Actions, Start and END always use bottom / top. */
+function outSide(e, g) {
+  const a = g.nodes[e.from], b = g.nodes[e.to];
+  if (!isConnector(a)) return 'bottom';
+  const sa = sizeOf(a), sb = sizeOf(b);
+  if (b.x > a.x + sa.w + 8) return 'right';
+  if (b.x + sb.w < a.x - 8) return 'left';
+  if (b.y >= a.y + sa.h + 16) return 'bottom';
+  return 'right';   // above, or level with, the connector (e.g. WHILE loop back): go around on the right
+}
+function inSide(e, g) {
+  const a = g.nodes[e.from], b = g.nodes[e.to];
+  if (!isConnector(b)) return 'top';
+  const sa = sizeOf(a), sb = sizeOf(b);
+  const fromLeft = a.x + sa.w < b.x - 8, fromRight = a.x > b.x + sb.w + 8;
+  if (!fromLeft && !fromRight) return 'top';
+  // From a block's bottom, the arrow must come down to the side: the source must be higher.
+  if (outSide(e, g) === 'bottom' && a.y + sa.h > b.y + sb.h / 2 - 8) return 'top';
+  return fromLeft ? 'left' : 'right';
+}
+/** Anchor point: arrows sharing a side are spread along it. */
+function anchorPoint(n, side, i, k, incoming) {
+  const s = sizeOf(n);
+  if (side === 'bottom') return [n.x + s.w * (i + 1) / (k + 1), n.y + s.h];
+  if (side === 'top') return [n.x + s.w * (i + 1) / (k + 1), n.y - 2];
+  const y = n.y + s.h * (i + 1) / (k + 1);
+  return side === 'left' ? [n.x - (incoming ? 2 : 0), y] : [n.x + s.w + (incoming ? 2 : 0), y];
+}
 function edgeGeometry(e, g) {
   const a = g.nodes[e.from], b = g.nodes[e.to];
   if (!a || !b) return null;
   const sa = sizeOf(a), sb = sizeOf(b);
-  const cx = n => n.x + sizeOf(n).w / 2;
-  const outs = outEdges(a.id, g).slice().sort((p, q) => cx(g.nodes[p.to]) - cx(g.nodes[q.to]));
-  const i = outs.indexOf(e), k = outs.length;
-  const sx = a.x + sa.w * (i + 1) / (k + 1);
-  const sy = a.y + sa.h;
-  const ins = inEdges(b.id, g).slice().sort((p, q) => cx(g.nodes[p.from]) - cx(g.nodes[q.from]));
-  const j = ins.indexOf(e), m = ins.length;
-  const tx = b.x + sb.w * (j + 1) / (m + 1), ty = b.y - 2;
+  const cx = n => n.x + sizeOf(n).w / 2, cy = n => n.y + sizeOf(n).h / 2;
+  // Leaving side and position among the arrows on that side.
+  const so = outSide(e, g);
+  const outs = outEdges(a.id, g).filter(x => outSide(x, g) === so)
+    .sort((p, q) => so === 'bottom' ? cx(g.nodes[p.to]) - cx(g.nodes[q.to]) : cy(g.nodes[p.to]) - cy(g.nodes[q.to]));
+  const k = outs.length;
+  const [sx, sy] = anchorPoint(a, so, outs.indexOf(e), k, false);
+  // Arriving side and position.
+  const si = inSide(e, g);
+  const ins = inEdges(b.id, g).filter(x => inSide(x, g) === si)
+    .sort((p, q) => si === 'top' ? cx(g.nodes[p.from]) - cx(g.nodes[q.from]) : cy(g.nodes[p.from]) - cy(g.nodes[q.from]));
+  const m = ins.length;
+  const [tx, ty] = anchorPoint(b, si, ins.indexOf(e), m, true);
+  // Blocks between two heights (to go around them).
+  const around = (yA, yB, right) => {
+    const lo = Math.min(yA, yB), hi = Math.max(yA, yB);
+    let v = right ? Math.max(a.x + sa.w, b.x + sb.w) : Math.min(a.x, b.x);
+    Object.values(g.nodes).forEach(n => { const s = sizeOf(n); if (n.y < hi && n.y + s.h > lo) v = right ? Math.max(v, n.x + s.w) : Math.min(v, n.x); });
+    return right ? v + 48 : v - 48;
+  };
   // Straight arrows with right angles (orthogonal routing).
   let pts;
-  if (ty - sy > 40) {
-    if (Math.abs(sx - tx) < 2) pts = [[sx, sy], [sx, ty]];
+  if (so === 'bottom' && si === 'top') {
+    if (ty - sy > 40) {
+      if (Math.abs(sx - tx) < 2) pts = [[sx, sy], [sx, ty]];
+      else {
+        // Fan-out (several arrows leaving the source): turn close to the source.
+        // Merge (several arrows entering the target): turn close to the target.
+        const turn = Math.min(32, (ty - sy) / 2);
+        const midY = k > 1 ? sy + turn : m > 1 ? ty - turn : (sy + ty) / 2;
+        pts = [[sx, sy], [sx, midY], [tx, midY], [tx, ty]];
+      }
+    } else {
+      // Target above (or level with) the source: route around on the right,
+      // to the right of every block in between.
+      const y1 = sy + 24, y2 = ty - 24, ox = around(y1, y2, true);
+      pts = [[sx, sy], [sx, y1], [ox, y1], [ox, y2], [tx, y2], [tx, ty]];
+    }
+  } else if (si === 'top') {
+    // Out by a side of a connector, in by the top.
+    const dir = so === 'right' ? 1 : -1;
+    if (ty - sy > 16 && (tx - sx) * dir > 16) pts = [[sx, sy], [tx, sy], [tx, ty]];
     else {
-      // Fan-out (several arrows leaving the source): turn close to the source.
-      // Merge (several arrows entering the target): turn close to the target.
-      const turn = Math.min(32, (ty - sy) / 2);
-      const midY = k > 1 ? sy + turn : m > 1 ? ty - turn : (sy + ty) / 2;
-      pts = [[sx, sy], [sx, midY], [tx, midY], [tx, ty]];
+      const y2 = ty - 24, ox = around(sy, y2, so === 'right');
+      pts = [[sx, sy], [ox, sy], [ox, y2], [tx, y2], [tx, ty]];
+    }
+  } else if (so === 'bottom') {
+    // Out by the bottom, in by a side of a connector.
+    const dir = si === 'left' ? 1 : -1;
+    if (ty - sy > 16 && (tx - sx) * dir > 16) pts = [[sx, sy], [sx, ty], [tx, ty]];
+    else {
+      const y1 = sy + 24, ex = tx - dir * 28;
+      pts = [[sx, sy], [sx, y1], [ex, y1], [ex, ty], [tx, ty]];
     }
   } else {
-    // Target above (or level with) the source: route around on the right.
-    // (e.g. the return arrow of a WHILE loop): pass to the right of every block in between.
-    const y1 = sy + 24, y2 = ty - 24;
-    let right = Math.max(a.x + sa.w, b.x + sb.w);
-    Object.values(g.nodes).forEach(n => { const s = sizeOf(n); if (n.y < y1 && n.y + s.h > y2) right = Math.max(right, n.x + s.w); });
-    const ox = right + 48;
-    pts = [[sx, sy], [sx, y1], [ox, y1], [ox, y2], [tx, y2], [tx, ty]];
+    // Side to side (connector to connector).
+    const facing = (so === 'right' && si === 'left' && tx - sx > 16) || (so === 'left' && si === 'right' && sx - tx > 16);
+    if (facing) { const midX = (sx + tx) / 2; pts = [[sx, sy], [midX, sy], [midX, ty], [tx, ty]]; }
+    else {
+      const ox = so === 'right' ? Math.max(sx, tx) + 32 : Math.min(sx, tx) - 32;
+      pts = [[sx, sy], [ox, sy], [ox, ty], [tx, ty]];
+    }
   }
   const { d, mid } = orthoPath(pts);
-  return { d, mid, sx, sy, tx, ty };
+  return { d, mid, sx, sy, tx, ty, side: si };
 }
 function renderEdges() {
   const mk = edgesMarkup(currentGraph(), 'arrow');
@@ -2284,7 +2350,7 @@ function edgesMarkup(g, prefix) {
     if (!geo) return;
     const t = e.type || 'unknown';
     if (UI.relinkEdge === e.id) return;   // being re-attached: drawn by the preview
-    badges += '<span class="edge-end edge-end--' + t + '" data-edge-end="' + esc(e.id) + '" style="left:' + geo.tx + 'px;top:' + (geo.ty - 4) + 'px" title="Drag to connect this arrow to another step" aria-hidden="true"></span>';
+    badges += '<span class="edge-end edge-end--' + t + '" data-edge-end="' + esc(e.id) + '" style="left:' + (geo.tx + (geo.side === 'left' ? -4 : geo.side === 'right' ? 4 : 0)) + 'px;top:' + (geo.ty - (geo.side === 'top' ? 4 : 0)) + 'px" title="Drag to connect this arrow to another step" aria-hidden="true"></span>';
     const label = e.type ? transLabel(e.type) : 'Transition not specified';
     const desc = label + ': ' + nodeLabel(g.nodes[e.from]) + ' to ' + nodeLabel(g.nodes[e.to]);
     paths += '<path class="edge edge--' + t + '" d="' + geo.d + '" marker-end="url(#' + prefix + '-' + t + ')"><title>' + esc(desc) + '</title></path>';
@@ -2681,7 +2747,7 @@ function addConnector(type, at) {
   if (c.hasDescription) editConnectorDescription(id, true);
   else toast(c.label + ' added. Drag its + port to connect it.', 'success');
 }
-/** Short optional description of a WHILE / TRIGGER connector (DESC_MAX characters). */
+/** Short optional description (condition) of an OR / WHILE / TRIGGER connector (DESC_MAX characters). */
 function editConnectorDescription(id, isNew) {
   const n = S.nodes[id], c = n && connectorById(n.type);
   if (!c || !c.hasDescription) return;
