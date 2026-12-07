@@ -7,6 +7,8 @@ La page d'accueil liste les outils disponibles (`config.js` → `tools`) :
   Leaver), chacun avec son nom et son workflow.
 - **Entitlement Modeling** (`#/entitlement-modeling`) : modéliser librement les relations
   *Roles → Applications → Entitlements*, sur une ou plusieurs pages.
+- **Access Request, Approval & Escalation** (`#/access-request`) : modéliser les processus de
+  demande d'accès, d'approbation et d'escalade (une page par processus).
 
 L'interface est en anglais.
 
@@ -130,6 +132,7 @@ Le script est découpé en sections numérotées (repérables par les bandeaux d
 | 11. Router & render | Navigation par hash, page d'accueil, bandeau (nom + onglets des processus), barre d'actions, *How It Works*, panneau latéral. |
 | 12. Canvas rendering | Rendu des blocs, des connecteurs, des cartes d'action et des flèches (SVG). |
 | 13–14. View & interactions | Zoom, déplacement, recentrage, glisser-déposer avec alignement magnétique, raccourcis clavier. |
+| 15b. Access Request, Approval & Escalation | Trois processus sur le canevas du JML Workflow (voir §6). |
 | 15. Entitlement Modeling | Outil de modélisation Roles → Applications → Entitlements (voir §5). |
 | 16–17. Workspace / Boot | Hauteur de la zone de travail, démarrage. |
 
@@ -296,3 +299,42 @@ de correction ni de minimum d'éléments). *Start Process* ouvre directement l'e
 - Liste des pages : `igaTools.em.models.v1` ; contenu d'une page :
   `igaTools.em.model.<id>.v1` (`items`, ordre de chaque colonne `cols`, relations `rels`).
 - Réglages dans `config.js` → `entitlementModeling` (`title`, `defaultModelName`).
+
+## 6. Access Request, Approval & Escalation
+
+Outil de modélisation libre, accessible depuis la page d'accueil (*Start Process* ouvre directement
+`#/access-request/access-request`, sans écran intermédiaire).
+
+### Pages et bandeau
+- Trois processus, une page chacun : **Access Request**, **Approval**, **Escalation** (onglets du
+  bandeau violet, page affichée rappelée dans la barre d'actions). Chaque page a son propre workflow.
+- Le bandeau reprend celui du JML Workflow ; le nom de la modélisation (champ modifiable) est commun
+  aux trois pages.
+- Barre d'actions : *Back to home*, *Reset Workflow* (réinitialise uniquement la page affichée,
+  après confirmation), *How It Works*, *Export as PPT* (une diapositive 16:9 par processus, fichier
+  `Access-Request-Approval-Escalation.pptx`).
+
+### Construction (même canevas que le JML Workflow)
+- Chaque processus commence par un **Trigger** (bloc violet, en haut), décrit librement (crayon ou
+  <kbd>Entrée</kbd>). Valeurs initiales : *User needs access to an application*, *An access request
+  requires approval*, *An approval request has not been processed within the expected timeframe*.
+- **+ Add an Action** (sous le Trigger et sous toute carte sans suite) ou le **+** sous une carte :
+  choix d'une condition facultative pour la flèche, puis formulaire *Action* (obligatoire),
+  *Performed by* et *Solution* (texte libre). La carte affiche l'action en titre, *Performed by* et
+  *Solution* en secondaire.
+- Les cartes se déplacent librement (les flèches suivent), au clavier avec les flèches.
+- **Flèches** : tirer le + d'une carte vers une autre carte (ou dans le vide pour créer une action à
+  cet endroit). Entrées et sorties multiples, branches et boucles autorisées (pas de flèche vers le
+  Trigger, pas de doublon). On peut déplacer l'extrémité d'une flèche vers une autre carte.
+- **Conditions** (facultatives) : *Approved* (vert), *Rejected* (rouge), *No Response* avec délai
+  facultatif, p. ex. « No Response after 48h » (orange, pointillé), *Condition Met*, *Condition Not
+  Met*, *Custom Condition* (texte libre). Le libellé s'affiche sur la flèche, juste au-dessus de la
+  carte cible ; cliquer dessus (ou sur le petit + d'une flèche sans condition) pour la modifier,
+  changer la carte cible ou supprimer la flèche.
+- **Tidy up** range le workflow de haut en bas, branche par branche, sans modifier les actions, les
+  flèches ni les conditions.
+
+### Enregistrement
+- Nom de la modélisation : `igaTools.ar.meta.v1` ; chaque page : `igaTools.ar.page.<page>.v1`.
+- Réglages dans `config.js` → `accessRequest` (`title`, `defaultModelName`).
+
