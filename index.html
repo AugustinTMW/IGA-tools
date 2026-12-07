@@ -1035,7 +1035,7 @@ const MSG = {
   fromEnd: 'The END node cannot have outgoing connections.',
   get toStart() { return startLabel() + ' cannot have incoming connections.'; },
   duplicate: 'These two steps are already connected.',
-  loop: 'This connection would create a loop in the workflow.',
+  loop: 'A loop is only allowed through a WHILE connector.',
   get startOnce() { return startLabel() + ' can only lead to one action.'; }
 };
 
@@ -1357,8 +1357,30 @@ function canConnect(from, to, ignoreEdgeId) {
   if (b.type === 'start') return { ok: false, reason: MSG.toStart };
   if (edges.some(e => e.from === from && e.to === to)) return { ok: false, reason: MSG.duplicate };
   if (a.type === 'start' && edges.some(e => e.from === from)) return { ok: false, reason: MSG.startOnce };
-  if (reachable(to, null, g).has(from)) return { ok: false, reason: MSG.loop };
+  // A loop is allowed only when it goes through a WHILE connector: refuse if,
+  // avoiding every WHILE block, the target already leads back to the source.
+  if (a.type !== 'while' && b.type !== 'while') {
+    const whiles = new Set(Object.values(S.nodes).filter(n => n.type === 'while').map(n => n.id));
+    if (reachable(to, whiles, g).has(from)) return { ok: false, reason: MSG.loop };
+  }
   return { ok: true };
+}
+/** Arrows that go back to an earlier step (the return arrow of a WHILE loop),
+    found by a depth-first walk from Start. Layout and cascades ignore them. */
+function backEdges(g) {
+  g = g || S;
+  const state = {}, back = new Set();
+  const visit = id => {
+    state[id] = 1;
+    g.edges.forEach(e => {
+      if (e.from !== id || !g.nodes[e.to]) return;
+      if (state[e.to] === 1) back.add(e.id);
+      else if (!state[e.to]) visit(e.to);
+    });
+    state[id] = 2;
+  };
+  ['start'].concat(Object.keys(g.nodes)).forEach(id => { if (g.nodes[id] && !state[id]) visit(id); });
+  return back;
 }
 
 /** Text normalised for comparisons (custom application names). */
@@ -1371,6 +1393,8 @@ function normalize(s) {
    6. AUTOMATIC LAYOUT (layered, top-down)
    ===================================================================== */
 function layeredLayout(g, sizeOf) {
+  const back = backEdges(g);
+  g = { nodes: g.nodes, edges: g.edges.filter(e => !back.has(e.id)) };   // loops (WHILE) do not change the layers
   const ids = Object.keys(g.nodes);
   const indeg = {}; ids.forEach(id => indeg[id] = 0);
   g.edges.forEach(e => { if (indeg[e.to] != null) indeg[e.to]++; });
@@ -1590,7 +1614,9 @@ function openActionModal(opts) {
             toast('Action updated.', 'success');
           } else {
             const id = newId('a');
-            const p = placeNew(parentId || null);
+            const p = opts.at
+              ? { x: snap(opts.at.x - DEFAULT_SIZE.action.w / 2), y: snap(opts.at.y) }   // arrow released in empty space
+              : placeNew(parentId || null);
             S.nodes[id] = { id, type: 'action', x: p.x, y: p.y, name, doer, app };
             if (parentId) S.edges.push({ id: newId('e'), from: parentId, to: id, type: transition || null });
             commit('node:' + id);
@@ -1638,7 +1664,8 @@ function placeNew(parentId) {
    10. CONNECT / EDGE / DELETE FLOWS
    ===================================================================== */
 /* "+" button of a step: choose the transition first (same popover as when an
-   arrow is drawn), then fill in the action. The only way to create an action. */
+   arrow is drawn), then fill in the action. An arrow released in empty space
+   does the same (see finishLink). */
 function addAfter(fromId, btn) {
   const blocked = outgoingBlocked(fromId);
   if (blocked) { toast(blocked, 'error'); return; }
@@ -1727,7 +1754,8 @@ async function deleteNode(id) {
   const n = S.nodes[id];
   if (!isRemovable(n)) return;
   const kind = n.type === 'action' ? 'action' : 'connector', Kind = kind === 'action' ? 'Action' : 'Connector';
-  const children = outEdges(id).map(e => S.nodes[e.to]).filter(isRemovable);
+  const back = backEdges();
+  const children = outEdges(id).filter(e => !back.has(e.id)).map(e => S.nodes[e.to]).filter(isRemovable);
   let choice;
   if (!children.length) {
     choice = await confirmDialog('Delete ' + kind, 'Are you sure you want to delete this ' + kind + '?<br><strong>' + esc(nodeLabel(n)) + '</strong>', 'Delete ' + kind, 'danger') ? 'single' : null;
@@ -1750,7 +1778,7 @@ async function deleteNode(id) {
     const stack = [id];
     while (stack.length) {
       const cur = stack.pop();
-      outEdges(cur).forEach(e => { const t = S.nodes[e.to]; if (isRemovable(t) && !toDelete.has(t.id)) { toDelete.add(t.id); stack.push(t.id); } });
+      outEdges(cur).forEach(e => { const t = S.nodes[e.to]; if (!back.has(e.id) && isRemovable(t) && !toDelete.has(t.id)) { toDelete.add(t.id); stack.push(t.id); } });
     }
   }
   toDelete.forEach(d => { delete S.nodes[d]; });
@@ -2195,7 +2223,7 @@ function nodeHTML(n, g, fromStart) {
 function portHTML(n, name) {
   return '<button type="button" class="port-btn" data-act="add-after" data-port="' + esc(n.id) + '" data-id="' + esc(n.id) + '" data-key="add:' + esc(n.id) + '"' +
     ' aria-label="Add an action after ' + esc(name) + '"' +
-    ' title="Click to add an action. Drag onto another step to draw an arrow.">' + icon('plus') + '</button>';
+    ' title="Click to add an action. Drag onto another step to draw an arrow, or into empty space to add an action there.">' + icon('plus') + '</button>';
 }
 /** Polyline with right angles; the label goes in the middle of the longest vertical segment. */
 function orthoPath(pts) {
@@ -2233,8 +2261,11 @@ function edgeGeometry(e, g) {
     }
   } else {
     // Target above (or level with) the source: route around on the right.
-    const ox = Math.max(a.x + sa.w, b.x + sb.w) + 48;
+    // (e.g. the return arrow of a WHILE loop): pass to the right of every block in between.
     const y1 = sy + 24, y2 = ty - 24;
+    let right = Math.max(a.x + sa.w, b.x + sb.w);
+    Object.values(g.nodes).forEach(n => { const s = sizeOf(n); if (n.y < y1 && n.y + s.h > y2) right = Math.max(right, n.x + s.w); });
+    const ox = right + 48;
     pts = [[sx, sy], [sx, y1], [ox, y1], [ox, y2], [tx, y2], [tx, ty]];
   }
   const { d, mid } = orthoPath(pts);
@@ -2776,7 +2807,9 @@ function updateLink(d, ev) {
   } else if (d.kind === 'relink') {
     tip = 'Release on a step to move this arrow';
   } else {
-    tip = 'Release on a step to connect it';
+    const blocked = outgoingBlocked(d.from);
+    tip = blocked || 'Release to create a new action here';
+    cls = blocked ? 'is-bad' : '';
   }
   d.tip.textContent = tip;
   d.tip.className = 'link-tip ' + cls;
@@ -2824,7 +2857,15 @@ function finishLink(d, ev) {
     });
     return;
   }
-  clearLinkVisuals(d);   // released in empty space: no connection
+  // Released in empty space: same choice as the "+" button, then the action form;
+  // the new action is placed where the arrow was released.
+  const blocked = outgoingBlocked(d.from);
+  if (blocked) { clearLinkVisuals(d); toast(blocked, 'error'); return; }
+  const at = toWorld(ev);
+  clearLinkVisuals(d, true);
+  openTransPop(ev, 'New action here', type => {
+    if (type) openActionModal({ mode: 'create', parentId: d.from, transition: type, at: { x: at.x, y: at.y } });
+  });
 }
 /** Small popover asking for the transition type; cb(type | null). */
 function openTransPop(ev, title, cb) {

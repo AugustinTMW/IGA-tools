@@ -167,7 +167,10 @@ automatiquement.
 
 Le workflow va de *Start* à **END** : *Start* mène à une seule action ; une action peut avoir
 plusieurs actions suivantes (branches parallèles) et plusieurs actions peuvent rejoindre la même
-étape ou END. Les boucles, les doublons et les flèches vers *Start* ou depuis END sont refusés.
+étape ou END. Une boucle n'est autorisée que si elle passe par un connecteur **WHILE** (par exemple
+Action A → Action B → WHILE → retour vers Action A) ; toute autre boucle est refusée, comme les
+doublons et les flèches vers *Start* ou depuis END. La flèche de retour d'une boucle est ignorée par
+*Tidy up* et par la suppression en cascade (les étapes précédentes ne sont pas supprimées).
 
 ## 3. Modifier les listes d'actions, de doers et d'applications
 
@@ -228,12 +231,13 @@ Pour en ajouter une, insérer son tracé SVG (24×24) dans l'objet `ICONS` de `i
   menu Manual / Automatic avant la fenêtre), en cliquant sur son étiquette ou en déplaçant son bout.
 - **Ajouter une action :** cliquer sur le bouton rond « + » en bas d'un bloc (ou <kbd>Entrée</kbd>
   dessus) : un petit menu demande *Manual operation* ou *Automatic operation*, puis la fenêtre
-  d'action s'ouvre. C'est le seul point d'entrée ; le texte « Add an action » affiché sous le « + »
-  est un simple libellé, non cliquable.
+  d'action s'ouvre. On peut aussi tirer une flèche depuis le « + » et la lâcher dans le vide (voir
+  ci-dessous). Le texte « Add an action » affiché sous le « + » est un simple libellé, non cliquable.
 - **Tracer une flèche à la souris :** attraper le bouton rond « + » sous un bloc et le glisser
   - sur un autre bloc : il s'entoure de vert (connexion valide) ou de rouge (refusée, avec la raison) ;
     au relâchement, un petit menu demande *Manual operation* ou *Automatic operation* ;
-  - dans le vide : rien n'est créé (tracer une flèche ne crée jamais d'action).
+  - dans le vide : même parcours que le bouton « + » (*Manual operation* ou *Automatic operation*, puis
+    la fenêtre d'action), la nouvelle action étant placée à l'endroit où la flèche a été lâchée.
 - **Rebrancher une flèche :** attraper le bout de la flèche (petit rond qui apparaît au survol) et le
   déposer sur un autre bloc. Le type de transition est conservé.
 - Le bouton lien (chaîne) à côté de « Add an action » ouvre la fenêtre « Add a connection » (relier à
