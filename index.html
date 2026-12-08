@@ -782,7 +782,7 @@ fieldset.field > legend { margin-bottom: 6px; }
    the sheet itself is invisible, it only defines the limits of the view and of the steps. */
 /* Export as PPT: temporary drawing area, invisible (clipped by a 0 x 0 host) */
 .export-host { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; z-index: -1; }
-.export-stage { position: absolute; left: 0; top: 0; background: #fff; }
+.export-stage { position: absolute; left: 0; top: 0; background: transparent; }
 .export-stage .edges { width: auto; height: auto; }
 .export-stage .node, .export-stage .node * { transition: none !important; }
 .ws-sheet { position: absolute; z-index: 0; pointer-events: none; }
@@ -2321,6 +2321,105 @@ function loadExportLibs() {
   }
   return EXPORT.libs;
 }
+/* ---------- PowerPoint template (assets/ppt-template.pptx) ----------
+   Every export starts from the template: slide 1 (cover) and slide 3
+   (closing) are kept as they are; slide 2 is repeated once per process,
+   only its title is replaced (process name) and the picture is added.
+   The template is embedded in vendor/ppt-template.js (base64) so that it
+   also loads from file://. */
+const PPT_TPL = {
+  // Picture area of slide 2, in EMU (below the title, above the footer).
+  area: { x: 425354, y: 1341438, w: 11342769, h: 5058562 },
+  maxScale: 8000,   // EMU per CSS pixel at most: a small workflow is not blown up
+  mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+};
+function loadPptTemplate() {
+  if (window.IGA_PPT_TEMPLATE) return Promise.resolve(window.IGA_PPT_TEMPLATE);
+  if (!PPT_TPL.load) PPT_TPL.load = loadScript('vendor/ppt-template.js').then(() => window.IGA_PPT_TEMPLATE).catch(err => { PPT_TPL.load = null; throw err; });
+  return PPT_TPL.load;
+}
+function xmlEsc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+/** Replaces the text of the title placeholder of a slide (formatting of the first run kept). */
+function pptSetTitle(xml, title) {
+  const i = xml.indexOf('type="title"');
+  if (i < 0) return xml;
+  const a = xml.lastIndexOf('<p:sp>', i), b = xml.indexOf('</p:sp>', i);
+  if (a < 0 || b < 0) return xml;
+  let first = true;
+  const sp = xml.slice(a, b).replace(/<a:t>[^<]*<\/a:t>/g, () => { const t = first ? '<a:t>' + xmlEsc(title) + '</a:t>' : '<a:t></a:t>'; first = false; return t; });
+  return xml.slice(0, a) + sp + xml.slice(b);
+}
+/**
+ * Builds and downloads a .pptx from the template.
+ * items: [{ title, shot: { data (PNG data URL), w, h }, alt }]
+ */
+async function exportTemplatePpt(items, fileName) {
+  await loadExportLibs();
+  const b64 = await loadPptTemplate();
+  const zip = await window.JSZip.loadAsync(b64, { base64: true });
+  const read = path => zip.file(path).async('string');
+  // No folder entries: PowerPoint asks to repair packages that contain them.
+  const put = (path, data, opt) => zip.file(path, data, Object.assign({ createFolders: false }, opt));
+  let pres = await read('ppt/presentation.xml');
+  let presRels = await read('ppt/_rels/presentation.xml.rels');
+  let types = await read('[Content_Types].xml');
+  // Slide 2 of the template = second entry of the slide list.
+  const ids = pres.match(/<p:sldId [^>]*\/>/g) || [];
+  if (ids.length < 2) throw new Error('Template: slide 2 not found');
+  const baseEntry = ids[1];
+  const baseRid = baseEntry.match(/r:id="([^"]+)"/)[1];
+  const relRe = new RegExp('<Relationship [^>]*Id="' + baseRid + '"[^>]*/>');
+  const basePath = 'ppt/' + presRels.match(relRe)[0].match(/Target="([^"]+)"/)[1];
+  const baseName = basePath.split('/').pop();
+  const baseRelsPath = basePath.replace(baseName, '_rels/' + baseName + '.rels');
+  const baseXml = await read(basePath);
+  const baseRels = await read(baseRelsPath);
+  let nextSlide = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f)).map(f => +f.match(/(\d+)\.xml$/)[1]).reduce((m, n) => Math.max(m, n), 0) + 1;
+  let nextSldId = (pres.match(/<p:sldId id="(\d+)"/g) || []).map(t => +t.match(/\d+/)[0]).reduce((m, n) => Math.max(m, n), 255) + 1;
+  const usedRids = new Set((presRels.match(/Id="rId(\d+)"/g) || []).map(t => +t.match(/\d+/)[0]));
+  let nextRid = 1; const newRid = () => { while (usedRids.has(nextRid)) nextRid++; usedRids.add(nextRid); return 'rId' + nextRid; };
+  const A = PPT_TPL.area;
+  const entries = [];
+  items.forEach((it, i) => {
+    const path = i === 0 ? basePath : 'ppt/slides/slide' + (nextSlide++) + '.xml';
+    const relsPath = path.replace(/slides\/(slide\d+\.xml)$/, 'slides/_rels/$1.rels');
+    // Picture, fitted and centred in the area.
+    const k = Math.min(A.w / it.shot.w, A.h / it.shot.h, PPT_TPL.maxScale);
+    const cx = Math.round(it.shot.w * k), cy = Math.round(it.shot.h * k);
+    const x = Math.round(A.x + (A.w - cx) / 2), y = Math.round(A.y + (A.h - cy) / 2);
+    const media = 'iga-export-' + (i + 1) + '.png';
+    put('ppt/media/' + media, it.shot.data.split(',')[1], { base64: true });
+    const pic = '<p:pic><p:nvPicPr><p:cNvPr id="9001" name="Workflow ' + (i + 1) + '" descr="' + xmlEsc(it.alt || it.title) + '"/>' +
+      '<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>' +
+      '<p:blipFill><a:blip r:embed="rIdIgaPic"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>' +
+      '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+    let xml = pptSetTitle(baseXml, it.title).replace('</p:spTree>', pic + '</p:spTree>');
+    if (i > 0) xml = xml.replace(/(<p14:creationId [^>]*val=")\d+"/, (m, a) => a + (1000000000 + Math.floor(Math.random() * 1000000000)) + '"');
+    put(path, xml);
+    // Relationships: layout (+ notes for the original slide only) and the picture.
+    let rels = i === 0 ? baseRels : baseRels.replace(/<Relationship [^>]*relationships\/notesSlide"[^>]*\/>/g, '');
+    rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + media + '"/></Relationships>');
+    put(relsPath, rels);
+    if (i === 0) { entries.push(baseEntry); return; }
+    const rid = newRid();
+    presRels = presRels.replace('</Relationships>', '<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/' + path.split('/').pop() + '"/></Relationships>');
+    types = types.replace('</Types>', '<Override PartName="/' + path + '" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>');
+    entries.push('<p:sldId id="' + (nextSldId++) + '" r:id="' + rid + '"/>');
+  });
+  pres = pres.replace(baseEntry, entries.join(''));
+  if (!/Extension="png"/i.test(types)) types = types.replace(/(<Types[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>');
+  put('ppt/presentation.xml', pres);
+  put('ppt/_rels/presentation.xml.rels', presRels);
+  put('[Content_Types].xml', types);
+  const app = zip.file('docProps/app.xml');
+  if (app) put('docProps/app.xml', (await app.async('string')).replace(/<Slides>\d+<\/Slides>/, '<Slides>' + (ids.length - 1 + items.length) + '</Slides>'));
+  const blob = await zip.generateAsync({ type: 'blob', mimeType: PPT_TPL.mime, compression: 'DEFLATE' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
 /** Nodes and arrows of a workflow, as on the canvas (state g, node positions shifted by dx, dy). */
 function exportMarkup(g, dx, dy) {
   const shifted = { nodes: {}, edges: g.edges, solutions: g.solutions || {} };
@@ -2383,7 +2482,7 @@ async function captureWorkflow(g) {
     });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const scale = Math.max(0.5, Math.min(2.5, 4800 / W, 4800 / H));
-    const canvas = await window.html2canvas(stage, { backgroundColor: '#ffffff', scale, logging: false, useCORS: true, width: W, height: H, windowWidth: W, windowHeight: H, scrollX: 0, scrollY: 0 });
+    const canvas = await window.html2canvas(stage, { backgroundColor: null, scale, logging: false, useCORS: true, width: W, height: H, windowWidth: W, windowHeight: H, scrollX: 0, scrollY: 0 });
     return { data: canvas.toDataURL('image/png'), w: W, h: H };
   } finally {
     Object.keys(sizes).forEach(k => delete sizes[k]);
@@ -2399,10 +2498,6 @@ async function exportPpt() {
   renderToolbar();
   try {
     await loadExportLibs();
-    const pptx = new window.PptxGenJS();
-    pptx.layout = 'LAYOUT_WIDE';   // 13.33 x 7.5 in (16:9)
-    pptx.title = 'JML Workflows';
-    const brand = (getComputedStyle(document.documentElement).getPropertyValue('--primary-700') || '').trim().replace('#', '') || '4C1D95';
     const shots = [];
     for (const proc of PROCESSES.slice()) {
       const g = proc === PROC && S ? S : (loadState(proc) || initialState());
@@ -2416,16 +2511,7 @@ async function exportPpt() {
       }
       shots.push({ title: (proc.name || '').trim() || 'Untitled Workflow', shot });
     }
-    const area = { x: 0.5, y: 1.2, w: 12.33, h: 5.9 };
-    shots.forEach(({ title, shot }) => {
-      const slide = pptx.addSlide();
-      slide.background = { color: 'FFFFFF' };
-      slide.addText(title, { x: 0.5, y: 0.3, w: 12.33, h: 0.75, fontFace: 'Arial', fontSize: 26, bold: true, color: brand, valign: 'middle', fit: 'shrink' });
-      const k = Math.min(area.w / shot.w, area.h / shot.h);
-      const w = shot.w * k, h = shot.h * k;
-      slide.addImage({ data: shot.data, x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2, w, h, altText: 'Workflow: ' + title });
-    });
-    await pptx.writeFile({ fileName: 'JML-Workflows.pptx' });
+    await exportTemplatePpt(shots.map(({ title, shot }) => ({ title, shot, alt: 'Workflow: ' + title })), 'JML-Workflows.pptx');
     toast('Exported ' + shots.length + ' workflow' + (shots.length > 1 ? 's' : '') + ' to JML-Workflows.pptx.', 'success');
   } catch (err) {
     console.error(err);
@@ -3636,25 +3722,12 @@ async function emExportPpt() {
   emRenderToolbar();
   try {
     await loadExportLibs();
-    const pptx = new window.PptxGenJS();
-    pptx.layout = 'LAYOUT_WIDE';   // 13.33 x 7.5 in (16:9)
-    pptx.title = 'Entitlement Models';
-    const brand = (getComputedStyle(document.documentElement).getPropertyValue('--primary-700') || '').trim().replace('#', '') || '4C1D95';
     const shots = [];
     for (const p of MODELS.slice()) {
       const g = p === MODEL && M ? M : (emLoad(p) || emInitial());
       shots.push({ title: (p.name || '').trim() || emDefaultName(), shot: await emCapture(g) });
     }
-    const area = { x: 0.5, y: 1.2, w: 12.33, h: 5.9 };
-    shots.forEach(({ title, shot }) => {
-      const slide = pptx.addSlide();
-      slide.background = { color: 'FFFFFF' };
-      slide.addText(title, { x: 0.5, y: 0.3, w: 12.33, h: 0.75, fontFace: 'Arial', fontSize: 26, bold: true, color: brand, valign: 'middle', fit: 'shrink' });
-      const k = Math.min(area.w / shot.w, area.h / shot.h);
-      const w = shot.w * k, h = shot.h * k;
-      slide.addImage({ data: shot.data, x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2, w, h, altText: 'Entitlement model: ' + title });
-    });
-    await pptx.writeFile({ fileName: 'Entitlement-Models.pptx' });
+    await exportTemplatePpt(shots.map(({ title, shot }) => ({ title, shot, alt: 'Entitlement model: ' + title })), 'Entitlement-Models.pptx');
     toast('Exported ' + shots.length + ' page' + (shots.length > 1 ? 's' : '') + ' to Entitlement-Models.pptx.', 'success');
   } catch (err) {
     console.error(err);
@@ -4080,26 +4153,12 @@ async function arExportPpt() {
   arRenderToolbar();
   try {
     await loadExportLibs();
-    const pptx = new window.PptxGenJS();
-    pptx.layout = 'LAYOUT_WIDE';
-    pptx.title = arModelName();
-    const brand = (getComputedStyle(document.documentElement).getPropertyValue('--primary-700') || '').trim().replace('#', '') || '4C1D95';
     const shots = [];
     for (const p of AR_PAGES) {
       const g = p === ARP && S ? S : (arLoad(p) || arInitial(p));
       shots.push({ title: p.label, shot: await captureWorkflow(g) });
     }
-    const area = { x: 0.5, y: 1.35, w: 12.33, h: 5.8 };
-    shots.forEach(({ title, shot }) => {
-      const slide = pptx.addSlide();
-      slide.background = { color: 'FFFFFF' };
-      slide.addText(title, { x: 0.5, y: 0.25, w: 12.33, h: 0.7, fontFace: 'Arial', fontSize: 26, bold: true, color: brand, valign: 'middle', fit: 'shrink' });
-      slide.addText(arModelName(), { x: 0.5, y: 0.9, w: 12.33, h: 0.35, fontFace: 'Arial', fontSize: 13, color: '6B6880', valign: 'middle' });
-      const k = Math.min(area.w / shot.w, area.h / shot.h);
-      const w = shot.w * k, h = shot.h * k;
-      slide.addImage({ data: shot.data, x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2, w, h, altText: title + ' workflow' });
-    });
-    await pptx.writeFile({ fileName: 'Access-Request-Approval-Escalation.pptx' });
+    await exportTemplatePpt(shots.map(({ title, shot }) => ({ title, shot, alt: title + ' workflow' })), 'Access-Request-Approval-Escalation.pptx');
     toast('Exported the 3 processes to Access-Request-Approval-Escalation.pptx.', 'success');
   } catch (err) {
     console.error(err);

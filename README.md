@@ -41,9 +41,27 @@ puis ouvrir <http://localhost:8000>.
 | `assets/wavestone-symbol.svg` | Logo affiché en haut à gauche (cadre blanc à contour violet). |
 | `assets/wavestone-logotype.svg` | Logotype Wavestone, dans le coin en haut à droite de la barre blanche, sur toutes les pages. |
 | `assets/apps/` | Logos des applications (Office 365, Outlook pour *Mail Address*) et des solutions proposées par catégorie (`iga/`, `sirh/`, `ad/`). |
-| `vendor/` | Bibliothèques de l'export PowerPoint : [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (`pptxgen.bundle.js`, JSZip inclus) et [html2canvas](https://github.com/niklasvh/html2canvas) 1.4.1, sous licence MIT (fichiers `LICENSE-*.txt`). |
+| `assets/ppt-template.pptx` | Template PowerPoint de tous les exports (voir ci-dessous). |
+| `vendor/` | Bibliothèques de l'export PowerPoint : [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (`pptxgen.bundle.js`, dont seul JSZip est utilisé) et [html2canvas](https://github.com/niklasvh/html2canvas) 1.4.1, sous licence MIT (fichiers `LICENSE-*.txt`), et `ppt-template.js` (le template ci-dessus encodé en base64, pour fonctionner aussi en `file://`). |
 
 Ces fichiers doivent rester dans le même dossier (avec les sous-dossiers `assets/` et `vendor/`).
+
+### Template PowerPoint
+
+Tous les boutons **Export as PPT** (JML Workflow, Entitlement Modeling, Access Request) partent du
+template `assets/ppt-template.pptx` :
+
+- la **slide 1** (couverture) et la **slide 3** (fin) sont conservées telles quelles ;
+- la **slide 2** est dupliquée autant de fois que nécessaire, une par processus / page : seul son
+  **titre** est remplacé par le nom du processus, et le workflow y est collé en image (réduite
+  proportionnellement, centrée sous le titre, fond transparent pour les workflows).
+
+Pour changer de template, remplacez `assets/ppt-template.pptx` (même structure : 3 slides, titre
+dans un espace réservé « Titre » sur la slide 2) puis régénérez `vendor/ppt-template.js` :
+
+```bash
+python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_PPT_TEMPLATE = \"'+base64.b64encode(open('assets/ppt-template.pptx','rb').read()).decode()+'\";\n')"
+```
 
 > **Après une modification de `config.js`**, changez la version `?v=…` de la
 > balise `<script>` en bas de `index.html` (par exemple la date du jour). Sinon, les navigateurs
@@ -65,12 +83,13 @@ Ces fichiers doivent rester dans le même dossier (avec les sous-dossiers `asset
 - **Barre d'actions** : *Back to home*, **Reset Workflow** (vide uniquement le workflow du processus
   affiché, après confirmation ; son nom et les autres processus sont conservés), **How It Works**
   (fenêtre d'explications) et **Export as PPT**.
-- **Export as PPT** : télécharge `JML-Workflows.pptx` (format 16:9) avec **une slide par processus**,
-  dans l'ordre des onglets, y compris les processus non affichés et les workflows vides.
-  - Chaque slide porte le nom du processus en titre (zone de texte modifiable ; *Untitled Workflow*
-    si le nom est vide).
-  - Le workflow complet y figure en image haute résolution, à fond blanc, réduite
-    proportionnellement et centrée : blocs, actions, doers, applications et solutions, flèches et
+- **Export as PPT** : télécharge `JML-Workflows.pptx`, construit sur le template PowerPoint
+  (slide de couverture, **une slide par processus** dans l'ordre des onglets, y compris les
+  processus non affichés et les workflows vides, puis slide de fin).
+  - Chaque slide de processus est une copie de la slide 2 du template dont le titre est le nom du
+    processus (*Untitled Workflow* si le nom est vide).
+  - Le workflow complet y figure en image haute résolution, à fond transparent, réduite
+    proportionnellement (sans agrandir un petit workflow) et centrée sous le titre : blocs, actions, doers, applications et solutions, flèches et
     transitions, connecteurs et descriptions. Les outils d'édition (crayons, poubelles, « + »,
     points de connexion) en sont exclus.
   - Chaque workflow est dessiné à partir de son état enregistré, dans une zone temporaire invisible
@@ -271,8 +290,8 @@ de correction ni de minimum d'éléments). *Start Process* ouvre directement l'e
   pour ajouter une page (nouveau modèle vierge) et la corbeille d'un onglet pour supprimer une page
   (avec confirmation).
 - **Barre d'actions** : *Back to home*, *Tidy up*, puis *Reset Workflow* (vide la page affichée,
-  après confirmation), *How It Works* et *Export as PPT* (une diapositive 16:9 par page, titre = nom
-  de la page, fichier `Entitlement-Models.pptx`).
+  après confirmation), *How It Works* et *Export as PPT* (template PowerPoint : une copie de la slide 2
+  par page, titre = nom de la page, fichier `Entitlement-Models.pptx`).
 
 ### Tableau
 - Trois colonnes de même largeur sur toute la largeur de l'écran, couleurs d'origine :
@@ -311,7 +330,8 @@ Outil de modélisation libre, accessible depuis la page d'accueil (*Start Proces
 - Le bandeau reprend celui du JML Workflow ; le nom de la modélisation (champ modifiable) est commun
   aux trois pages.
 - Barre d'actions : *Back to home*, *Reset Workflow* (réinitialise uniquement la page affichée,
-  après confirmation), *How It Works*, *Export as PPT* (une diapositive 16:9 par processus, fichier
+  après confirmation), *How It Works*, *Export as PPT* (template PowerPoint : une copie de la slide 2
+  par processus, titre = Access Request / Approval / Escalation, fichier
   `Access-Request-Approval-Escalation.pptx`).
 
 ### Construction (même canevas que le JML Workflow)
