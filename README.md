@@ -111,6 +111,15 @@ python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_P
     et le logo de l'application dans le panneau et sur les cartes concernées. Elle est enregistrée dans
     le processus affiché, application par application : deux applications IGA peuvent utiliser deux
     solutions différentes. Une application ajoutée dans l'une de ces catégories propose la même liste ;
+  - **Glisser-déposer d'une application** : une application du panneau (y compris *SIRH*, *IGA tool*,
+    *Active Directory* et leurs instances ×2) peut être glissée dans l'espace de travail, comme un
+    connecteur (aperçu qui suit le pointeur, zone de dépôt surlignée, *Release to create an action here*).
+    Au relâchement, le formulaire *Add an action* s'ouvre avec l'application (et sa solution choisie)
+    présélectionnée, toujours modifiable ; il reste à saisir *Action name* et *Doer*. L'action est créée
+    à l'endroit du dépôt seulement à la validation (*Cancel* n'ajoute rien), avec les mêmes
+    caractéristiques qu'une action créée par « + », et **sans aucune flèche** : on la relie ensuite avec
+    le système de flèches habituel. Un simple clic sur *SIRH* / *IGA tool* / *Active Directory* ouvre
+    toujours la liste des solutions ; les boutons ×2 et poubelle ne déclenchent pas de glisser ;
   - **×2** (au survol de *SIRH*, *IGA tool* et *Active Directory*) : crée une nouvelle instance
     indépendante de la même application (identifiant unique, solution choisie séparément ; la même
     solution peut être choisie plusieurs fois). Utilisable sans limite. Dans le formulaire d'action, les
@@ -119,7 +128,7 @@ python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_P
     instance créée par ×2) : après confirmation (*Delete Doer?* / *Delete Application?*), l'élément est
     retiré de la bibliothèque, ainsi que, dans tous les processus, les actions qui l'utilisent et leurs
     flèches. Les doers et applications standards n'ont pas de poubelle ;
-  - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Seuls les connecteurs se glissent dans le
+  - **Connectors** : **AND**, **OR**, **WHILE**, **TRIGGER**. Ils se glissent dans le
     workflow (ou s'ajoutent au centre de la vue par clic / Entrée). Ce sont des blocs autonomes, comme
     *Start* / *END* : déplaçables, supprimables, reliés par les flèches existantes (plusieurs entrées et
     sorties). OR, WHILE et TRIGGER portent une condition facultative (120 caractères max., compteur),
