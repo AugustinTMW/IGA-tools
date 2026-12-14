@@ -248,6 +248,9 @@ button, input, select { font: inherit; color: inherit; }
 .panel-hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; }
 .legend-item .txt .legend-sub { overflow: hidden; text-overflow: ellipsis; }
 .is-dragged { opacity: .5; }
+.legend-item--drag { cursor: grab; user-select: none; -webkit-user-select: none; }
+.palette-ghost--app { color: var(--ink); border-color: var(--primary); }
+.palette-ghost--app .legend-ico { width: 28px; height: 28px; }
 /* Connectors: colours shared by the panel, the canvas blocks and the drag ghost */
 .conn--and { --c: #0f766e; --c-bg: #e3f5f2; }
 .conn--or { --c: #b45309; --c-bg: #fff1dc; }
@@ -1456,7 +1459,7 @@ function openActionModal(opts) {
   // Option text: application + chosen solution; identical texts (duplicates) are numbered.
   const appText = {}, seen = {};
   apps.forEach(a => { const sol = chosenSolution(a.id), t = a.label + (sol ? ' – ' + sol.label : ''); seen[t] = (seen[t] || 0) + 1; appText[a.id] = seen[t] > 1 ? t + ' (' + seen[t] + ')' : t; });
-  const preDoer = node ? node.doer : '', preApp = node ? node.app : '';
+  const preDoer = node ? node.doer : '', preApp = node ? node.app : (opts.app || '');
   const sugg = JML.actionSuggestions || [];
   const parentNode = S.nodes[parentId];
   const transChip = transition
@@ -1944,6 +1947,7 @@ function showHowItWorks() {
     body: '<ol class="help-steps">' +
       '<li><strong>Name your process</strong><span>Give your JML process a clear name, such as “Arrival Process” or “Departure Process”.</span></li>' +
       '<li><strong>Build your workflow</strong><span>Add actions from the Start block and connect the steps with arrows. Choose the doer and the application of each action in its form.</span></li>' +
+      '<li><strong>Drag an application</strong><span>Drag an application from the Applications panel into the workflow: the action form opens with this application preselected (you can change it). Fill in the action name and the doer, then connect the new action with arrows.</span></li>' +
       '<li><strong>Add doers and applications</strong><span>Use “+ Add Doer” and “+ Add Application”. You can use several applications of the same category, e.g. two IGA tools or several directories.</span></li>' +
       '<li><strong>Use connectors</strong><span>Drag AND, OR, WHILE or TRIGGER into the workflow and connect them with arrows. Add a short condition to OR, WHILE and TRIGGER.</span></li>' +
       '<li><strong>Reset your workflow</strong><span>Use “Reset Workflow” if you want to clear the current process and start again.</span></li>' +
@@ -1972,7 +1976,7 @@ function renderPanel() {
       const sol = chosenSolution(a.id), open = UI.solMenu === a.id;
       const shown = sol ? { image: sol.image, icon: a.icon } : a;
       return '<li class="legend-item legend-item--menu' + (tool ? ' has-tool' : '') + (open ? ' is-open' : '') + '">' +
-        '<button type="button" class="legend-btn" data-act="sol-menu" data-app="' + esc(a.id) + '" data-key="sol:' + esc(a.id) + '" aria-haspopup="listbox" aria-expanded="' + open + '" title="Choose the ' + esc(a.label) + ' solution (optional)">' +
+        '<button type="button" class="legend-btn" data-act="sol-menu" data-app="' + esc(a.id) + '" data-drag="app:' + esc(a.id) + '" data-key="sol:' + esc(a.id) + '" aria-haspopup="listbox" aria-expanded="' + open + '" title="Choose the ' + esc(a.label) + ' solution (optional), or drag into the workflow to create an action">' +
           '<span class="legend-ico legend-ico--app' + (shown.image ? ' has-logo' : '') + '">' + appIcon(shown) + '</span>' +
           '<span class="txt">' + esc(sol ? sol.label : a.label) + (sol ? '<span class="legend-sub">' + esc(a.label) + '</span>' : '') + '</span>' + icon('chevronDown', 'legend-chev') + '</button>' +
         (open ? '<ul class="sol-menu" role="listbox" aria-label="' + esc(a.label) + ' solutions">' +
@@ -1982,7 +1986,7 @@ function renderPanel() {
             '<span class="legend-ico legend-ico--app' + (x.image ? ' has-logo' : '') + '">' + appIcon(x.image ? x : a) + '</span><span>' + esc(x.label) + '</span></button></li>').join('') +
         '</ul>' : '') + tool + '</li>';
     }
-    return '<li class="legend-item' + (tool ? ' has-tool' : '') + '" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '"><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + tool + '</li>';
+    return '<li class="legend-item legend-item--drag' + (tool ? ' has-tool' : '') + '" data-drag="app:' + esc(a.id) + '" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '. Drag into the workflow to create an action."><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + tool + '</li>';
   };
   panel.innerHTML =
     '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
@@ -1990,6 +1994,7 @@ function renderPanel() {
         (d.custom ? '<button type="button" class="legend-tool legend-tool--del" data-act="delete-doer" data-id="' + esc(d.id) + '" data-key="del-doer:' + esc(d.id) + '" aria-label="Delete doer ' + esc(d.label) + '" title="Delete">' + icon('trash') + '</button>' : '') + '</li>').join('') + '</ul>' +
       '<button type="button" class="panel-add" data-act="add-doer" data-key="add-doer">' + icon('plus') + 'Add Doer</button></section>' +
     '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
+      '<p class="panel-hint">Drag an application into the workflow to create an action.</p>' +
       '<ul class="legend-list legend-list--apps">' + apps.map(appItem).join('') + '</ul>' +
       '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button></section>' +
     '<section class="panel-card" aria-labelledby="p-conn"><h2 id="p-conn">' + icon('split') + 'Connectors</h2>' +
@@ -2793,7 +2798,10 @@ function editConnectorDescription(id, isNew) {
 }
 /* Drag a connector from the right panel into the workflow (same pointer logic
    as the canvas): it is placed where it is dropped. A click (or Enter) on a
-   connector adds it in the middle of the view. */
+   connector adds it in the middle of the view.
+   An application can be dragged the same way: on release, the action form
+   opens with the application preselected; the action is created at the drop
+   point only when the form is validated, without any arrow. */
 function bindPalette() {
   if (bindPalette.done) return;
   bindPalette.done = true;
@@ -2807,10 +2815,12 @@ function bindPalette() {
   };
   document.addEventListener('pointerdown', ev => {
     if (ev.button !== 0 || !inJml()) return;
-    const src = ev.target.closest('#panel [data-drag^="connector:"]');
+    if (FLOW !== 'jml' || ev.target.closest('.legend-tool, .sol-menu')) return;
+    const src = ev.target.closest('#panel [data-drag^="connector:"], #panel [data-drag^="app:"]');
     if (!src) return;
     if (ev.pointerType === 'mouse') ev.preventDefault();   // no text selection while dragging
-    pd = { id: src.dataset.drag.split(':')[1], src, sx: ev.clientX, sy: ev.clientY, moved: false };
+    const [kind, id] = src.dataset.drag.split(':');
+    pd = { kind, id, src, sx: ev.clientX, sy: ev.clientY, moved: false };
   });
   document.addEventListener('pointermove', ev => {
     if (!pd) return;
@@ -2818,15 +2828,21 @@ function bindPalette() {
       if (Math.abs(ev.clientX - pd.sx) + Math.abs(ev.clientY - pd.sy) < 6) return;
       pd.moved = true;
       pd.ghost = document.createElement('div');
-      pd.ghost.className = 'palette-ghost conn--' + pd.id;
-      pd.ghost.innerHTML = pd.src.querySelector('.conn-ico').outerHTML + '<span>' + esc(connectorById(pd.id).label) + '</span>';
+      if (pd.kind === 'app') {
+        const a = appById(pd.id), sol = chosenSolution(pd.id);
+        pd.ghost.className = 'palette-ghost palette-ghost--app';
+        pd.ghost.innerHTML = pd.src.querySelector('.legend-ico').outerHTML + '<span>' + esc(sol ? sol.label : (a ? a.label : '')) + '</span>';
+      } else {
+        pd.ghost.className = 'palette-ghost conn--' + pd.id;
+        pd.ghost.innerHTML = pd.src.querySelector('.conn-ico').outerHTML + '<span>' + esc(connectorById(pd.id).label) + '</span>';
+      }
       document.body.appendChild(pd.ghost);
       pd.src.classList.add('is-dragged');
     }
     pd.ghost.style.left = ev.clientX + 'px'; pd.ghost.style.top = ev.clientY + 'px';
     const el = overCanvas(ev);
     canvasEl.classList.toggle('is-palette-target', !!el);
-    pd.ghost.dataset.tip = el ? 'Release to add it here' : 'Drop in the workflow';
+    pd.ghost.dataset.tip = el ? (pd.kind === 'app' ? 'Release to create an action here' : 'Release to add it here') : 'Drop in the workflow';
   });
   const finish = ev => {
     if (!pd) return;
@@ -2837,7 +2853,13 @@ function bindPalette() {
     setTimeout(() => { UI.paletteDrop = false; }, 0);
     if (ev.type !== 'pointerup' || !overCanvas(ev) || !S) return;
     UI.autoFit = false;
-    addConnector(d.id, toWorld(ev));
+    const at = toWorld(ev);
+    if (d.kind === 'app') {
+      if (!appById(d.id)) return;
+      UI.solMenu = null;
+      // Centred on the drop point; nothing is added if the form is cancelled.
+      openActionModal({ mode: 'create', app: d.id, at: { x: at.x, y: at.y - DEFAULT_SIZE.action.h / 2 } });
+    } else addConnector(d.id, at);
   };
   document.addEventListener('pointerup', finish);
   document.addEventListener('pointercancel', finish);
@@ -3042,7 +3064,7 @@ async function onJmlClick(ev) {
     case 'new-process': newProcess(); break;
     case 'help': if (FLOW === 'ar') arShowHelp(); else showHowItWorks(); break;
     case 'export-ppt': if (FLOW === 'ar') arExportPpt(); else exportPpt(); break;
-    case 'sol-menu': UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
+    case 'sol-menu': if (UI.paletteDrop) { UI.paletteDrop = false; break; } UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
     case 'sol-pick': {
       setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
       renderJml('sol:' + b.dataset.app);
