@@ -1535,6 +1535,7 @@ function openActionModal(opts) {
             S.nodes[id] = { id, type: 'action', x: p.x, y: p.y, name, doer, app };
             if (parentId) S.edges.push({ id: newId('e'), from: parentId, to: id, type: transition || null });
             commit('node:' + id);
+            if (makeRoom(id, true)) commit('node:' + id);   // measured size: no overlap with Start, END or another step
             ensureVisible(id);
             toast('Action “' + name + '” added.', 'success');
           }
@@ -1549,6 +1550,106 @@ function ensureCustomApp(label) {
 }
 function newId(prefix) { return prefix + (S.seq++); }
 
+/* ---------- Room for a step (JML) ----------
+   A step must never cover another one (nor its "+" button), nor sit on an
+   arrow between two other steps. After an action or a connector is added
+   (dropped from the panel, "+" button, arrow released in empty space) or after
+   a step is moved, the workspace makes room:
+   - steps above it (always Start) keep their place: the step goes just below them;
+   - an arrow under the step: the step moves aside, next to the arrow;
+   - steps below it (always END) move down, with everything under them, so the
+     order of the workflow is kept and the arrows simply follow;
+   - a new step never ends up under END: END moves down below it.
+   The work sheet grows with the workflow. No arrow is created or removed. */
+const ROOM_GAP = 32, ROOM_HANDLE = 56;
+const snapUp = v => Math.ceil(v / SNAP) * SNAP;
+function makeRoom(id, isNew) {
+  if (FLOW !== 'jml' || !S || !S.nodes[id]) return false;
+  const N = S.nodes[id];
+  const all = Object.values(S.nodes), others = all.filter(n => n.id !== id);
+  const rect = n => { const z = sizeOf(n); return { x: n.x, y: n.y, w: z.w, h: z.h + (n.type === 'end' ? 0 : ROOM_HANDLE) }; };
+  const card = n => { const z = sizeOf(n); return { x: n.x, y: n.y, w: z.w, h: z.h }; };
+  const hit = (a, b, m) => a.x < b.x + b.w + m && a.x + a.w + m > b.x && a.y < b.y + b.h + m && a.y + a.h + m > b.y;
+  const segments = e => {
+    const geo = edgeGeometry(e, S); if (!geo) return [];
+    const v = geo.d.match(/-?\d+(\.\d+)?/g).map(Number), out = [];
+    for (let k = 0; k + 3 < v.length; k += 2) out.push({ x: Math.min(v[k], v[k + 2]), y: Math.min(v[k + 1], v[k + 3]), w: Math.abs(v[k + 2] - v[k]), h: Math.abs(v[k + 3] - v[k + 1]) });
+    return out;
+  };
+  /** Segments of the arrows of other steps that pass under the step. */
+  const arrowsOver = () => {
+    const r = rect(N), out = [];
+    S.edges.forEach(e => { if (e.from !== id && e.to !== id) segments(e).forEach(sg => { if (hit(r, sg, 12)) out.push(sg); }); });
+    return out;
+  };
+  /** Arrow / step pairs where an arrow crosses a step that is not one of its ends. */
+  const crossings = () => {
+    const out = new Set();
+    S.edges.forEach(e => segments(e).forEach(sg => Object.values(S.nodes).forEach(n => {
+      if (n.id !== e.from && n.id !== e.to && hit(sg, card(n), 0)) out.add(e.id + '|' + n.id);
+    })));
+    return out;
+  };
+  /** One placement attempt from the current position of the step. */
+  const resolve = () => {
+    for (let pass = 0; pass < 12; pass++) {
+      let changed = false;
+      // 1. Steps above: the step goes just below them (Start always stays above, END never does).
+      if (N.type !== 'start') {
+        for (let i = 0; i < 100; i++) {
+          const r = rect(N), cy = N.y + sizeOf(N).h / 2;
+          const above = others.filter(n => n.type !== 'end' && (n.type === 'start' || N.type === 'end' || n.y + sizeOf(n).h / 2 <= cy) && hit(r, rect(n), ROOM_GAP));
+          if (!above.length) break;
+          N.y = snapUp(Math.max(...above.map(n => { const q = rect(n); return q.y + q.h + ROOM_GAP; })));
+          changed = true;
+        }
+      }
+      // 2. Arrow under the step: move aside, on the side where the step was dropped.
+      const segs = arrowsOver();
+      if (segs.length) {
+        const x1 = Math.min(...segs.map(q => q.x)), x2 = Math.max(...segs.map(q => q.x + q.w)), w = sizeOf(N).w;
+        N.x = N.x + w / 2 >= (x1 + x2) / 2 ? snapUp(x2 + ROOM_GAP) : snap(Math.floor((x1 - ROOM_GAP - w) / SNAP) * SNAP);
+        continue;
+      }
+      // 3. Steps below: they move down together with every step under them.
+      const r = rect(N);
+      const below = others.filter(n => hit(r, rect(n), ROOM_GAP));
+      if (below.length) {
+        const top = Math.min(...below.map(n => n.y));
+        const shift = snapUp(r.y + r.h + ROOM_GAP - top);
+        if (shift > 0) { others.forEach(n => { if (n.y >= top) n.y += shift; }); changed = true; }
+      }
+      // 4. A new step comes before END: END stays below it.
+      const end = S.nodes.end;
+      if (isNew && end && N.type !== 'end' && end.y < r.y + r.h + ROOM_GAP) { end.y = snapUp(r.y + r.h + ROOM_GAP); changed = true; }
+      if (!changed) return;
+    }
+  };
+  const save = () => all.map(n => [n, n.x, n.y]), restore = snap0 => snap0.forEach(([n, x, y]) => { n.x = x; n.y = y; });
+  const start = save();
+  if (!isNew) { resolve(); return start.some(([n, x, y]) => n.x !== x || n.y !== y); }
+  // A new step must not make an arrow cross a step either (its own arrow, an
+  // arrow stretched by the steps moved down, the spread of its parent's arrows):
+  // try the nearest places, same row first, then the rows below.
+  let before;
+  { const edges = S.edges; delete S.nodes[id]; S.edges = edges.filter(e => e.from !== id && e.to !== id);
+    try { before = crossings(); } finally { S.nodes[id] = N; S.edges = edges; } }
+  const clean = () => { for (const c of crossings()) if (!before.has(c)) return false; return true; };
+  const x0 = N.x, y0 = N.y, sx = sizeOf(N).w + ROOM_GAP, sy = rect(N).h + ROOM_GAP;
+  const cands = [[0, 0]];
+  for (let j = 0; j <= 3; j++) for (let k = -5; k <= 5; k++) if (j || k) cands.push([k, j]);
+  cands.sort((p, q) => (Math.abs(p[0]) + p[1] * 1.5) - (Math.abs(q[0]) + q[1] * 1.5));
+  let first = null;
+  for (const [k, j] of cands) {
+    restore(start);
+    N.x = snap(x0 + k * sx); N.y = snapUp(y0 + j * sy);
+    resolve();
+    if (clean()) { first = null; break; }
+    if (!first) first = save();
+  }
+  if (first) restore(first);   // no place without a crossing: keep the nearest one (no overlap anyway)
+  return start.some(([n, x, y]) => n.x !== x || n.y !== y);
+}
 /* Where to place a new action (below its parent, without overlapping). */
 function placeNew(parentId) {
   const size = { w: DEFAULT_SIZE.action.w, h: DEFAULT_SIZE.action.h + 56 }, GAP = 60; // + room for the handle under the card
@@ -1565,7 +1666,7 @@ function placeNew(parentId) {
     const cand = { x: snap(pcx + o - size.w / 2), y, w: size.w, h: size.h };
     const blocking = nodes.filter(n => overlaps(cand, rect(n), 24));
     if (blocking.some(n => n.y <= y + 10)) continue;
-    if (blocking.length) {
+    if (blocking.length && FLOW !== 'jml') {   // JML: makeRoom moves the steps below once the action exists
       const top = Math.min(...blocking.map(n => n.y));
       const shift = snap(cand.y + cand.h + GAP - top);
       nodes.forEach(n => { if (n.y >= top - 1) n.y += shift; });
@@ -1948,6 +2049,7 @@ function showHowItWorks() {
       '<li><strong>Name your process</strong><span>Give your JML process a clear name, such as “Arrival Process” or “Departure Process”.</span></li>' +
       '<li><strong>Build your workflow</strong><span>Add actions from the Start block and connect the steps with arrows. Choose the doer and the application of each action in its form.</span></li>' +
       '<li><strong>Drag an application</strong><span>Drag an application from the Applications panel into the workflow: the action form opens with this application preselected (you can change it). Fill in the action name and the doer, then connect the new action with arrows.</span></li>' +
+      '<li><strong>Room is made automatically</strong><span>Steps never overlap: when you add or move a step, the steps below it (and END) move down and the arrows follow. A step dropped on an arrow moves next to it.</span></li>' +
       '<li><strong>Add doers and applications</strong><span>Use “+ Add Doer” and “+ Add Application”. You can use several applications of the same category, e.g. two IGA tools or several directories.</span></li>' +
       '<li><strong>Use connectors</strong><span>Drag AND, OR, WHILE or TRIGGER into the workflow and connect them with arrows. Add a short condition to OR, WHILE and TRIGGER.</span></li>' +
       '<li><strong>Reset your workflow</strong><span>Use “Reset Workflow” if you want to clear the current process and start again.</span></li>' +
@@ -2704,7 +2806,10 @@ function bindCanvas() {
     }
     if (drag.kind === 'node') {
       drag.el.classList.remove('is-dragging');
-      if (drag.moved) saveState(); else drag.el.focus({ preventScroll: true });
+      if (drag.moved) {
+        if (makeRoom(drag.id)) renderCanvas();   // arrows follow the steps moved
+        saveState();
+      } else drag.el.focus({ preventScroll: true });
     }
     canvasEl.classList.remove('is-panning');
     try { canvasEl.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
@@ -2766,6 +2871,7 @@ function addConnector(type, at) {
   S.nodes[id] = { id, type, x, y };
   if (c.hasDescription) S.nodes[id].description = '';
   commit('node:' + id);
+  if (makeRoom(id, true)) commit('node:' + id);
   ensureVisible(id);
   if (c.hasDescription) editConnectorDescription(id, true);
   else toast(c.label + ' added. Drag its + port to connect it.', 'success');
