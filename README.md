@@ -100,6 +100,19 @@ python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_P
     relire les logos dans une image : l'export utilise alors l'icône de l'application. Les logos
     apparaissent quand le site est servi par un serveur web (GitHub Pages, SharePoint,
     `python3 -m http.server`…).
+- **Espace de travail adaptatif** : les étapes ne se superposent jamais. Après l'ajout d'une action
+  (bouton « + », flèche relâchée dans le vide, application glissée depuis le panneau) ou d'un
+  connecteur, et après le déplacement d'une étape à la souris, l'espace s'adapte automatiquement :
+  - une étape posée sur ou juste sous une étape au-dessus d'elle (toujours *Start*) se place juste en
+    dessous, avec la place du bouton « + » ;
+  - une étape posée sur une flèche entre deux autres étapes se décale à côté de la flèche ;
+  - les étapes en dessous (toujours *END*) descendent, avec tout ce qui se trouve sous elles, pour
+    garder l'ordre du workflow ; une nouvelle étape reste toujours au-dessus de *END* ;
+  - une nouvelle action ne doit faire passer aucune flèche sur une autre étape : sinon, elle prend la
+    place libre la plus proche (même rangée, puis rangées suivantes).
+  Les flèches suivent les étapes déplacées ; aucune connexion n'est créée ni supprimée. La feuille de
+  travail s'agrandit avec le workflow. Les positions sont enregistrées (rechargement, export
+  PowerPoint) et le comportement est le même dans tous les processus (Joiner, Mover, Leaver…).
 - **Panneau latéral** :
   - **Doers** : liste et bouton **+ Add Doer** (nom obligatoire, pas de doublon, nombre illimité) ;
   - **Applications** : liste sur deux colonnes ; chaque application a une catégorie (*IGA*,
