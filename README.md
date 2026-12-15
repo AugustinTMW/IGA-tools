@@ -42,7 +42,7 @@ puis ouvrir <http://localhost:8000>.
 | `assets/wavestone-logotype.svg` | Logotype Wavestone, dans le coin en haut à droite de la barre blanche, sur toutes les pages. |
 | `assets/apps/` | Logos des applications (Office 365, Outlook pour *Mail Address*) et des solutions proposées par catégorie (`iga/`, `sirh/`, `ad/`). |
 | `assets/ppt-template.pptx` | Template PowerPoint de tous les exports (voir ci-dessous). |
-| `vendor/` | Bibliothèques de l'export PowerPoint : [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (`pptxgen.bundle.js`, dont seul JSZip est utilisé) et [html2canvas](https://github.com/niklasvh/html2canvas) 1.4.1, sous licence MIT (fichiers `LICENSE-*.txt`), et `ppt-template.js` (le template ci-dessus encodé en base64, pour fonctionner aussi en `file://`). |
+| `vendor/` | Bibliothèques de l'export PowerPoint : [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (`pptxgen.bundle.js`, dont seul JSZip est utilisé) et [html2canvas](https://github.com/niklasvh/html2canvas) 1.4.1 (capture d'image de l'Entitlement Modeling uniquement), sous licence MIT (fichiers `LICENSE-*.txt`), et `ppt-template.js` (le template ci-dessus encodé en base64, pour fonctionner aussi en `file://`). |
 
 Ces fichiers doivent rester dans le même dossier (avec les sous-dossiers `assets/` et `vendor/`).
 
@@ -53,8 +53,32 @@ template `assets/ppt-template.pptx` :
 
 - la **slide 1** (couverture) et la **slide 3** (fin) sont conservées telles quelles ;
 - la **slide 2** est dupliquée autant de fois que nécessaire, une par processus / page : seul son
-  **titre** est remplacé par le nom du processus, et le workflow y est collé en image (réduite
-  proportionnellement, centrée sous le titre, fond transparent pour les workflows).
+  **titre** est remplacé par le nom du processus, et le workflow y est ajouté sous le titre.
+- **JML Workflow** et **Access Request, Approval & Escalation** produisent des **objets PowerPoint
+  natifs, entièrement modifiables** (aucune image) : chaque Start / END, trigger, action, connecteur
+  AND / OR / WHILE / TRIGGER et chaque libellé de condition est une forme indépendante dont le texte
+  est éditable ; chaque flèche est un **connecteur PowerPoint** (droit ou en coude) accroché aux deux
+  formes qu'il relie, qui suit les formes quand on les déplace. Couleurs, dégradés, bordures,
+  pointillés, tailles, polices et tracés reprennent ceux du canevas ; le schéma est réduit
+  proportionnellement et centré sous le titre. **Entitlement Modeling** reste exporté en image.
+
+### Export PowerPoint modifiable (architecture)
+
+Le code commun est la section *12c. EDITABLE POWERPOINT DIAGRAMS* de `index.html`, utilisée par
+les deux outils :
+
+1. `workflowDiagram(graph)` dessine le workflow enregistré dans une zone invisible avec les
+   composants du canevas (le même rendu que l'écran, donc les spécificités de chaque outil sont
+   conservées), puis en extrait un **modèle** : formes (boîte, remplissage, bordure, bandeau,
+   arrondi, paragraphes et styles de texte), liens (forme de départ / d'arrivée, côtés, points du
+   tracé, couleur, épaisseur, pointillés) et libellés de condition. La zone est ensuite supprimée.
+2. `pptDiagramXml(model, zone)` convertit ce modèle en DrawingML : `p:sp` / `p:grpSp` pour les
+   formes, `p:cxnSp` avec `stCxn` / `endCxn` (points de connexion haut / gauche / bas / droite)
+   pour les flèches ; les coudes sont exprimés par `bentConnector2…5` et leurs ajustements.
+3. `exportTemplatePpt(items)` insère ce XML dans chaque copie de la slide 2 du template.
+
+`exportPpt()` (JML) et `arExportPpt()` (Access Request) se contentent de fournir la liste
+titre + modèle de chaque slide.
 
 Pour changer de template, remplacez `assets/ppt-template.pptx` (même structure : 3 slides, titre
 dans un espace réservé « Titre » sur la slide 2) puis régénérez `vendor/ppt-template.js` :
@@ -88,18 +112,15 @@ python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_P
   processus non affichés et les workflows vides, puis slide de fin).
   - Chaque slide de processus est une copie de la slide 2 du template dont le titre est le nom du
     processus (*Untitled Workflow* si le nom est vide).
-  - Le workflow complet y figure en image haute résolution, à fond transparent, réduite
-    proportionnellement (sans agrandir un petit workflow) et centrée sous le titre : blocs, actions, doers, applications et solutions, flèches et
-    transitions, connecteurs et descriptions. Les outils d'édition (crayons, poubelles, « + »,
-    points de connexion) en sont exclus.
+  - Le workflow complet y figure sous forme d'**objets PowerPoint modifiables** (voir
+    « Export PowerPoint modifiable »), réduit proportionnellement et centré sous le titre : Start /
+    END, actions avec doers, applications et solutions, connecteurs et leurs descriptions, flèches
+    (connecteurs accrochés aux formes) et libellés de transition. Les outils d'édition (crayons,
+    poubelles, « + », points de connexion) en sont exclus.
   - Chaque workflow est dessiné à partir de son état enregistré, dans une zone temporaire invisible
     qui réutilise les composants du canevas, puis supprimée : le processus affiché ne change pas.
   - Pendant l'export, le bouton est désactivé et affiche *Exporting...* ; en cas d'erreur, un
     message s'affiche et aucun workflow n'est modifié.
-  - En ouvrant `index.html` directement depuis le disque (`file://`), le navigateur interdit de
-    relire les logos dans une image : l'export utilise alors l'icône de l'application. Les logos
-    apparaissent quand le site est servi par un serveur web (GitHub Pages, SharePoint,
-    `python3 -m http.server`…).
 - **Espace de travail adaptatif** : les étapes ne se superposent jamais. Après l'ajout d'une action
   (bouton « + », flèche relâchée dans le vide, application glissée depuis le panneau) ou d'un
   connecteur, et après le déplacement d'une étape à la souris, l'espace s'adapte automatiquement :
@@ -354,7 +375,8 @@ Outil de modélisation libre, accessible depuis la page d'accueil (*Start Proces
 - Barre d'actions : *Back to home*, *Reset Workflow* (réinitialise uniquement la page affichée,
   après confirmation), *How It Works*, *Export as PPT* (template PowerPoint : une copie de la slide 2
   par processus, titre = Access Request / Approval / Escalation, fichier
-  `Access-Request-Approval-Escalation.pptx`).
+  `Access-Request-Approval-Escalation.pptx` ; trigger, actions, flèches colorées et libellés de
+  condition y sont des formes et connecteurs PowerPoint modifiables).
 
 ### Construction (même canevas que le JML Workflow)
 - Chaque processus commence par un **Trigger** (bloc violet, en haut), décrit librement (crayon ou

@@ -1140,7 +1140,7 @@ const transShort = id => (transById(id) || {}).short || 'Unspecified';
 const transIcon = id => (transById(id) || {}).icon || 'arrowRight';
 /** Application icon: real logo when config.js gives an image, generic icon otherwise. */
 function appIcon(app) {
-  if (app && app.image && !EXPORT.noLogos) return '<img class="app-logo" src="' + esc(app.image) + '" alt="">';
+  if (app && app.image) return '<img class="app-logo" src="' + esc(app.image) + '" alt="">';
   return icon(app ? app.icon : 'package');
 }
 /* Optional solution chosen for an IGA / HRIS / Active Directory application
@@ -2402,14 +2402,14 @@ function edgesMarkup(g, prefix) {
 /* =====================================================================
    12b. EXPORT AS PPT
    All the JML processes, in the order of the tabs, one slide each (16:9):
-   the process name as an editable title and the whole workflow as a
-   high-resolution image. Each workflow is drawn from its saved state with
-   the canvas components (nodeHTML, edgesMarkup) in a temporary off-screen
-   area, without the editing controls, captured with html2canvas, then
-   removed. The visible process is not changed. Libraries (vendor/) are
-   loaded on first use: no CDN, works from file:// too.
+   the process name as the title and the whole workflow as editable
+   PowerPoint shapes and connectors (see 12c, shared with the Access
+   Request tool). Each workflow is drawn from its saved state with the
+   canvas components (nodeHTML, edgesMarkup) in a temporary off-screen area,
+   read back, then removed. The visible process is not changed. Libraries
+   (vendor/) are loaded on first use: no CDN, works from file:// too.
    ===================================================================== */
-const EXPORT = { pad: 40, libs: null, noLogos: false };
+const EXPORT = { pad: 40, libs: null };
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -2490,22 +2490,28 @@ async function exportTemplatePpt(items, fileName) {
   items.forEach((it, i) => {
     const path = i === 0 ? basePath : 'ppt/slides/slide' + (nextSlide++) + '.xml';
     const relsPath = path.replace(/slides\/(slide\d+\.xml)$/, 'slides/_rels/$1.rels');
-    // Picture, fitted and centred in the area.
-    const k = Math.min(A.w / it.shot.w, A.h / it.shot.h, PPT_TPL.maxScale);
-    const cx = Math.round(it.shot.w * k), cy = Math.round(it.shot.h * k);
-    const x = Math.round(A.x + (A.w - cx) / 2), y = Math.round(A.y + (A.h - cy) / 2);
-    const media = 'iga-export-' + (i + 1) + '.png';
-    put('ppt/media/' + media, it.shot.data.split(',')[1], { base64: true });
-    const pic = '<p:pic><p:nvPicPr><p:cNvPr id="9001" name="Workflow ' + (i + 1) + '" descr="' + xmlEsc(it.alt || it.title) + '"/>' +
-      '<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>' +
-      '<p:blipFill><a:blip r:embed="rIdIgaPic"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>' +
-      '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
-    let xml = pptSetTitle(baseXml, it.title).replace('</p:spTree>', pic + '</p:spTree>');
+    let content, media = null;
+    if (it.diagram) {
+      // Workflow as editable shapes and connectors (JML Workflow, Access Request).
+      content = pptDiagramXml(it.diagram, A, 1000).xml;
+    } else {
+      // Picture, fitted and centred in the area (Entitlement Modeling).
+      const k = Math.min(A.w / it.shot.w, A.h / it.shot.h, PPT_TPL.maxScale);
+      const cx = Math.round(it.shot.w * k), cy = Math.round(it.shot.h * k);
+      const x = Math.round(A.x + (A.w - cx) / 2), y = Math.round(A.y + (A.h - cy) / 2);
+      media = 'iga-export-' + (i + 1) + '.png';
+      put('ppt/media/' + media, it.shot.data.split(',')[1], { base64: true });
+      content = '<p:pic><p:nvPicPr><p:cNvPr id="9001" name="Workflow ' + (i + 1) + '" descr="' + xmlEsc(it.alt || it.title) + '"/>' +
+        '<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>' +
+        '<p:blipFill><a:blip r:embed="rIdIgaPic"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>' +
+        '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+    }
+    let xml = pptSetTitle(baseXml, it.title).replace('</p:spTree>', content + '</p:spTree>');
     if (i > 0) xml = xml.replace(/(<p14:creationId [^>]*val=")\d+"/, (m, a) => a + (1000000000 + Math.floor(Math.random() * 1000000000)) + '"');
     put(path, xml);
-    // Relationships: layout (+ notes for the original slide only) and the picture.
+    // Relationships: layout (+ notes for the original slide only) and the picture, if any.
     let rels = i === 0 ? baseRels : baseRels.replace(/<Relationship [^>]*relationships\/notesSlide"[^>]*\/>/g, '');
-    rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + media + '"/></Relationships>');
+    if (media) rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + media + '"/></Relationships>');
     put(relsPath, rels);
     if (i === 0) { entries.push(baseEntry); return; }
     const rid = newRid();
@@ -2539,8 +2545,118 @@ function exportMarkup(g, dx, dy) {
     return { graph: S, nodes: list.map(n => nodeHTML(n, S, fromStart)).join('') };
   } finally { S = prevS; }
 }
-/** Draws one workflow off-screen and returns a PNG (data URL) with its size. */
-async function captureWorkflow(g) {
+/* =====================================================================
+   12c. EDITABLE POWERPOINT DIAGRAMS (JML Workflow, Access Request)
+   Common to both tools, no image:
+   1. workflowDiagram(g): the workflow is drawn off-screen with the canvas
+      components (nodeHTML, edgesMarkup: same sizes, colours, texts and arrow
+      routes as in the app), then read back as a neutral model: steps (box,
+      fill, border, top band, paragraphs and text runs), arrows (orthogonal
+      route, colour, dash, sides) and arrow labels.
+   2. pptDiagramXml(model, area): the model is written as native PowerPoint
+      shapes (DrawingML), scaled to fit the slide:
+      - one shape per step, with its texts (a group card + top band when the
+        card has a coloured top band);
+      - one elbow connector per arrow, glued to its two steps (it stays
+        attached when a step is moved in PowerPoint);
+      - one shape per arrow label (transition, condition).
+   ===================================================================== */
+const PPTX = { pad: 40, maxScale: 8000, font: 'Segoe UI' };   // maxScale: EMU per CSS pixel at most (small workflows are not blown up)
+/* Elements read as paragraphs (one text line or block each). */
+const PPTX_PARAS = '.card-title, .card-meta li, .trigger-eyebrow, .trigger-text, .conn-label, .conn-desc, .node--fixed:not(.node--trigger) > span:not(.node-icon):not(.lock), .edge-badge > span';
+const PPTX_SKIP = 'svg, .meta-ico, .node-icon, .sr-only, .lock';
+
+function cssColor(v) {
+  const m = String(v || '').match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+  const a = p.length > 3 ? p[3] : 1;
+  if (!(a > 0)) return null;
+  return { hex: p.slice(0, 3).map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('').toUpperCase(), alpha: a };
+}
+function cssGradient(v) {
+  const m = String(v || '').match(/linear-gradient\((.*)\)\s*$/);
+  if (!m) return null;
+  const ang = m[1].match(/^\s*(-?[\d.]+)deg/);
+  const stops = [...m[1].matchAll(/(rgba?\([^)]+\))\s*(-?[\d.]+%)?/g)];
+  if (stops.length < 2) return null;
+  return {
+    type: 'grad', angle: ang ? +ang[1] : 180,
+    stops: stops.map((s, i) => ({ c: cssColor(s[1]) || { hex: 'FFFFFF', alpha: 1 }, pos: s[2] ? parseFloat(s[2]) : i * 100 / (stops.length - 1) }))
+  };
+}
+/** Fill, border, top band and radius of a box, from its computed style. */
+function pptBoxStyle(el) {
+  const cs = getComputedStyle(el);
+  const solid = cssColor(cs.backgroundColor);
+  const fill = cssGradient(cs.backgroundImage) || (solid ? { type: 'solid', c: solid } : null);
+  const side = s => ({ w: parseFloat(cs['border' + s + 'Width']) || 0, c: cssColor(cs['border' + s + 'Color']), style: cs['border' + s + 'Style'] });
+  const top = side('Top'), left = side('Left'), right = side('Right');
+  const line = left.w && left.c && left.style !== 'none' ? { w: left.w, c: left.c, dash: left.style === 'dashed' || left.style === 'dotted' } : null;
+  const accent = top.c && top.style !== 'none' && top.w > (line ? line.w : 0) + 0.5 ? { h: top.w, c: top.c } : null;
+  return {
+    fill, line, accent, radius: parseFloat(cs.borderTopLeftRadius) || 0,
+    pad: { l: (parseFloat(cs.paddingLeft) || 0) + left.w, r: (parseFloat(cs.paddingRight) || 0) + right.w }
+  };
+}
+/** Text runs of a paragraph element, in reading order, with their style and position. */
+function pptRuns(p, rel) {
+  const out = [];
+  const walk = el => {
+    if (el.matches(PPTX_SKIP)) return;
+    const own = [...el.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join('').replace(/\s+/g, ' ').trim();
+    if (own) {
+      const cs = getComputedStyle(el), r = rel(el);
+      const pl = el === p ? parseFloat(cs.paddingLeft) || 0 : 0, pt = el === p ? parseFloat(cs.paddingTop) || 0 : 0;
+      const pr = el === p ? parseFloat(cs.paddingRight) || 0 : 0, pb = el === p ? parseFloat(cs.paddingBottom) || 0 : 0;
+      const fs = parseFloat(cs.fontSize) || 14;
+      out.push({
+        text: own, x: r.x + pl, y: r.y + pt, r: r.x + r.w - pr, b: r.y + r.h - pb,
+        size: fs, lh: cs.lineHeight === 'normal' ? fs * 1.3 : parseFloat(cs.lineHeight) || fs * 1.3,
+        bold: (parseInt(cs.fontWeight, 10) || 400) >= 600, italic: cs.fontStyle === 'italic',
+        caps: cs.textTransform === 'uppercase', spacing: parseFloat(cs.letterSpacing) || 0,
+        color: cssColor(cs.color) || { hex: '1D1630', alpha: 1 }
+      });
+    }
+    [...el.children].forEach(walk);
+  };
+  walk(p);
+  return out;
+}
+/** Paragraphs of a box: alignment, position of the first line, margins, runs and tab stops. */
+function pptText(box, rel, st) {
+  const bb = rel(box), cl = bb.x + st.pad.l, cr = bb.x + bb.w - st.pad.r;
+  const paras = $$(PPTX_PARAS, box).map(p => {
+    const runs = pptRuns(p, rel);
+    if (!runs.length) return null;
+    const pcs = getComputedStyle(p), par = p.parentElement ? getComputedStyle(p.parentElement) : null;
+    const center = pcs.textAlign === 'center' || (!!par && /flex/.test(par.display) && par.justifyContent === 'center' && par.flexDirection !== 'column');
+    const pr = rel(p);
+    // Line box of the paragraph (where the app wraps the text).
+    const pLeft = pr.x + (parseFloat(pcs.paddingLeft) || 0), pRight = pr.x + pr.w - (parseFloat(pcs.paddingRight) || 0);
+    const top = Math.min(...runs.map(r => r.y)), bottom = Math.max(...runs.map(r => r.b));
+    const lh = Math.max(...runs.map(r => r.lh));
+    // Icons are not exported: the text starts where the line starts (e.g. "DOER" takes the icon's place),
+    // and a gap between two runs ("DOER" then the doer's name) becomes a tab.
+    const shift = Math.max(0, Math.min(...runs.map(r => r.x)) - pLeft);
+    runs.forEach((r, i) => { if (i && r.x > runs[i - 1].r + 2) r.tab = r.x - shift - pLeft; });
+    return { center, left: pLeft, right: pRight, top, bottom, lh, lines: Math.max(1, Math.round((bottom - top) / lh)), runs };
+  }).filter(Boolean).sort((a, b) => a.top - b.top || a.left - b.left);
+  if (!paras.length) return null;
+  // Text area: from the leftmost line of the box, so that the paragraphs need no left margin
+  // (tab stops then mean the same in every reader).
+  const lefts = paras.filter(q => !q.center).map(q => q.left);
+  const tl = lefts.length ? Math.min(...lefts) : cl;
+  paras.forEach((q, i) => {
+    q.marL = q.center ? 0 : Math.max(0, q.left - tl);
+    if (q.marL) q.runs.forEach(r => { if (r.tab != null) r.tab += q.marL; });
+    q.marR = q.center ? 0 : Math.max(0, cr - q.right);
+    q.before = i ? Math.max(0, q.top - paras[i - 1].top - paras[i - 1].lines * paras[i - 1].lh) : 0;
+  });
+  return { lIns: tl - bb.x, rIns: bb.x + bb.w - cr, tIns: Math.max(0, paras[0].top - bb.y), paras };
+}
+/** Draws one workflow off-screen and returns its model (CSS pixels). */
+async function workflowDiagram(g) {
   const stage = document.createElement('div');
   stage.className = 'jml export-stage';
   stage.setAttribute('aria-hidden', 'true');
@@ -2564,38 +2680,181 @@ async function captureWorkflow(g) {
       if (!geo) return;
       const nums = geo.d.match(/-?\d+(\.\d+)?/g).map(Number);
       for (let i = 0; i + 1 < nums.length; i += 2) add(nums[i], nums[i + 1]);
-      add(geo.mid.x - 60, geo.mid.y - 14); add(geo.mid.x + 60, geo.mid.y + 14);   // transition label
+      add(geo.mid.x - 60, geo.mid.y - 14); add(geo.mid.x + 60, geo.mid.y + 14);
     });
-    const P = EXPORT.pad, W = Math.ceil(x2 - x1 + P * 2), H = Math.ceil(y2 - y1 + P * 2);
-    // 3. Final drawing, shifted into positive coordinates.
+    const P = PPTX.pad, W = Math.ceil(x2 - x1 + P * 2), H = Math.ceil(y2 - y1 + P * 2);
+    // 3. Final drawing, shifted into positive coordinates (arrows: SVG paths, read for their style).
     mk = exportMarkup(g, P - x1, P - y1);
     const edges = edgesMarkup(mk.graph, 'xarrow');
     stage.style.width = W + 'px'; stage.style.height = H + 'px';
     stage.innerHTML =
-      '<svg class="edges export-edges" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + markerDefs('xarrow') + '</defs><g>' + edges.paths + '</g></svg>' +
+      '<svg class="edges export-edges" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><g>' + edges.paths + '</g></svg>' +
       '<div class="export-nodes">' + mk.nodes + '</div><div class="export-badges">' + edges.badges + '</div>';
-    $$('.edge-hit, .edge-end, .card-tools, .port-btn, .handle, .ports, .lock, .conn-desc--empty, .edge-badge--add, .trigger-edit', stage).forEach(el => el.remove());
-    // SVG is drawn as an image by html2canvas: its CSS styles must be inline.
-    $$('svg', stage).forEach(svg => {
-      svg.style.color = getComputedStyle(svg).color;
-      [svg].concat($$('*', svg)).forEach(el => {
-        const cs = getComputedStyle(el);
-        ['stroke', 'fill', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity'].forEach(p => {
-          const v = cs.getPropertyValue(p);
-          if (v) el.style.setProperty(p, v);
-        });
-      });
-      if (!svg.classList.contains('export-edges')) { const r = svg.getBoundingClientRect(); svg.setAttribute('width', r.width); svg.setAttribute('height', r.height); }
-    });
+    $$('.card-tools, .card-head, .port-btn, .handle, .ports, .lock, .conn-desc--empty, .edge-badge--add, .trigger-edit, .edge-end', stage).forEach(el => el.remove());
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const scale = Math.max(0.5, Math.min(2.5, 4800 / W, 4800 / H));
-    const canvas = await window.html2canvas(stage, { backgroundColor: null, scale, logging: false, useCORS: true, width: W, height: H, windowWidth: W, windowHeight: H, scrollX: 0, scrollY: 0 });
-    return { data: canvas.toDataURL('image/png'), w: W, h: H };
+    const o = stage.getBoundingClientRect();
+    const rel = el => { const r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
+    const nodes = $$('.export-nodes > .node', stage).map(el => {
+      const box = $('.card', el) || el, st = pptBoxStyle(box);
+      return Object.assign({ id: el.dataset.id, type: mk.graph.nodes[el.dataset.id].type, box: rel(box), descr: el.getAttribute('aria-label') || '' }, st, { text: pptText(box, rel, st) });
+    });
+    const strokes = {};
+    $$('path.edge-hit', stage).forEach(h => {
+      const p = h.previousElementSibling;
+      if (!p) return;
+      const cs = getComputedStyle(p);
+      strokes[h.dataset.edgeId] = { c: cssColor(cs.stroke) || { hex: '5D5873', alpha: 1 }, w: parseFloat(cs.strokeWidth) || 2, dash: !!cs.strokeDasharray && cs.strokeDasharray !== 'none', descr: (p.textContent || '').trim() };
+    });
+    const links = mk.graph.edges.map(e => {
+      const geo = edgeGeometry(e, mk.graph);
+      if (!geo || !strokes[e.id]) return null;
+      const pts = geo.d.slice(1).split(' L').map(q => q.split(',').map(Number));
+      return Object.assign({ id: e.id, from: e.from, to: e.to, out: outSide(e, mk.graph), in: inSide(e, mk.graph), pts }, strokes[e.id]);
+    }).filter(Boolean);
+    const labels = $$('.edge-badge[data-edge-id]', stage).map(el => {
+      const st = pptBoxStyle(el);
+      st.pad = { l: 0, r: 0 };
+      const text = pptText(el, rel, st);
+      if (!text) return null;
+      text.paras.forEach(q => { q.center = true; q.marL = q.marR = 0; });
+      return Object.assign({ edge: el.dataset.edgeId, box: rel(el), descr: el.getAttribute('title') || '' }, st, { text });
+    }).filter(Boolean);
+    return { w: W, h: H, nodes, links, labels };
   } finally {
     Object.keys(sizes).forEach(k => delete sizes[k]);
     Object.assign(sizes, savedSizes);
     host.remove();
   }
+}
+
+/* ---------- DrawingML writer ---------- */
+/** Route of an arrow as a PowerPoint connector: straight or elbow (2 to 5 segments), with rotation / flips and adjust values. */
+function pptConnectorGeom(P) {
+  const n = P.length - 1;
+  if (n < 1 || n > 5) return null;
+  const S0 = P[0], T = P[n], dx = T[0] - S0[0], dy = T[1] - S0[1];
+  const cx = (S0[0] + T[0]) / 2, cy = (S0[1] + T[1]) / 2, near = (a, b) => Math.abs(a - b) <= 2;
+  for (const rot of [0, 1]) for (const fH of [0, 1]) for (const fV of [0, 1]) {
+    if (n === 1 && rot) continue;
+    const w = rot ? Math.abs(dy) : Math.abs(dx), h = rot ? Math.abs(dx) : Math.abs(dy);
+    // Visual point -> local coordinates of the connector box (inverse of flip then 90° clockwise rotation).
+    const loc = ([x, y]) => { let u = x - cx, v = y - cy; if (rot) [u, v] = [v, -u]; if (fH) u = -u; if (fV) v = -v; return [u + w / 2, v + h / 2]; };
+    const L = P.map(loc);
+    if (!near(L[0][0], 0) || !near(L[0][1], 0) || !near(L[n][0], w) || !near(L[n][1], h)) continue;
+    if (n > 1 && !near(L[1][1], 0)) continue;   // elbow connectors start horizontally (in local coordinates)
+    if (n === 2 && !near(L[1][0], w)) continue;
+    const adj = [];
+    if (n >= 3) { if (w < 1) continue; adj.push(L[1][0] / w); }
+    if (n >= 4) { if (h < 1) continue; adj.push(L[2][1] / h); }
+    if (n >= 5) adj.push(L[3][0] / w);
+    return {
+      prst: n === 1 ? 'straightConnector1' : 'bentConnector' + n, rot: rot ? 5400000 : 0, flipH: !!fH, flipV: !!fV,
+      off: [Math.round(cx - w / 2), Math.round(cy - h / 2)], ext: [Math.round(w), Math.round(h)],
+      adj: adj.map(a => Math.max(-2000000, Math.min(2000000, Math.round(a * 100000))))
+    };
+  }
+  return null;
+}
+/** Orthogonal route without repeated or aligned points. */
+function pptCleanRoute(pts) {
+  const out = [];
+  pts.forEach(p => {
+    const last = out[out.length - 1];
+    if (last && Math.abs(last[0] - p[0]) < 1 && Math.abs(last[1] - p[1]) < 1) return;
+    out.push([p[0], p[1]]);
+    const m = out.length;
+    if (m >= 3) {
+      const [a, b, c] = out.slice(m - 3);
+      if ((Math.abs(a[0] - b[0]) < 1 && Math.abs(b[0] - c[0]) < 1) || (Math.abs(a[1] - b[1]) < 1 && Math.abs(b[1] - c[1]) < 1)) out.splice(m - 2, 1);
+    }
+  });
+  return out;
+}
+/** XML of a diagram model, fitted and centred in `area` (EMU). Returns { xml, nextId }. */
+function pptDiagramXml(model, area, firstId) {
+  const k = Math.min(area.w / model.w, area.h / model.h, PPTX.maxScale);
+  const ox = area.x + (area.w - model.w * k) / 2, oy = area.y + (area.h - model.h * k) / 2;
+  const X = v => Math.round(ox + v * k), Y = v => Math.round(oy + v * k), E = v => Math.max(0, Math.round(v * k));
+  const pt = px => Math.round(px * k / 12700 * 100);   // hundredths of a point
+  let id = firstId;
+  const color = c => '<a:srgbClr val="' + c.hex + '"' + (c.alpha < 1 ? '><a:alpha val="' + Math.round(c.alpha * 100000) + '"/></a:srgbClr>' : '/>');
+  const fillXml = f => !f ? '<a:noFill/>'
+    : f.type === 'grad'
+      ? '<a:gradFill rotWithShape="1"><a:gsLst>' + f.stops.map(s => '<a:gs pos="' + Math.round(Math.max(0, Math.min(100, s.pos)) * 1000) + '">' + color(s.c) + '</a:gs>').join('') + '</a:gsLst>' +
+        '<a:lin ang="' + Math.round((((f.angle - 90) % 360) + 360) % 360 * 60000) + '" scaled="0"/></a:gradFill>'
+      : '<a:solidFill>' + color(f.c) + '</a:solidFill>';
+  const lnXml = (l, ends) => !l ? '<a:ln><a:noFill/></a:ln>'
+    : '<a:ln w="' + Math.max(3175, E(l.w)) + '"><a:solidFill>' + color(l.c) + '</a:solidFill>' + (l.dash ? '<a:prstDash val="dash"/>' : '') + '<a:miter lim="800000"/>' + (ends || '') + '</a:ln>';
+  const roundGeom = (r, w, h, prst) => '<a:prstGeom prst="' + (prst || 'roundRect') + '"><a:avLst><a:gd name="' + (prst ? 'adj1' : 'adj') + '" fmla="val ' + Math.round(Math.max(0, Math.min(50000, r / Math.max(1, Math.min(w, h)) * 100000))) + '"/></a:avLst></a:prstGeom>';
+  const rPr = r => '<a:rPr lang="en-US" sz="' + Math.max(100, Math.min(400000, pt(r.size))) + '" b="' + (r.bold ? 1 : 0) + '" i="' + (r.italic ? 1 : 0) + '"' +
+    (r.caps ? ' cap="all"' : '') + (r.spacing ? ' spc="' + Math.max(-400000, Math.min(400000, pt(r.spacing))) + '"' : '') + ' dirty="0">' +
+    '<a:solidFill>' + color(r.color) + '</a:solidFill><a:latin typeface="' + PPTX.font + '"/><a:cs typeface="' + PPTX.font + '"/></a:rPr>';
+  const txXml = (t, wrap, anchor) => {
+    if (!t) return '';
+    const paras = t.paras.map(q => {
+      const tabRuns = q.runs.filter(r => r.tab != null);
+      const tabs = tabRuns.map(r => '<a:tab pos="' + E(r.tab) + '" algn="l"/>').join('');
+      // Same position as the default tab size too (some readers ignore the tab list).
+      const defTab = tabRuns.length ? ' defTabSz="' + E(tabRuns[0].tab) + '"' : '';
+      const runs = q.runs.map(r => (r.tab != null ? '<a:r>' + rPr(r) + '<a:t>\t</a:t></a:r>' : '') + '<a:r>' + rPr(r) + '<a:t>' + xmlEsc(r.text) + '</a:t></a:r>').join('');
+      return '<a:p><a:pPr marL="' + E(q.marL) + '" marR="' + E(q.marR) + '" indent="0" algn="' + (q.center ? 'ctr' : 'l') + '"' + defTab + '>' +
+        '<a:lnSpc><a:spcPts val="' + Math.min(158400, Math.max(0, pt(q.lh))) + '"/></a:lnSpc><a:spcBef><a:spcPts val="' + Math.min(158400, pt(q.before)) + '"/></a:spcBef><a:buNone/>' +
+        (tabs ? '<a:tabLst>' + tabs + '</a:tabLst>' : '') + '</a:pPr>' + runs + '</a:p>';
+    }).join('');
+    return '<p:txBody><a:bodyPr wrap="' + (wrap || 'square') + '" lIns="' + E(t.lIns) + '" tIns="' + E(anchor === 'ctr' ? 0 : t.tIns) + '" rIns="' + E(t.rIns) + '" bIns="0" anchor="' + (anchor || 't') + '" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>' + paras + '</p:txBody>';
+  };
+  const spXml = (sid, name, descr, b, geom, fill, line, text) =>
+    '<p:sp><p:nvSpPr><p:cNvPr id="' + sid + '" name="' + xmlEsc(name) + '"' + (descr ? ' descr="' + xmlEsc(descr) + '"' : '') + '/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+    '<p:spPr><a:xfrm><a:off x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:ext cx="' + E(b.w) + '" cy="' + E(b.h) + '"/></a:xfrm>' + geom + fillXml(fill) + lnXml(line) + '</p:spPr>' + text + '</p:sp>';
+  const short = s => (s || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const xml = [];
+  const shapeOf = {};   // step id -> PowerPoint id of the shape the arrows are glued to
+  // Steps (ids first: the connectors refer to them).
+  const nodesXml = model.nodes.map(n => {
+    const b = n.box, name = (n.type === 'action' ? 'Action' : n.type === 'start' ? (FLOW === 'ar' ? 'Trigger' : 'Start') : n.type === 'end' ? 'END' : 'Connector ' + n.type.toUpperCase()) +
+      (n.text ? ' – ' + short(n.text.paras[0].runs.map(r => r.text).join(' ')) : '');
+    const card = spXml(shapeOf[n.id] = id++, name, n.descr, b, roundGeom(n.radius, b.w, b.h), n.fill, n.line, txXml(n.text));
+    if (!n.accent) return card;
+    // Coloured top band (transition of the incoming arrow): grouped with the card, so they move together.
+    const gid = id++, band = { x: b.x, y: b.y, w: b.w, h: n.accent.h };
+    const bandXml = spXml(id++, 'Top band', '', band, roundGeom(Math.min(n.radius, n.accent.h), b.w, n.accent.h, 'round2SameRect'), { type: 'solid', c: n.accent.c }, null, '');
+    return '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="' + gid + '" name="' + xmlEsc(name) + '"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+      '<p:grpSpPr><a:xfrm><a:off x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:ext cx="' + E(b.w) + '" cy="' + E(b.h) + '"/><a:chOff x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:chExt cx="' + E(b.w) + '" cy="' + E(b.h) + '"/></a:xfrm></p:grpSpPr>' +
+      card + bandXml + '</p:grpSp>';
+  });
+  // Arrows: elbow connectors glued to the sides of the steps (behind the steps, as in the app).
+  const SITE = { top: 0, left: 1, bottom: 2, right: 3 };
+  model.links.forEach(l => {
+    const P = pptCleanRoute(l.pts.map(([x, y]) => [X(x), Y(y)]));
+    const g = pptConnectorGeom(P);
+    const line = { w: l.w, c: l.c, dash: l.dash };
+    const ends = '<a:tailEnd type="triangle" w="med" len="med"/>';
+    const name = 'Arrow' + (l.descr ? ' – ' + short(l.descr) : '');
+    if (g) {
+      xml.push('<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="' + (id++) + '" name="' + xmlEsc(name) + '"' + (l.descr ? ' descr="' + xmlEsc(l.descr) + '"' : '') + '/><p:cNvCxnSpPr>' +
+        (shapeOf[l.from] ? '<a:stCxn id="' + shapeOf[l.from] + '" idx="' + SITE[l.out] + '"/>' : '') + (shapeOf[l.to] ? '<a:endCxn id="' + shapeOf[l.to] + '" idx="' + SITE[l.in] + '"/>' : '') +
+        '</p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm' + (g.rot ? ' rot="' + g.rot + '"' : '') + (g.flipH ? ' flipH="1"' : '') + (g.flipV ? ' flipV="1"' : '') + '>' +
+        '<a:off x="' + g.off[0] + '" y="' + g.off[1] + '"/><a:ext cx="' + g.ext[0] + '" cy="' + g.ext[1] + '"/></a:xfrm>' +
+        '<a:prstGeom prst="' + g.prst + '"><a:avLst>' + g.adj.map((a, i) => '<a:gd name="adj' + (i + 1) + '" fmla="val ' + a + '"/>').join('') + '</a:avLst></a:prstGeom>' +
+        '<a:noFill/>' + lnXml(line, ends) + '</p:spPr></p:cxnSp>');
+    } else {
+      // Route PowerPoint has no connector for: an editable free-form arrow.
+      const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mx = Math.min(...xs), my = Math.min(...ys);
+      const w = Math.max(1, Math.max(...xs) - mx), h = Math.max(1, Math.max(...ys) - my);
+      xml.push('<p:sp><p:nvSpPr><p:cNvPr id="' + (id++) + '" name="' + xmlEsc(name) + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' +
+        '<a:xfrm><a:off x="' + mx + '" y="' + my + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm>' +
+        '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="' + w + '" h="' + h + '" fill="none">' +
+        P.map((p, i) => (i ? '<a:lnTo>' : '<a:moveTo>') + '<a:pt x="' + (p[0] - mx) + '" y="' + (p[1] - my) + '"/>' + (i ? '</a:lnTo>' : '</a:moveTo>')).join('') +
+        '</a:path></a:pathLst></a:custGeom><a:noFill/>' + lnXml(line, ends) + '</p:spPr></p:sp>');
+    }
+  });
+  xml.push(...nodesXml);
+  // Arrow labels (transition, condition), above the arrows.
+  model.labels.forEach(lb => {
+    xml.push(spXml(id++, 'Label – ' + short(lb.text.paras.map(q => q.runs.map(r => r.text).join('')).join(' ')), lb.descr, lb.box,
+      roundGeom(lb.radius, lb.box.w, lb.box.h), lb.fill, lb.line, txXml(Object.assign({}, lb.text, { lIns: 0, rIns: 0 }), 'none', 'ctr')));
+  });
+  return { xml: xml.join(''), nextId: id };
 }
 async function exportPpt() {
   if (UI.exporting) return;
@@ -2608,17 +2867,9 @@ async function exportPpt() {
     const shots = [];
     for (const proc of PROCESSES.slice()) {
       const g = proc === PROC && S ? S : (loadState(proc) || initialState());
-      let shot;
-      try { shot = await captureWorkflow(g); }
-      catch (err) {
-        // file:// pages: logos make the image unreadable (browser security); draw their icons instead.
-        if (!(err && err.name === 'SecurityError')) throw err;
-        EXPORT.noLogos = true;
-        try { shot = await captureWorkflow(g); } finally { EXPORT.noLogos = false; }
-      }
-      shots.push({ title: (proc.name || '').trim() || 'Untitled Workflow', shot });
+      shots.push({ title: (proc.name || '').trim() || 'Untitled Workflow', diagram: await workflowDiagram(g) });
     }
-    await exportTemplatePpt(shots.map(({ title, shot }) => ({ title, shot, alt: 'Workflow: ' + title })), 'JML-Workflows.pptx');
+    await exportTemplatePpt(shots, 'JML-Workflows.pptx');
     toast('Exported ' + shots.length + ' workflow' + (shots.length > 1 ? 's' : '') + ' to JML-Workflows.pptx.', 'success');
   } catch (err) {
     console.error(err);
@@ -4284,9 +4535,9 @@ async function arExportPpt() {
     const shots = [];
     for (const p of AR_PAGES) {
       const g = p === ARP && S ? S : (arLoad(p) || arInitial(p));
-      shots.push({ title: p.label, shot: await captureWorkflow(g) });
+      shots.push({ title: p.label, diagram: await workflowDiagram(g) });
     }
-    await exportTemplatePpt(shots.map(({ title, shot }) => ({ title, shot, alt: title + ' workflow' })), 'Access-Request-Approval-Escalation.pptx');
+    await exportTemplatePpt(shots, 'Access-Request-Approval-Escalation.pptx');
     toast('Exported the 3 processes to Access-Request-Approval-Escalation.pptx.', 'success');
   } catch (err) {
     console.error(err);
