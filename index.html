@@ -582,6 +582,31 @@ dialog.dialog {
 }
 dialog.dialog--sm { width: min(460px, calc(100vw - 32px)); }
 dialog.dialog--lg { width: min(640px, calc(100vw - 32px)); }
+dialog.dialog--xl { width: min(880px, calc(100vw - 32px)); }
+/* Import PowerPoint: preview of the workflows found */
+.imp-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.imp-item { display: grid; grid-template-columns: auto 180px 1fr; gap: 14px; align-items: start; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; }
+.imp-item:has(.imp-check input:checked) { border-color: var(--primary-200); background: #fdfcff; }
+.imp-item.is-off { grid-template-columns: 1fr; background: #fbfbfd; }
+.imp-check { padding-top: 2px; }
+.imp-check input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.imp-preview { height: 120px; border-radius: 10px; border: 1px solid var(--line); background: #faf9fd; display: grid; place-items: center; overflow: hidden; }
+.imp-thumb { width: 100%; height: 100%; }
+.imp-main { display: grid; gap: 8px; min-width: 0; }
+.imp-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--ink) !important; }
+.imp-num { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.imp-name { font-weight: 700; font-size: 15.5px; overflow-wrap: anywhere; }
+.imp-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted) !important; }
+.imp-target { gap: 4px; }
+.imp-target > label { font-size: 13px; }
+.imp-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }
+.imp-note .ico { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--primary); }
+.imp-list { border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+.imp-list summary { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.imp-list summary .ico { width: 15px; height: 15px; flex: none; }
+.imp-list ul { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 3px; color: var(--ink-2); }
+.imp-list--warn { background: var(--warning-bg); color: var(--warning); }
+.imp-list--info { background: var(--primary-50); color: var(--primary-700); }
 dialog.dialog::backdrop { background: rgba(23, 14, 46, .5); backdrop-filter: blur(2px); }
 .dialog-form { display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
 .dialog-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px 24px; }
@@ -900,6 +925,9 @@ fieldset.field > legend { margin-bottom: 6px; }
   .process-name input { font-size: 18px; }
   .ex-layout { padding: 16px; }
   .grid-2, .choices { grid-template-columns: 1fr; }
+  .imp-item { grid-template-columns: auto 1fr; }
+  .imp-preview { grid-column: 2; }
+  .imp-main { grid-column: 1 / -1; }
   .check-hint, .canvas-hint { display: none; }
   .legend-list--apps { grid-template-columns: 1fr; }
 }
@@ -987,6 +1015,7 @@ const ICONS = {
   hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
   zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   branch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -1117,7 +1146,7 @@ function moveCustomAppsToLibrary(s) {
 let PROC = null;   // process currently displayed
 let S = null;      // workflow of the current process
 let FLOW = 'jml';   // canvas engine in use: 'jml' (JML Workflow) or 'ar' (Access Request, Approval & Escalation)
-const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false, paletteDrop: false, exporting: false };
+const UI = { relinkEdge: null, autoFit: true, solMenu: null, focusName: false, paletteDrop: false, exporting: false, importing: false };
 
 /* =====================================================================
    4. CATALOG HELPERS
@@ -2038,6 +2067,7 @@ function renderToolbar() {
     rightHTML:
       '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
       '<button class="btn btn--secondary" type="button" data-act="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
+      importButtonHTML() +
       '<button class="btn btn--secondary" type="button" data-act="export-ppt" data-key="tb:export"' + (UI.exporting ? ' disabled aria-busy="true"' : '') + '>' +
         icon('download') + (UI.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
   });
@@ -2056,6 +2086,7 @@ function showHowItWorks() {
       '<li><strong>Create another process</strong><span>Click the “+” button to create an additional JML process. Each process has its own name and workflow.</span></li>' +
       '<li><strong>Navigate between processes</strong><span>Use the process navigation to switch between the different workflows you have created.</span></li>' +
       '<li><strong>Delete a process</strong><span>Hover a process tab and click its trash icon (always visible on touch screens), then confirm.</span></li>' +
+      '<li><strong>Import PowerPoint</strong><span>Choose a .pptx file (an IGA Tools export, edited or not, or a deck drawn with shapes and arrows): preview the workflows found, pick the ones to import and the process each one goes into, then confirm. Nothing is replaced without confirmation.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
   });
@@ -2456,6 +2487,24 @@ function pptSetTitle(xml, title) {
   const sp = xml.slice(a, b).replace(/<a:t>[^<]*<\/a:t>/g, () => { const t = first ? '<a:t>' + xmlEsc(title) + '</a:t>' : '<a:t></a:t>'; first = false; return t; });
   return xml.slice(0, a) + sp + xml.slice(b);
 }
+/* Re-import metadata stored in each workflow slide (PowerPoint tags part, see 12d):
+   the workflow itself, the custom doers / applications it uses, where each step was
+   drawn and which PowerPoint shape stands for which step, arrow or label. */
+const PPT_META = { tag: 'IGA_TOOLS_WORKFLOW', format: 'iga-tools/workflow', version: 1 };
+function pptWorkflowMeta(it, res) {
+  const d = it.diagram, g = d.state, state = JSON.parse(JSON.stringify(g));
+  delete state.view;
+  const boxes = {};
+  d.nodes.forEach(n => { boxes[n.id] = [n.box.x - d.dx, n.box.y - d.dy, n.box.w, n.box.h].map(v => Math.round(v * 10) / 10); });
+  const lib = { doers: [], apps: [] };
+  if (it.meta.tool === 'jml') {
+    const used = f => new Set(Object.values(g.nodes).map(n => n[f]).filter(Boolean));
+    const doers = used('doer'), apps = used('app');
+    lib.doers = LIB.doers.filter(x => doers.has(x.id));
+    lib.apps = LIB.apps.filter(x => apps.has(x.id));
+  }
+  return { format: PPT_META.format, version: PPT_META.version, tool: it.meta.tool, page: it.meta.page, state, lib, boxes, shapes: res.shapes, map: res.map };
+}
 /**
  * Builds and downloads a .pptx from the template.
  * items: [{ title, shot: { data (PNG data URL), w, h }, alt }]
@@ -2487,13 +2536,22 @@ async function exportTemplatePpt(items, fileName) {
   let nextRid = 1; const newRid = () => { while (usedRids.has(nextRid)) nextRid++; usedRids.add(nextRid); return 'rId' + nextRid; };
   const A = PPT_TPL.area;
   const entries = [];
+  // Re-import metadata: one tags part per workflow slide (PowerPoint keeps it when the file is edited and saved).
+  let nextTag = Object.keys(zip.files).filter(f => /^ppt\/tags\/tag\d+\.xml$/.test(f)).map(f => +f.match(/(\d+)\.xml$/)[1]).reduce((m, n) => Math.max(m, n), 0) + 1;
   items.forEach((it, i) => {
     const path = i === 0 ? basePath : 'ppt/slides/slide' + (nextSlide++) + '.xml';
     const relsPath = path.replace(/slides\/(slide\d+\.xml)$/, 'slides/_rels/$1.rels');
-    let content, media = null;
+    let content, media = null, tagPart = null;
     if (it.diagram) {
       // Workflow as editable shapes and connectors (JML Workflow, Access Request).
-      content = pptDiagramXml(it.diagram, A, 1000).xml;
+      const res = pptDiagramXml(it.diagram, A, 1000);
+      content = res.xml;
+      if (it.meta) {
+        tagPart = 'tag' + (nextTag++) + '.xml';
+        put('ppt/tags/' + tagPart, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:tagLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+          '<p:tag name="' + PPT_META.tag + '" val="' + xmlEsc(JSON.stringify(pptWorkflowMeta(it, res))) + '"/></p:tagLst>');
+        types = types.replace('</Types>', '<Override PartName="/ppt/tags/' + tagPart + '" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tags+xml"/></Types>');
+      }
     } else {
       // Picture, fitted and centred in the area (Entitlement Modeling).
       const k = Math.min(A.w / it.shot.w, A.h / it.shot.h, PPT_TPL.maxScale);
@@ -2507,11 +2565,17 @@ async function exportTemplatePpt(items, fileName) {
         '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
     }
     let xml = pptSetTitle(baseXml, it.title).replace('</p:spTree>', content + '</p:spTree>');
+    if (tagPart) {
+      const ref = '<p:tags r:id="rIdIgaTags"/>';
+      xml = xml.includes('</p:spTree><p:custDataLst>') ? xml.replace('</p:spTree><p:custDataLst>', '</p:spTree><p:custDataLst>' + ref)
+        : xml.replace('</p:spTree>', '</p:spTree><p:custDataLst>' + ref + '</p:custDataLst>');
+    }
     if (i > 0) xml = xml.replace(/(<p14:creationId [^>]*val=")\d+"/, (m, a) => a + (1000000000 + Math.floor(Math.random() * 1000000000)) + '"');
     put(path, xml);
     // Relationships: layout (+ notes for the original slide only) and the picture, if any.
     let rels = i === 0 ? baseRels : baseRels.replace(/<Relationship [^>]*relationships\/notesSlide"[^>]*\/>/g, '');
     if (media) rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + media + '"/></Relationships>');
+    if (tagPart) rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaTags" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags" Target="../tags/' + tagPart + '"/></Relationships>');
     put(relsPath, rels);
     if (i === 0) { entries.push(baseEntry); return; }
     const rid = newRid();
@@ -2719,7 +2783,8 @@ async function workflowDiagram(g) {
       text.paras.forEach(q => { q.center = true; q.marL = q.marR = 0; });
       return Object.assign({ edge: el.dataset.edgeId, box: rel(el), descr: el.getAttribute('title') || '' }, st, { text });
     }).filter(Boolean);
-    return { w: W, h: H, nodes, links, labels };
+    // dx, dy: shift from canvas to model coordinates; state: the workflow itself (re-import metadata).
+    return { w: W, h: H, dx: P - x1, dy: P - y1, state: g, nodes, links, labels };
   } finally {
     Object.keys(sizes).forEach(k => delete sizes[k]);
     Object.assign(sizes, savedSizes);
@@ -2777,6 +2842,7 @@ function pptDiagramXml(model, area, firstId) {
   const X = v => Math.round(ox + v * k), Y = v => Math.round(oy + v * k), E = v => Math.max(0, Math.round(v * k));
   const pt = px => Math.round(px * k / 12700 * 100);   // hundredths of a point
   let id = firstId;
+  const shapes = {};   // PowerPoint shape id -> [kind, element id] (re-import metadata)
   const color = c => '<a:srgbClr val="' + c.hex + '"' + (c.alpha < 1 ? '><a:alpha val="' + Math.round(c.alpha * 100000) + '"/></a:srgbClr>' : '/>');
   const fillXml = f => !f ? '<a:noFill/>'
     : f.type === 'grad'
@@ -2813,10 +2879,12 @@ function pptDiagramXml(model, area, firstId) {
   const nodesXml = model.nodes.map(n => {
     const b = n.box, name = (n.type === 'action' ? 'Action' : n.type === 'start' ? (FLOW === 'ar' ? 'Trigger' : 'Start') : n.type === 'end' ? 'END' : 'Connector ' + n.type.toUpperCase()) +
       (n.text ? ' – ' + short(n.text.paras[0].runs.map(r => r.text).join(' ')) : '');
+    shapes[id] = ['node', n.id];
     const card = spXml(shapeOf[n.id] = id++, name, n.descr, b, roundGeom(n.radius, b.w, b.h), n.fill, n.line, txXml(n.text));
     if (!n.accent) return card;
     // Coloured top band (transition of the incoming arrow): grouped with the card, so they move together.
     const gid = id++, band = { x: b.x, y: b.y, w: b.w, h: n.accent.h };
+    shapes[gid] = ['group', n.id]; shapes[id] = ['band', n.id];
     const bandXml = spXml(id++, 'Top band', '', band, roundGeom(Math.min(n.radius, n.accent.h), b.w, n.accent.h, 'round2SameRect'), { type: 'solid', c: n.accent.c }, null, '');
     return '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="' + gid + '" name="' + xmlEsc(name) + '"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
       '<p:grpSpPr><a:xfrm><a:off x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:ext cx="' + E(b.w) + '" cy="' + E(b.h) + '"/><a:chOff x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:chExt cx="' + E(b.w) + '" cy="' + E(b.h) + '"/></a:xfrm></p:grpSpPr>' +
@@ -2830,6 +2898,7 @@ function pptDiagramXml(model, area, firstId) {
     const line = { w: l.w, c: l.c, dash: l.dash };
     const ends = '<a:tailEnd type="triangle" w="med" len="med"/>';
     const name = 'Arrow' + (l.descr ? ' – ' + short(l.descr) : '');
+    shapes[id] = ['edge', l.id];
     if (g) {
       xml.push('<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="' + (id++) + '" name="' + xmlEsc(name) + '"' + (l.descr ? ' descr="' + xmlEsc(l.descr) + '"' : '') + '/><p:cNvCxnSpPr>' +
         (shapeOf[l.from] ? '<a:stCxn id="' + shapeOf[l.from] + '" idx="' + SITE[l.out] + '"/>' : '') + (shapeOf[l.to] ? '<a:endCxn id="' + shapeOf[l.to] + '" idx="' + SITE[l.in] + '"/>' : '') +
@@ -2851,13 +2920,14 @@ function pptDiagramXml(model, area, firstId) {
   xml.push(...nodesXml);
   // Arrow labels (transition, condition), above the arrows.
   model.labels.forEach(lb => {
+    shapes[id] = ['label', lb.edge];
     xml.push(spXml(id++, 'Label – ' + short(lb.text.paras.map(q => q.runs.map(r => r.text).join('')).join(' ')), lb.descr, lb.box,
       roundGeom(lb.radius, lb.box.w, lb.box.h), lb.fill, lb.line, txXml(Object.assign({}, lb.text, { lIns: 0, rIns: 0 }), 'none', 'ctr')));
   });
-  return { xml: xml.join(''), nextId: id };
+  return { xml: xml.join(''), nextId: id, shapes, map: { k, ox, oy, dx: model.dx || 0, dy: model.dy || 0 } };
 }
 async function exportPpt() {
-  if (UI.exporting) return;
+  if (UI.exporting || UI.importing) return;
   if (!PROCESSES.length) { toast('There is no workflow to export.', 'error'); return; }
   UI.exporting = true;
   const hadFocus = document.activeElement && document.activeElement.dataset.key === 'tb:export';
@@ -2867,7 +2937,7 @@ async function exportPpt() {
     const shots = [];
     for (const proc of PROCESSES.slice()) {
       const g = proc === PROC && S ? S : (loadState(proc) || initialState());
-      shots.push({ title: (proc.name || '').trim() || 'Untitled Workflow', diagram: await workflowDiagram(g) });
+      shots.push({ title: (proc.name || '').trim() || 'Untitled Workflow', diagram: await workflowDiagram(g), meta: { tool: 'jml', page: { id: proc.id, name: processName(proc) } } });
     }
     await exportTemplatePpt(shots, 'JML-Workflows.pptx');
     toast('Exported ' + shots.length + ' workflow' + (shots.length > 1 ? 's' : '') + ' to JML-Workflows.pptx.', 'success');
@@ -2878,6 +2948,881 @@ async function exportPpt() {
     UI.exporting = false;
     if (inJml()) { renderToolbar(); if (hadFocus) { const b = $('[data-key="tb:export"]'); if (b) b.focus(); } }
   }
+}
+
+/* =====================================================================
+   12d. IMPORT POWERPOINT (JML Workflow, Access Request)
+   Common to both tools. Inverse of 12c:
+   1. pptReadSlides(zip): every slide is read (DrawingML): shapes with their
+      box, geometry, colours and paragraphs (groups resolved), connectors with
+      the shapes they are glued to and their end points, and the IGA Tools
+      metadata of the slide (tags part written at export, see PPT_META).
+   2. pptSlideWorkflow(slide, tool): the workflow of a slide. What is really in
+      the slide wins: positions, texts, arrows and labels are read from the
+      shapes. The metadata only gives what PowerPoint cannot show (identifiers,
+      custom doers / applications, unchanged properties); without metadata
+      (slide not exported by IGA Tools) the steps are recognised from their texts.
+      Nothing is guessed: an arrow that is not attached to two steps, a text
+      that is not recognised, a connection refused by the rules of the tool...
+      are reported and left out.
+   3. The preview (12e) lets the user choose what to import and where.
+   ===================================================================== */
+const PNS = {
+  p: 'http://schemas.openxmlformats.org/presentationml/2006/main',
+  a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
+  r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  rel: 'http://schemas.openxmlformats.org/package/2006/relationships',
+  mc: 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+};
+const PPT_IMPORT = { emuPx: 9525, cardW: 240, margin: 60, maxFile: 50 * 1024 * 1024 };
+/* Arrow colours of the app (see .edge--*): what an arrow means when it has no label. */
+const PPT_COLOURS = {
+  jml: { '1D4ED8': 'manual', 'C81E1E': 'automatic', '8F8AA3': null },
+  ar: { '15803D': 'approved', 'C81E1E': 'rejected', 'B45309': 'noresponse', '5221B5': null }
+};
+const LINE_PRESETS = /^(line|straightConnector1|bentConnector[2-5]|curvedConnector[2-5])$/;
+
+/* ---------- XML helpers ---------- */
+function xmlDoc(str) {
+  const d = new DOMParser().parseFromString(str, 'application/xml');
+  if (d.getElementsByTagName('parsererror').length) throw new Error('Unreadable XML part');
+  return d;
+}
+const xKids = (el, ns, name) => el ? [...el.children].filter(c => c.namespaceURI === PNS[ns] && c.localName === name) : [];
+const xKid = (el, ns, name) => xKids(el, ns, name)[0] || null;
+const xGet = (el, ...path) => path.reduce((e, s) => { if (!e) return null; const [ns, n] = s.split(':'); return xKid(e, ns, n); }, el);
+const xNum = (el, attr, d) => { const v = el ? parseFloat(el.getAttribute(attr)) : NaN; return isFinite(v) ? v : d; };
+/** Absolute path of a relationship target. */
+function pptResolve(from, target) {
+  if (target.startsWith('/')) return target.slice(1);
+  const parts = from.split('/'); parts.pop();
+  target.split('/').forEach(s => { if (s === '..') parts.pop(); else if (s && s !== '.') parts.push(s); });
+  return parts.join('/');
+}
+async function pptRels(zip, part) {
+  const i = part.lastIndexOf('/');
+  const f = zip.file(part.slice(0, i + 1) + '_rels/' + part.slice(i + 1) + '.rels');
+  const out = {};
+  if (!f) return out;
+  [...xmlDoc(await f.async('string')).getElementsByTagNameNS(PNS.rel, 'Relationship')].forEach(r => {
+    if (r.getAttribute('TargetMode') === 'External') return;
+    out[r.getAttribute('Id')] = { type: r.getAttribute('Type') || '', target: pptResolve(part, r.getAttribute('Target') || '') };
+  });
+  return out;
+}
+/** Paragraphs of a text body: one string per paragraph (tabs kept, line breaks as spaces). */
+function pptParas(txBody) {
+  return xKids(txBody, 'a', 'p').map(p => [...p.children].map(c =>
+    c.localName === 'r' || c.localName === 'fld' ? (xKid(c, 'a', 't') || {}).textContent || '' : c.localName === 'br' ? ' ' : '').join(''))
+    .map(t => t.replace(/[ \u00a0]+/g, ' ').replace(/ ?\t ?/g, '\t').trim());
+}
+const pptHex = el => {
+  const c = el && (xKid(el, 'a', 'srgbClr') || null);
+  return c ? (c.getAttribute('val') || '').toUpperCase() : null;
+};
+
+/* ---------- 1. Slides and shapes ---------- */
+/** Reads the slides of a .pptx (JSZip instance). */
+async function pptReadSlides(zip) {
+  const presFile = zip.file('ppt/presentation.xml');
+  if (!presFile) throw new Error('Not a PowerPoint presentation');
+  const pres = xmlDoc(await presFile.async('string'));
+  const presRels = await pptRels(zip, 'ppt/presentation.xml');
+  const slides = [];
+  const ids = [...pres.getElementsByTagNameNS(PNS.p, 'sldId')];
+  for (let i = 0; i < ids.length; i++) {
+    const rel = presRels[ids[i].getAttributeNS(PNS.r, 'id')];
+    if (!rel || !zip.file(rel.target)) continue;
+    const doc = xmlDoc(await zip.file(rel.target).async('string'));
+    const rels = await pptRels(zip, rel.target);
+    const cSld = xKid(doc.documentElement, 'p', 'cSld');
+    const tree = xKid(cSld, 'p', 'spTree');
+    if (!tree) continue;
+    // IGA Tools metadata (tags part of the slide).
+    let meta = null;
+    for (const t of xKids(xKid(cSld, 'p', 'custDataLst'), 'p', 'tags')) {
+      const r = rels[t.getAttributeNS(PNS.r, 'id')];
+      if (!r || !zip.file(r.target)) continue;
+      try {
+        const tags = xmlDoc(await zip.file(r.target).async('string'));
+        [...tags.getElementsByTagNameNS(PNS.p, 'tag')].forEach(tag => {
+          if ((tag.getAttribute('name') || '').toUpperCase() !== PPT_META.tag) return;
+          try { const m = JSON.parse(tag.getAttribute('val')); if (m && m.format === PPT_META.format && m.state && m.state.nodes) meta = m; } catch (e) { /* damaged metadata: shapes only */ }
+        });
+      } catch (e) { /* unreadable tags part: shapes only */ }
+    }
+    const shapes = [];
+    pptWalk(tree, { sx: 1, sy: 1, tx: 0, ty: 0 }, shapes, null);
+    const titleShape = shapes.find(s => s.ph && /title/i.test(s.ph));
+    slides.push({ number: i + 1, title: titleShape ? titleShape.paras.join(' ').trim() : '', shapes, meta });
+  }
+  return slides;
+}
+/** Shapes of a shape tree, in slide coordinates (EMU), groups resolved. */
+function pptWalk(container, T, out, groupId) {
+  for (const el of container.children) {
+    if (el.namespaceURI === PNS.mc && el.localName === 'AlternateContent') {
+      const alt = xKid(el, 'mc', 'Choice') || xKid(el, 'mc', 'Fallback');
+      if (alt) pptWalk(alt, T, out, groupId);
+      continue;
+    }
+    if (el.namespaceURI !== PNS.p) continue;
+    const kind = el.localName;
+    if (kind === 'grpSp') {
+      const cNvPr = xGet(el, 'p:nvGrpSpPr', 'p:cNvPr');
+      const xf = xGet(el, 'p:grpSpPr', 'a:xfrm');
+      let G = T;
+      if (xf) {
+        const off = xKid(xf, 'a', 'off'), ext = xKid(xf, 'a', 'ext'), chOff = xKid(xf, 'a', 'chOff'), chExt = xKid(xf, 'a', 'chExt');
+        const cx = xNum(ext, 'cx', 0), cy = xNum(ext, 'cy', 0), ccx = xNum(chExt, 'cx', cx), ccy = xNum(chExt, 'cy', cy);
+        const sx = ccx ? cx / ccx : 1, sy = ccy ? cy / ccy : 1;
+        const tx = xNum(off, 'x', 0) - xNum(chOff, 'x', 0) * sx, ty = xNum(off, 'y', 0) - xNum(chOff, 'y', 0) * sy;
+        G = { sx: T.sx * sx, sy: T.sy * sy, tx: T.tx + tx * T.sx, ty: T.ty + ty * T.sy };
+      }
+      const gid = cNvPr ? +cNvPr.getAttribute('id') : null;
+      out.push({ kind: 'group', id: gid, group: groupId, name: cNvPr ? cNvPr.getAttribute('name') || '' : '' });
+      pptWalk(el, G, out, gid);
+      continue;
+    }
+    if (kind !== 'sp' && kind !== 'cxnSp') {
+      if (kind === 'pic' || kind === 'graphicFrame' || kind === 'contentPart') {
+        const c = el.querySelector('*|cNvPr');
+        out.push({ kind: 'other', id: c ? +c.getAttribute('id') : null, group: groupId, name: c ? c.getAttribute('name') || '' : kind });
+      }
+      continue;
+    }
+    const nv = el.firstElementChild;
+    const cNvPr = xKid(nv, 'p', 'cNvPr');
+    if (!cNvPr) continue;
+    const ph = xGet(nv, 'p:nvPr', 'p:ph');
+    const spPr = xKid(el, 'p', 'spPr');
+    const xf = xKid(spPr, 'a', 'xfrm');
+    const off = xKid(xf, 'a', 'off'), ext = xKid(xf, 'a', 'ext');
+    const lx = xNum(off, 'x', 0), ly = xNum(off, 'y', 0), lw = xNum(ext, 'cx', 0), lh = xNum(ext, 'cy', 0);
+    const box = { x: T.tx + lx * T.sx, y: T.ty + ly * T.sy, w: lw * T.sx, h: lh * T.sy };
+    const prst = xKid(spPr, 'a', 'prstGeom'), cust = xKid(spPr, 'a', 'custGeom');
+    const ln = xKid(spPr, 'a', 'ln');
+    const fillEl = xKid(spPr, 'a', 'solidFill') || xKid(spPr, 'a', 'gradFill');
+    const fill = fillEl ? (fillEl.localName === 'solidFill' ? pptHex(fillEl) : pptHex(fillEl.querySelector('*|gs'))) || '?' : null;
+    const lineFill = ln ? xKid(ln, 'a', 'solidFill') : null;
+    const styled = !!xKid(el, 'p', 'style');   // theme style: visible fill / outline unless told otherwise
+    const end = t => { const e = ln && xKid(ln, 'a', t); return !!e && (e.getAttribute('type') || 'none') !== 'none'; };
+    const s = {
+      kind: kind === 'cxnSp' ? 'cxn' : 'sp', id: +cNvPr.getAttribute('id'), group: groupId,
+      name: cNvPr.getAttribute('name') || '', ph: ph ? (ph.getAttribute('type') || 'body') : null,
+      box, geom: prst ? prst.getAttribute('prst') : cust ? 'custom' : null,
+      fill, hasFill: !!fill || (styled && !xKid(spPr, 'a', 'noFill')),
+      line: lineFill ? pptHex(lineFill) || '?' : null, hasLine: !!lineFill || (styled && !(ln && xKid(ln, 'a', 'noFill'))),
+      dash: !!(ln && xKid(ln, 'a', 'prstDash') && xKid(ln, 'a', 'prstDash').getAttribute('val') !== 'solid'),
+      head: end('headEnd'), tail: end('tailEnd'),
+      paras: pptParas(xKid(el, 'p', 'txBody')).filter(Boolean)
+    };
+    // Line-like shapes: end points and glue.
+    if (s.kind === 'cxn' || LINE_PRESETS.test(s.geom || '') || (s.geom === 'custom' && !s.paras.length && (s.head || s.tail))) {
+      s.isLine = true;
+      const cx = xGet(nv, 'p:cNvCxnSpPr');
+      const glue = t => { const g = xKid(cx, 'a', t); return g ? { id: +g.getAttribute('id'), idx: +g.getAttribute('idx') } : null; };
+      s.st = glue('stCxn'); s.en = glue('endCxn');
+      // Route in the shape's own coordinates: straight, elbow (with its adjust values) or free-form points.
+      let route = [[0, 0], [lw, lh]];
+      if (cust) {
+        const path = cust.querySelector('*|path'), pts = path ? [...path.querySelectorAll('*|pt')] : [];
+        if (pts.length >= 2) {
+          const pw = xNum(path, 'w', lw) || 1, phh = xNum(path, 'h', lh) || 1;
+          route = pts.map(q => [xNum(q, 'x', 0) * lw / pw, xNum(q, 'y', 0) * lh / phh]);
+        }
+      } else {
+        const m = (s.geom || '').match(/^(?:bent|curved)Connector([2-5])$/);
+        if (m) {
+          const adj = i => { const g = prst && [...prst.querySelectorAll('*|gd')].find(x => x.getAttribute('name') === 'adj' + i); const v = g ? parseFloat((g.getAttribute('fmla') || '').replace(/^val\s+/, '')) : NaN; return isFinite(v) ? v / 100000 : 0.5; };
+          const n = +m[1], a1 = adj(1), a2 = adj(2), a3 = adj(3);
+          route = n === 2 ? [[0, 0], [lw, 0], [lw, lh]]
+            : n === 3 ? [[0, 0], [a1 * lw, 0], [a1 * lw, lh], [lw, lh]]
+            : n === 4 ? [[0, 0], [a1 * lw, 0], [a1 * lw, a2 * lh], [lw, a2 * lh], [lw, lh]]
+            : [[0, 0], [a1 * lw, 0], [a1 * lw, a2 * lh], [a3 * lw, a2 * lh], [a3 * lw, lh], [lw, lh]];
+        }
+      }
+      const rot = xNum(xf, 'rot', 0) / 60000 * Math.PI / 180, fH = xf && xf.getAttribute('flipH') === '1', fV = xf && xf.getAttribute('flipV') === '1';
+      const local = ([u, v]) => {
+        let px = fH ? lw - u : u, py = fV ? lh - v : v;
+        const ccx = lw / 2, ccy = lh / 2, dx = px - ccx, dy = py - ccy;
+        px = ccx + dx * Math.cos(rot) - dy * Math.sin(rot); py = ccy + dx * Math.sin(rot) + dy * Math.cos(rot);
+        return [T.tx + (lx + px) * T.sx, T.ty + (ly + py) * T.sy];
+      };
+      s.route = route.map(local);
+      s.a = s.route[0]; s.b = s.route[s.route.length - 1];
+    }
+    out.push(s);
+  }
+}
+
+/* ---------- 2. Workflow of a slide ---------- */
+const pptNorm = t => normalize(t);
+const pptUpper = t => String(t || '').trim().toUpperCase();
+/** Tool a slide without metadata looks like: 'ar', 'jml' or null. */
+function pptGuessTool(slide) {
+  let jml = 0, ar = 0;
+  slide.shapes.forEach(s => {
+    if (s.ph || !s.paras || !s.paras.length) return;
+    const first = pptUpper(s.paras[0]);
+    if (first === 'TRIGGER' && s.paras.length > 1) ar += 2;
+    if (s.paras.some(p => /^(performed by|solution)\t/i.test(p))) ar += 2;
+    if (s.paras.some(p => /^(doer|app)\t/i.test(p))) jml += 2;
+    if (first === 'END' || first === pptUpper(startLabel()) || connectorById(first.toLowerCase())) jml += 1;
+  });
+  return ar > jml ? 'ar' : jml > ar ? 'jml' : null;
+}
+/** Value of a "Label <tab> value" row of a card, or undefined. */
+function pptRow(paras, names) {
+  for (const p of paras.slice(1)) {
+    const m = p.match(/^\s*([A-Za-z][A-Za-z ]*?)\s*(?:\t|:\s*)\s*(.*)$/);
+    if (m && names.includes(m[1].trim().toLowerCase())) return m[2].trim();
+  }
+  return undefined;
+}
+const pptNotSet = v => v === undefined ? undefined : (/^not set$/i.test(v) ? '' : v);
+
+/**
+ * Workflow of one slide for `tool` ('jml' | 'ar').
+ * Returns { title, tool, source, state, warnings[], changes[], adds: { doers[], apps[] }, boxes } or null (no workflow).
+ */
+function pptSlideWorkflow(slide, tool) {
+  const meta = slide.meta && slide.meta.tool === tool ? slide.meta : null;
+  const warnings = [], changes = [];
+  const warn = m => { if (!warnings.includes(m)) warnings.push(m); };
+  const shapeMap = meta && meta.shapes ? meta.shapes : {};
+  const mapped = s => shapeMap[String(s.id)] || null;
+  const base = meta ? JSON.parse(JSON.stringify(meta.state)) : null;
+  const short = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
+  // Library: built-in + user library + what this import adds (custom doers / applications).
+  const adds = { doers: [], apps: [] };
+  const doers = () => allDoers().concat(adds.doers), apps = () => allApps().concat(adds.apps);
+  const doerRemap = {}, appRemap = {};
+  if (meta && meta.lib && tool === 'jml') {
+    (meta.lib.doers || []).forEach(d => {
+      if (!d || !d.id || doerById(d.id)) return;
+      const same = doers().find(x => sameName(x.label, d.label));
+      if (same) doerRemap[d.id] = same.id; else adds.doers.push({ id: d.id, label: String(d.label || '').slice(0, 40), icon: d.icon || 'user', custom: true });
+    });
+    (meta.lib.apps || []).forEach(a => {
+      if (!a || !a.id || appById(a.id)) return;
+      const same = apps().find(x => sameName(x.label, a.label) && (x.base || x.id) === (a.base || a.id) && !a.base);
+      if (same) appRemap[a.id] = same.id; else adds.apps.push(Object.assign({}, a, { custom: true }));
+    });
+  }
+  const findDoer = id => doers().find(d => d.id === id), findApp = id => apps().find(a => a.id === id);
+  // Coordinates: slide EMU -> canvas pixels.
+  const map = meta && meta.map && meta.map.k > 0 ? meta.map : null;
+  const steps = [], lines = [], texts = [];
+  slide.shapes.forEach(s => {
+    if (s.kind === 'group' || s.ph) return;
+    if (s.kind === 'other') { if (!meta || s.id >= 1000) warn('Picture or object “' + short(s.name) + '” ignored: only shapes and connectors are imported.'); return; }
+    const m = mapped(s);
+    if (m && (m[0] === 'group' || m[0] === 'band')) return;
+    if (s.isLine) { lines.push({ s, m: m && m[0] === 'edge' ? m[1] : null }); return; }
+    if (m && m[0] === 'node') { steps.push({ s, id: m[1] }); return; }
+    if (m && m[0] === 'label') { texts.push({ s, label: m[1] }); return; }
+    // Shapes of the template (exported slides number their own shapes from 1000) and empty decorations.
+    if (meta && s.id < 1000) return;
+    if (!s.paras.length) { if (s.hasFill || s.hasLine) texts.push({ s, empty: true }); return; }
+    texts.push({ s });
+  });
+  // Shapes glued to arrows.
+  const glued = new Set();
+  lines.forEach(({ s }) => { if (s.st) glued.add(s.st.id); if (s.en) glued.add(s.en.id); });
+  // Untagged texts: step, arrow label or ignored text.
+  // A free text is an arrow label when it reads like one (JML: Manual / Automatic; Access Request:
+  // a condition, or a small text) and lies on an arrow.
+  const labelText = (t, s) => tool === 'jml' ? pptJmlType(t) !== undefined : !!t && (pptArCond(t).type !== 'custom' || s.box.h < 420000);
+  texts.forEach(t => {
+    const s = t.s;
+    if (t.label || t.empty) return;
+    if (!glued.has(s.id) && s.paras.length === 1 && labelText(s.paras[0], s)) {
+      if (pptNearLine(s.box, lines, pptLabelTol(s.box))) { t.freeLabel = true; return; }
+      if (tool === 'jml' || pptArCond(s.paras[0]).type !== 'custom') { warn('Label “' + short(s.paras[0]) + '” ignored: it is not placed on an arrow.'); return; }
+    }
+    if (!glued.has(s.id) && !s.hasFill && !s.hasLine) { t.ignored = true; warn('Text “' + short(s.paras.join(' ')) + '” ignored: it is not a step of the workflow.'); return; }
+    steps.push({ s, id: null });
+  });
+  texts.forEach(t => { if (t.empty && glued.has(t.s.id)) warn('A shape without text (“' + short(t.s.name) + '”) is connected to an arrow: it is not a recognised step and was ignored.'); });
+  if (!steps.length && !lines.length && !meta) return null;
+  // Slides exported by IGA Tools: the scale of the export. Other slides: shapes and cards differ in
+  // proportions, so each step is centred on its shape with a horizontal and a vertical scale
+  // (a shape about as big as its card), then overlaps are removed (see below).
+  let k = map ? map.k : PPT_IMPORT.emuPx, ky = k, ox = map ? map.ox : 0, oy = map ? map.oy : 0, dx = map ? map.dx : 0, dy = map ? map.dy : 0;
+  const appSize = type => tool === 'ar' && type === 'start' ? DEFAULT_SIZE.trigger : type === 'action' ? DEFAULT_SIZE.action : connectorById(type) ? DEFAULT_SIZE.conn : DEFAULT_SIZE.fixed;
+  if (!map && steps.length) {
+    const med = a => { a = a.filter(v => v > 0 && isFinite(v)).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+    const kinds = steps.map(x => appSize(pptStepKind(x.s.paras, tool).type));
+    k = Math.max(2000, med(steps.map((x, i) => x.s.box.w / kinds[i].w)) || PPT_IMPORT.emuPx);
+    ky = Math.max(2000, med(steps.map((x, i) => x.s.box.h / kinds[i].h)) || k);
+    ox = Math.min(...steps.map(x => x.s.box.x));
+    oy = Math.min(...steps.map(x => x.s.box.y));
+  }
+  const toPx = (X, Y) => [(X - ox) / k - dx, (Y - oy) / ky - dy];
+
+  // ----- Steps -----
+  const state = tool === 'jml'
+    ? { version: 2, nodes: {}, edges: [], solutions: Object.assign({}, base ? base.solutions : {}), view: null, seq: Math.max(1, base ? +base.seq || 1 : 1) }
+    : { version: 1, nodes: {}, edges: [], view: null, seq: Math.max(1, base ? +base.seq || 1 : 1) };
+  Object.keys(state.solutions || {}).forEach(a => { if (appRemap[a]) { state.solutions[appRemap[a]] = state.solutions[a]; delete state.solutions[a]; } });
+  const used = new Set();
+  const idOf = {};   // shape id -> step id
+  const reserved = new Set(steps.map(x => x.id).filter(Boolean));
+  const takeId = prefix => { let id; do { id = prefix + (state.seq++); } while (state.nodes[id] || reserved.has(id) || (base && base.nodes[id])); return id; };
+  const boxes = {};
+  let moved = 0;
+  steps.forEach(x => {
+    const s = x.s;
+    const kind = pptStepKind(s.paras, tool);
+    let n = null;
+    if (x.id && base && base.nodes[x.id] && !used.has(x.id)) n = Object.assign({}, base.nodes[x.id]);
+    const type = n ? n.type : kind ? kind.type : 'action';
+    if (n && kind && kind.type !== n.type && !(n.type === 'action' && kind.type === 'action')) {
+      // Text of a fixed block changed into another kind of step: the text decides.
+      if (!['start', 'end'].includes(n.type) && !['start', 'end'].includes(kind.type)) { changes.push(nodeTitle(n, tool) + ' became ' + pptKindLabel(kind.type, tool) + '.'); n.type = kind.type; if (!connectorById(n.type) || !connectorById(n.type).hasDescription) delete n.description; }
+    }
+    if (!n) {
+      if ((type === 'start' || type === 'end') && (state.nodes[type] || steps.some(o => o !== x && o.id === type && base && base.nodes[type]))) {
+        warn('A second ' + pptKindLabel(type, tool) + ' block was found: it was ignored.');
+        return;
+      }
+      n = { id: type === 'start' || type === 'end' ? type : takeId(type === 'action' ? 'a' : 'c'), type };
+      if (meta || x.id) changes.push(pptKindLabel(type, tool) + (s.paras[0] && type === 'action' ? ' “' + short(s.paras[0]) + '”' : '') + ' added in PowerPoint.');
+    }
+    if (state.nodes[n.id]) { warn('Step “' + short(s.paras[0] || n.id) + '” appears twice: the copy was ignored.'); return; }
+    used.add(n.id);
+    // Position: the card moved by the same amount as its shape in the slide.
+    let [px, py] = toPx(s.box.x, s.box.y);
+    if (!map) {
+      const sz = appSize(n.type), [cx, cy] = toPx(s.box.x + s.box.w / 2, s.box.y + s.box.h / 2);
+      px = PPT_IMPORT.margin + cx - sz.w / 2; py = PPT_IMPORT.margin + cy - sz.h / 2;
+    }
+    const old = meta && meta.boxes && meta.boxes[n.id];
+    if (old && base.nodes[n.id]) {
+      n.x = Math.round(base.nodes[n.id].x + px - old[0]); n.y = Math.round(base.nodes[n.id].y + py - old[1]);
+      if (Math.abs(n.x - base.nodes[n.id].x) > 2 || Math.abs(n.y - base.nodes[n.id].y) > 2) moved++;
+    }
+    else { n.x = Math.round(px); n.y = Math.round(py); }
+    if (!isFinite(n.x) || !isFinite(n.y)) { n.x = CENTER_X; n.y = 40; }
+    boxes[n.id] = map ? { w: s.box.w / k, h: s.box.h / k } : appSize(n.type);
+    pptApplyText(n, s.paras, tool, { base: base && base.nodes[n.id], state, warn, changes, doers, apps, adds, findDoer, findApp, doerRemap, appRemap, short });
+    state.nodes[n.id] = n;
+    idOf[s.id] = n.id;
+  });
+  if (moved) changes.push(moved + ' step' + (moved > 1 ? 's' : '') + ' moved in PowerPoint.');
+  // Slides not exported by IGA Tools: steps that would overlap (cards are taller than most shapes)
+  // are moved down, with what is below them, keeping the order of the slide.
+  if (!map) {
+    const list = Object.values(state.nodes).sort((a, b) => a.y - b.y || a.x - b.x), GAP = 56;
+    list.forEach((n, i) => {
+      const sn = boxes[n.id];
+      let need = 0;
+      list.slice(0, i).forEach(o => {
+        const so = boxes[o.id];
+        if (n.x < o.x + so.w + 24 && o.x < n.x + sn.w + 24) need = Math.max(need, o.y + so.h + GAP - n.y);
+      });
+      if (need > 0) list.slice(i).forEach(o => { if (o.y >= n.y - 1) o.y += Math.round(need); });
+    });
+  }
+  // Group and top band of a card: same step.
+  slide.shapes.forEach(s => {
+    const m = mapped(s);
+    if (m && (m[0] === 'group' || m[0] === 'band') && state.nodes[m[1]]) idOf[s.id] = m[1];
+  });
+  // Steps deleted in PowerPoint.
+  if (base) Object.values(base.nodes).forEach(n => {
+    if (!state.nodes[n.id] && !['start', 'end'].includes(n.id)) changes.push(nodeTitle(n, tool) + ' was deleted in PowerPoint: it is not imported.');
+  });
+  // Blocks the editor always has.
+  const fixed = tool === 'jml' ? ['start', 'end'] : ['start'];
+  fixed.forEach(t => {
+    if (state.nodes[t]) return;
+    const ref = base && base.nodes[t];
+    const n = ref ? Object.assign({}, ref) : tool === 'jml' ? initialState().nodes[t] : arInitial(AR_PAGES[0]).nodes.start;
+    if (tool === 'ar' && !ref) n.label = '';
+    if (!ref) {
+      const ys = Object.values(state.nodes).map(o => o.y);
+      n.y = t === 'start' ? Math.min(40, ...ys.map(y => y - 160)) : Math.max(360, ...ys.map(y => y + 200));
+    }
+    state.nodes[t] = n;
+    warn((tool === 'jml' ? (t === 'start' ? startLabel() : 'END') : 'Trigger') + ' block not found in the slide: it was added' + (ref ? ' where it was' : '') + ', without arrows. Connect it in the editor.');
+  });
+
+  // ----- Arrows -----
+  const nodeAt = P => {
+    let best = null, bd = Infinity;
+    steps.forEach(x => {
+      const id = idOf[x.s.id]; if (!id) return;
+      const b = x.s.box, tol = Math.max(0.15 * Math.min(b.w, b.h), 8 * k);
+      const ddx = Math.max(b.x - P[0], 0, P[0] - (b.x + b.w)), ddy = Math.max(b.y - P[1], 0, P[1] - (b.y + b.h));
+      const d = Math.hypot(ddx, ddy);
+      if (d <= tol && d < bd) { bd = d; best = id; }
+    });
+    return best;
+  };
+  const baseEdges = {};
+  if (base) base.edges.forEach(e => { baseEdges[e.id] = e; });
+  // Labels: by arrow (metadata), or free texts lying on an arrow.
+  const labelOf = {};
+  texts.forEach(t => {
+    if (t.label) { labelOf['m:' + t.label] = t.s.paras.join(' ').trim(); return; }
+    if (!t.freeLabel) return;
+    // The nearest arrow; two arrows almost as near: ambiguous.
+    const near = lines.map(l => ({ l, d: pptLineDist(t.s.box, l.s) })).filter(x => x.d <= pptLabelTol(t.s.box)).sort((a, b) => a.d - b.d);
+    if (near.length && (near.length === 1 || near[1].d - near[0].d > Math.max(20000, 0.25 * near[1].d))) labelOf['s:' + near[0].l.s.id] = t.s.paras.join(' ').trim();
+    else warn('Label “' + short(t.s.paras.join(' ')) + '” ignored: it is not clearly placed on one arrow.');
+  });
+  const candidates = lines.map(({ s, m }) => {
+    const ends = [s.st && idOf[s.st.id] ? idOf[s.st.id] : null, s.en && idOf[s.en.id] ? idOf[s.en.id] : null];
+    if (!ends[0]) ends[0] = nodeAt(s.a);
+    if (!ends[1]) ends[1] = nodeAt(s.b);
+    let [from, to] = ends;
+    const what = m && baseEdges[m] ? 'Arrow ' + nodeTitle(base.nodes[baseEdges[m].from], tool) + ' → ' + nodeTitle(base.nodes[baseEdges[m].to], tool) : 'An arrow';
+    if (s.head && s.tail) { warn(what + ' has an arrowhead at both ends: its direction is ambiguous, it was not imported.'); return null; }
+    if (s.head && !s.tail) [from, to] = [to, from];
+    if (!from || !to) {
+      warn(from && !to ? 'The arrow leaving ' + nodeTitle(state.nodes[from], tool) + ' is not attached to a step at its end: it was not imported.'
+        : to && !from ? 'The arrow arriving at ' + nodeTitle(state.nodes[to], tool) + ' is not attached to a step at its start: it was not imported.'
+        : what + ' is not attached to two steps: it was not imported.');
+      return null;
+    }
+    return { s, m, from, to };
+  }).filter(Boolean);
+  // Arrows from the export first (in their order), then the new ones.
+  const order = e => e.m && baseEdges[e.m] ? base.edges.indexOf(baseEdges[e.m]) : 1e6 + e.s.id;
+  candidates.sort((a, b) => order(a) - order(b));
+  const keptIds = new Set();
+  const prevS = S, prevFlow = FLOW;
+  S = state; FLOW = tool;
+  try {
+    candidates.forEach(c => {
+      const be = c.m && baseEdges[c.m] && !keptIds.has(c.m) ? baseEdges[c.m] : null;
+      const id = be ? be.id : (() => { let i; do { i = 'e' + (state.seq++); } while (baseEdges[i] || state.edges.some(e => e.id === i)); return i; })();
+      const label = be ? labelOf['m:' + be.id] : labelOf['s:' + c.s.id];
+      const colour = PPT_COLOURS[tool][(c.s.line || '').toUpperCase()];
+      const e = { id, from: c.from, to: c.to };
+      if (tool === 'jml') {
+        let type = be ? be.type || null : null;
+        if (label !== undefined) { const t = pptJmlType(label); if (t !== undefined) type = t; else warn('Label “' + short(label) + '” not recognised (Manual / Automatic expected): the arrow keeps its previous transition.'); }
+        else if (colour !== undefined && (!be || colour !== (be.type || null))) type = colour;
+        e.type = type;
+      } else {
+        let cond = be ? be.cond || null : null;
+        if (label !== undefined) cond = pptArCond(label, cond);
+        else if (colour !== undefined && arCondTone(cond) !== arCondTone(colour ? { type: colour } : null)) cond = colour ? { type: colour, text: cond && cond.type === colour ? cond.text : '' } : null;
+        e.cond = cond;
+      }
+      const ok = canConnect(c.from, c.to);
+      if (!ok.ok) { warn('Arrow ' + nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool) + ' not imported: ' + ok.reason); return; }
+      if (be) {
+        keptIds.add(be.id);
+        const arrow = nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool);
+        if (tool === 'jml' && (e.type || null) !== (be.type || null)) changes.push('Arrow ' + arrow + ': ' + (e.type ? transLabel(e.type) : 'no transition') + '.');
+        if (tool === 'ar' && JSON.stringify(e.cond || null) !== JSON.stringify(be.cond || null)) changes.push('Arrow ' + arrow + ': ' + (arCondLabel(e.cond) || 'no condition') + '.');
+        if (be.from !== c.from || be.to !== c.to) changes.push('Arrow reconnected in PowerPoint: ' + nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool) + '.');
+      } else if (meta) changes.push('Arrow added in PowerPoint: ' + nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool) + '.');
+      state.edges.push(e);
+    });
+  } finally { S = prevS; FLOW = prevFlow; }
+  if (base) base.edges.forEach(e => {
+    if (!keptIds.has(e.id) && state.nodes[e.from] && state.nodes[e.to] && !lines.some(l => l.m === e.id)) changes.push('Arrow ' + nodeTitle(base.nodes[e.from], tool) + ' → ' + nodeTitle(base.nodes[e.to], tool) + ' was deleted in PowerPoint.');
+  });
+  state.seq = Math.max(state.seq, 1);
+  const title = (slide.title || '').trim() || (meta && meta.page ? meta.page.name : '') || 'Slide ' + slide.number;
+  if (base) {
+    const same = JSON.stringify(pptComparable(base)) === JSON.stringify(pptComparable(state));
+    if (!same && !changes.length) changes.push('Positions or texts were changed in PowerPoint.');
+  }
+  return {
+    number: slide.number, title, tool, page: meta ? meta.page : null,
+    source: meta ? (changes.length ? 'modified' : 'export') : 'shapes',
+    state, warnings, changes, adds: { doers: adds.doers.filter(d => pptUses(state, 'doer', d.id)), apps: adds.apps.filter(a => pptUses(state, 'app', a.id)) }, boxes,
+    counts: { steps: Object.values(state.nodes).filter(n => n.type === 'action' || isConnector(n)).length, arrows: state.edges.length }
+  };
+}
+const pptUses = (st, field, id) => Object.values(st.nodes).some(n => n[field] === id);
+function pptComparable(st) {
+  const nodes = Object.values(st.nodes).map(n => Object.assign({}, n)).sort((a, b) => a.id < b.id ? -1 : 1);
+  return { nodes, edges: st.edges.map(e => Object.assign({}, e)).sort((a, b) => a.id < b.id ? -1 : 1), solutions: st.solutions || null };
+}
+function pptKindLabel(type, tool) {
+  if (tool === 'ar') return type === 'start' ? 'Trigger' : 'Action';
+  if (type === 'start') return startLabel();
+  if (type === 'end') return 'END';
+  return connectorById(type) ? connectorById(type).label + ' connector' : 'Action';
+}
+function nodeTitle(n, tool) {
+  if (!n) return 'an unknown step';
+  if (n.type === 'action') return '“' + ((n.name || '').trim() || 'Untitled action') + '”';
+  return pptKindLabel(n.type, tool || FLOW);
+}
+/** Kind of step written in a shape: { type } or null (action or unknown). */
+function pptStepKind(paras, tool) {
+  const first = pptUpper(paras[0]);
+  if (tool === 'ar') return first === 'TRIGGER' ? { type: 'start' } : { type: 'action' };
+  if (first === pptUpper(startLabel()) && paras.length === 1) return { type: 'start' };
+  if (first === 'END' && paras.length === 1) return { type: 'end' };
+  const c = CONNECTORS.find(x => pptUpper(x.label) === first);
+  if (c) return { type: c.id };
+  return { type: 'action' };
+}
+/** Transition of a JML arrow label: 'manual', 'automatic', or undefined (not recognised). */
+function pptJmlType(text) {
+  const raw = String(text || '').trim();
+  if (raw === '?' || /^unspecified( transition)?$/i.test(raw)) return null;   // arrow without transition (badge "?")
+  const t = pptNorm(text);
+  const tr = CFG.transitions.find(x => pptNorm(x.short) === t || pptNorm(x.label) === t || pptNorm(x.id) === t);
+  return tr ? tr.id : undefined;
+}
+/** Condition of an Access Request arrow label. */
+function pptArCond(text, prev) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  const nt = pptNorm(t);
+  if (nt === 'approved') return { type: 'approved', text: '' };
+  if (nt === 'rejected') return { type: 'rejected', text: '' };
+  const m = t.match(/^no\s*response(?:\s+after\s+(.+))?$/i);
+  if (m) return { type: 'noresponse', text: (m[1] || '').trim().slice(0, AR_COND_MAX) };
+  if (prev && prev.type === 'custom' && prev.text === t) return prev;
+  return { type: 'custom', text: t.slice(0, AR_COND_MAX) };
+}
+/** How far from an arrow a free text still labels it (EMU): touching it, or beside it. */
+const pptLabelTol = b => 0.5 * Math.max(b.w, b.h) + 30000;
+/** Distance (EMU) from the centre of a box to the route of an arrow. */
+function pptLineDist(box, s) {
+  const c = [box.x + box.w / 2, box.y + box.h / 2], R = s.route || [s.a, s.b];
+  let best = Infinity;
+  for (let i = 1; i < R.length; i++) {
+    const a = R[i - 1], b = R[i], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy;
+    const t = L ? Math.max(0, Math.min(1, ((c[0] - a[0]) * vx + (c[1] - a[1]) * vy) / L)) : 0;
+    best = Math.min(best, Math.hypot(c[0] - a[0] - t * vx, c[1] - a[1] - t * vy));
+  }
+  return best;
+}
+/** Is a box on (or beside) one of the arrows? tol in EMU. */
+const pptNearLine = (box, lines, tol) => lines.some(({ s }) => pptLineDist(box, s) <= tol);
+/** Properties of a step from the texts of its shape. */
+function pptApplyText(n, paras, tool, ctx) {
+  const { base, state, warn, changes, short } = ctx;
+  const label = n.type === 'action' ? (n.name || '').trim() || 'Untitled action' : '';
+  if (tool === 'ar') {
+    if (n.type === 'start') {
+      const body = (pptUpper(paras[0]) === 'TRIGGER' ? paras.slice(1) : paras).join(' ').trim();
+      if (!base || body !== (base.label || '').trim()) {
+        const v = /^describe the event that starts the process$/i.test(body) ? '' : body.slice(0, AR_TEXT_MAX);
+        if (base && v !== (base.label || '')) changes.push('Trigger text changed.');
+        n.label = v;
+      }
+      return;
+    }
+    const name = (paras[0] || '').trim();
+    if (!base || name !== label) n.name = /^untitled action$/i.test(name) ? '' : name.slice(0, AR_TEXT_MAX);
+    if (base && (n.name || '') !== (base.name || '')) changes.push('“' + short(label) + '” renamed “' + short(n.name || 'Untitled action') + '”.');
+    const by = pptNotSet(pptRow(paras, ['performed by', 'by', 'doer'])), sol = pptNotSet(pptRow(paras, ['solution', 'app', 'application']));
+    if (by !== undefined) n.by = by.slice(0, AR_TEXT_MAX); else if (!base) n.by = '';
+    if (sol !== undefined) n.solution = sol.slice(0, AR_TEXT_MAX); else if (!base) n.solution = '';
+    if (base && (n.by || '') !== (base.by || '')) changes.push(nodeTitle(n, 'ar') + ': performed by “' + short(n.by || 'Not set') + '”.');
+    if (base && (n.solution || '') !== (base.solution || '')) changes.push(nodeTitle(n, 'ar') + ': solution “' + short(n.solution || 'Not set') + '”.');
+    return;
+  }
+  if (n.type === 'start' || n.type === 'end') return;
+  const conn = connectorById(n.type);
+  if (conn) {
+    if (conn.hasDescription) {
+      const d = paras.slice(1).join(' ').replace(/\s+/g, ' ').trim().slice(0, DESC_MAX);
+      if (d !== (n.description || '').trim()) { if (d) n.description = d; else delete n.description; if (base) changes.push(conn.label + ' description changed: “' + short(d || '–') + '”.'); }
+    } else delete n.description;
+    return;
+  }
+  // Action: name, then the Doer and App rows.
+  const name = (paras[0] || '').trim();
+  if (!base || name !== label) n.name = /^untitled action$/i.test(name) ? '' : name.slice(0, 120);
+  if (base && (n.name || '') !== (base.name || '')) changes.push('“' + short(label) + '” renamed “' + short(n.name || 'Untitled action') + '”.');
+  if (n.doer && ctx.doerRemap[n.doer]) n.doer = ctx.doerRemap[n.doer];
+  if (n.app && ctx.appRemap[n.app]) n.app = ctx.appRemap[n.app];
+  const before = { doer: n.doer, app: n.app };
+  const doerTxt = pptNotSet(pptRow(paras, ['doer', 'performed by']));
+  if (doerTxt !== undefined) {
+    const cur = n.doer && ctx.findDoer(n.doer);
+    if (!(cur ? sameName(cur.label, doerTxt) : !doerTxt)) {
+      if (!doerTxt) n.doer = null;
+      else {
+        const d = ctx.doers().find(x => sameName(x.label, doerTxt));
+        if (d) n.doer = d.id;
+        else {
+          const nd = { id: uid('doer-'), label: doerTxt.slice(0, 40), icon: 'user', custom: true };
+          ctx.adds.doers.push(nd); n.doer = nd.id;
+          changes.push('New doer “' + short(doerTxt) + '” (added to the library).');
+        }
+      }
+    }
+  } else if (!base) n.doer = null;
+  const appTxt = pptNotSet(pptRow(paras, ['app', 'application', 'solution']));
+  if (appTxt !== undefined) {
+    const shown = id => {
+      const a = ctx.findApp(id); if (!a) return null;
+      const list = solutionsOf(a), sid = state.solutions ? state.solutions[id] : null;
+      const sol = list && sid ? list.find(x => x.id === sid) : null;
+      return sol ? sol.label : a.label;
+    };
+    if (!(n.app ? sameName(shown(n.app) || '', appTxt) : !appTxt)) {
+      if (!appTxt) n.app = null;
+      else {
+        const a = ctx.apps().find(x => sameName(x.label, appTxt) && !(state.solutions && state.solutions[x.id] && !sameName(shown(x.id), appTxt)));
+        if (a) n.app = a.id;
+        else {
+          // A solution (e.g. SailPoint): its application, when only one fits.
+          const fits = ctx.apps().map(x => ({ a: x, sol: (solutionsOf(x) || []).find(s => sameName(s.label, appTxt)) }))
+            .filter(f => f.sol && (!state.solutions[f.a.id] || state.solutions[f.a.id] === f.sol.id));
+          const inUse = fits.filter(f => state.solutions[f.a.id] === f.sol.id);
+          const pick = inUse.length === 1 ? inUse[0] : fits.length === 1 ? fits[0] : fits.filter(f => !f.a.custom).length === 1 ? fits.filter(f => !f.a.custom)[0] : null;
+          if (pick) {
+            if (state.solutions[pick.a.id] !== pick.sol.id) changes.push(pick.a.label + ': solution “' + pick.sol.label + '”' + (base ? ' (' + nodeTitle(n, 'jml') + ')' : '') + '.');
+            n.app = pick.a.id; state.solutions[pick.a.id] = pick.sol.id;
+          }
+          else if (fits.length > 1) warn('Application “' + short(appTxt) + '” of ' + nodeTitle(n, 'jml') + ' fits several applications: the previous one was kept. Choose it in the editor.');
+          else {
+            const na = { id: uid('app-'), label: appTxt.slice(0, 40), category: 'other', categoryLabel: '', icon: 'package', custom: true };
+            ctx.adds.apps.push(na); n.app = na.id;
+            changes.push('New application “' + short(appTxt) + '” (added to the library).');
+          }
+        }
+      }
+    }
+  } else if (!base) n.app = null;
+  if (base && n.doer !== before.doer) { const d = n.doer && ctx.findDoer(n.doer); changes.push(nodeTitle(n, 'jml') + ': doer “' + short(d ? d.label : 'Not set') + '”.'); }
+  if (base && n.app !== before.app) { const a = n.app && ctx.findApp(n.app); changes.push(nodeTitle(n, 'jml') + ': application “' + short(a ? a.label : 'Not set') + '”.'); }
+}
+
+/* ---------- 12e. Import: button, preview, import ---------- */
+/** "Import PowerPoint" button of the action bar (JML Workflow, Access Request). */
+function importButtonHTML() {
+  return '<button class="btn btn--secondary" type="button" data-act="import-ppt" data-key="tb:import"' + (UI.importing ? ' disabled aria-busy="true"' : '') + '>' +
+    icon('upload') + (UI.importing ? 'Reading...' : 'Import PowerPoint') + '</button>';
+}
+function pptImportStart() {
+  if (UI.importing || UI.exporting) return;
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  input.className = 'sr-only'; input.tabIndex = -1; input.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(input);
+  input.addEventListener('change', () => { const f = input.files && input.files[0]; input.remove(); if (f) pptImportFile(f); });
+  input.addEventListener('cancel', () => input.remove());
+  input.click();
+}
+const pptToolName = t => t === 'ar' ? 'Access Request, Approval & Escalation' : 'JML Workflow';
+async function pptImportFile(file) {
+  const tool = FLOW;
+  const bar = () => { if (tool === 'ar' ? inAr() : inJml()) (tool === 'ar' ? arRenderToolbar : renderToolbar)(); };
+  if (!/\.pptx$/i.test(file.name)) { toast('Choose a PowerPoint file (.pptx).', 'error'); return; }
+  if (file.size > PPT_IMPORT.maxFile) { toast('This file is too large to be imported (50 MB maximum).', 'error'); return; }
+  UI.importing = true; bar();
+  let items;
+  try {
+    await loadExportLibs();
+    const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+    const slides = await pptReadSlides(zip);
+    items = slides.map(sl => {
+      const slideTool = sl.meta ? sl.meta.tool : pptGuessTool(sl) || tool;
+      try {
+        const wf = pptSlideWorkflow(sl, slideTool);
+        if (!wf) return null;
+        if (slideTool !== tool) return { number: sl.number, title: wf.title, other: slideTool };
+        return wf;
+      } catch (err) {
+        console.error(err);
+        return { number: sl.number, title: sl.title || 'Slide ' + sl.number, failed: true };
+      }
+    }).filter(Boolean);
+  } catch (err) {
+    console.error(err);
+    toast('This file could not be read. Check that it is a PowerPoint (.pptx) file.', 'error');
+    return;
+  } finally {
+    UI.importing = false; bar();
+  }
+  if (!(tool === 'ar' ? inAr() : inJml())) return;
+  if (!items.length) { toast('No workflow was found in this PowerPoint.', 'error'); return; }
+  pptImportPreview(items, tool, file.name);
+}
+/** Small drawing of a detected workflow (boxes and arrows). */
+function pptThumb(it) {
+  const nodes = Object.values(it.state.nodes);
+  const size = n => it.boxes[n.id] || (it.tool === 'ar' && n.type === 'start' ? DEFAULT_SIZE.trigger : n.type === 'action' ? DEFAULT_SIZE.action : connectorById(n.type) ? DEFAULT_SIZE.conn : DEFAULT_SIZE.fixed);
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  nodes.forEach(n => { const s = size(n); x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + s.w); y2 = Math.max(y2, n.y + s.h); });
+  if (!isFinite(x1)) return '';
+  const P = 24, W = x2 - x1 + P * 2, H = y2 - y1 + P * 2, X = v => v - x1 + P, Y = v => v - y1 + P;
+  const colour = e => it.tool === 'ar'
+    ? ({ approved: '#15803d', rejected: '#c81e1e', noresponse: '#b45309' }[e.cond && e.cond.type] || '#5221b5')
+    : ({ manual: '#1d4ed8', automatic: '#c81e1e' }[e.type] || '#8f8aa3');
+  const edges = it.state.edges.map(e => {
+    const a = it.state.nodes[e.from], b = it.state.nodes[e.to];
+    if (!a || !b) return '';
+    const sa = size(a), sb = size(b);
+    return '<line x1="' + X(a.x + sa.w / 2) + '" y1="' + Y(a.y + sa.h) + '" x2="' + X(b.x + sb.w / 2) + '" y2="' + Y(b.y) + '" stroke="' + colour(e) + '" stroke-width="' + Math.max(2, W / 260) + '"/>';
+  }).join('');
+  const boxes = nodes.map(n => {
+    const s = size(n), fixed = n.type === 'start' || n.type === 'end';
+    const c = connectorById(n.type);
+    const fill = fixed ? '#5221b5' : c ? '#f5f0fe' : '#ffffff', stroke = fixed ? '#5221b5' : c ? '#8b5cf6' : '#bdb7cc';
+    return '<rect x="' + X(n.x) + '" y="' + Y(n.y) + '" width="' + s.w + '" height="' + s.h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + Math.max(2, W / 300) + '"><title>' + esc(nodeLabel(Object.assign({}, n))) + '</title></rect>';
+  }).join('');
+  return '<svg class="imp-thumb" viewBox="0 0 ' + Math.round(W) + ' ' + Math.round(H) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc('Preview of ' + it.title) + '">' + edges + boxes + '</svg>';
+}
+/** Where each workflow can go: options and the default choice. */
+function pptTargets(tool) {
+  return tool === 'ar'
+    ? AR_PAGES.map(p => ({ v: 'p:' + p.id, label: p.label + ' (replaces this page)' }))
+    : [{ v: 'new', label: 'New process' }].concat(PROCESSES.map(p => ({ v: 'p:' + p.id, label: 'Replace “' + processName(p) + '”' })));
+}
+function pptDefaultTarget(it, tool, taken) {
+  let v = '';
+  if (tool === 'ar') {
+    const p = (it.page && arPageById(it.page.id)) || AR_PAGES.find(x => sameName(x.label, it.title));
+    v = p ? 'p:' + p.id : '';
+  } else {
+    const p = (it.page && processById(it.page.id)) || PROCESSES.find(x => sameName(processName(x), it.title));
+    v = p ? 'p:' + p.id : 'new';
+  }
+  if (v !== 'new' && taken.has(v)) v = tool === 'ar' ? '' : 'new';
+  if (v && v !== 'new') taken.add(v);
+  return v;
+}
+const pptHasContent = st => !!st && (st.edges.length > 0 || Object.values(st.nodes).some(n => n.type === 'action' || connectorById(n.type)));
+function pptItemHTML(it, i, tool, target) {
+  const head = '<span class="imp-num">Slide ' + it.number + '</span>';
+  if (it.other || it.failed) {
+    return '<li class="imp-item is-off"><div class="imp-main"><p class="imp-title">' + head + '<span class="imp-name">' + esc(it.title) + '</span></p>' +
+      '<p class="imp-note">' + icon('info') + '<span>' + (it.failed ? 'This slide could not be read: it is not imported.'
+        : 'This slide belongs to the ' + esc(pptToolName(it.other)) + ' tool: import it from that tool.') + '</span></p></div></li>';
+  }
+  const src = it.source === 'export' ? ['tag--done', 'Exported from IGA Tools'] : it.source === 'modified' ? ['tag--progress', 'Modified in PowerPoint'] : ['tag--soon', 'Recognised from the shapes'];
+  const list = (cls, ic, title, arr, open) => arr.length ? '<details class="imp-list imp-list--' + cls + '"' + (open ? ' open' : '') + '><summary>' + icon(ic) + esc(title) + '</summary><ul>' + arr.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' : '';
+  const opts = pptTargets(tool).map(o => '<option value="' + esc(o.v) + '"' + (o.v === target ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('');
+  return '<li class="imp-item">' +
+    '<label class="imp-check"><input type="checkbox" data-imp-check="' + i + '"' + (target ? ' checked' : '') + '><span class="sr-only">Import ' + esc(it.title) + '</span></label>' +
+    '<div class="imp-preview">' + pptThumb(it) + '</div>' +
+    '<div class="imp-main">' +
+      '<p class="imp-title">' + head + '<span class="imp-name">' + esc(it.title) + '</span></p>' +
+      '<p class="imp-meta"><span class="tag ' + src[0] + '">' + esc(src[1]) + '</span><span>' + it.counts.steps + ' step' + (it.counts.steps !== 1 ? 's' : '') + ' · ' + it.counts.arrows + ' arrow' + (it.counts.arrows !== 1 ? 's' : '') + '</span></p>' +
+      '<div class="field imp-target"><label for="imp-target-' + i + '">Import into</label>' +
+        '<select class="select" id="imp-target-' + i + '" data-imp-target="' + i + '">' + (tool === 'ar' && !target ? '<option value="" selected>Choose a page</option>' : '') + opts + '</select>' +
+        '<p class="help" data-imp-help="' + i + '"></p></div>' +
+      list('warn', 'alert', it.warnings.length + ' element' + (it.warnings.length > 1 ? 's' : '') + ' not imported or to check', it.warnings, true) +
+      list('info', 'info', it.changes.length + ' change' + (it.changes.length > 1 ? 's' : '') + ' made in PowerPoint', it.changes, false) +
+    '</div></li>';
+}
+async function pptImportPreview(items, tool, fileName) {
+  const taken = new Set();
+  const targets = items.map(it => it.state ? pptDefaultTarget(it, tool, taken) : null);
+  const usable = items.filter(it => it.state).length;
+  let chosen = null;
+  const help = (root, i) => {
+    const sel = $('[data-imp-target="' + i + '"]', root), out = $('[data-imp-help="' + i + '"]', root);
+    if (!sel || !out) return;
+    const v = sel.value;
+    let st = null, name = '';
+    if (v.startsWith('p:')) {
+      if (tool === 'ar') { const p = arPageById(v.slice(2)); name = p.label; st = p === ARP ? S : arLoad(p); }
+      else { const p = processById(v.slice(2)); name = processName(p); st = p === PROC ? S : loadState(p); }
+    }
+    out.textContent = v === 'new' ? 'A new process “' + items[i].title + '” is created. Your other processes are not changed.'
+      : !v ? 'Choose the page that receives this process.'
+      : pptHasContent(st) ? 'The current workflow of “' + name + '” will be replaced (you will be asked to confirm).' : '“' + name + '” is empty: the workflow is imported into it.';
+  };
+  const ok = await openDialog({
+    title: 'Import PowerPoint', icon: 'upload', size: 'xl',
+    body: '<p>' + (usable ? usable + ' workflow' + (usable > 1 ? 's' : '') + ' found in <strong>' + esc(fileName) + '</strong>. Select the workflows to import and where to import them. Nothing is changed before you confirm.'
+      : 'No workflow of the ' + esc(pptToolName(tool)) + ' tool was found in <strong>' + esc(fileName) + '</strong>.') + '</p>' +
+      '<ul class="imp-items">' + items.map((it, i) => pptItemHTML(it, i, tool, targets[i])).join('') + '</ul>' + errorSlot('imp'),
+    actions: [
+      { label: 'Cancel', value: false },
+      { label: 'Import', value: true, variant: 'primary', submit: true, icon: 'upload', disabled: !usable, onClick: root => {
+        const sel = [];
+        let err = '';
+        $$('[data-imp-check]', root).forEach(cb => {
+          if (!cb.checked) return;
+          const i = +cb.dataset.impCheck, v = $('[data-imp-target="' + i + '"]', root).value;
+          if (!v) err = err || 'Choose the page that receives “' + items[i].title + '”.';
+          else if (v !== 'new' && sel.some(s => s.target === v)) err = err || 'Two workflows are imported into the same page: choose another page for one of them.';
+          sel.push({ it: items[i], target: v });
+        });
+        if (!sel.length) err = 'Select at least one workflow to import.';
+        setError(root, 'imp', err);
+        if (err) return false;
+        chosen = sel;
+      } }
+    ],
+    onMount: root => {
+      items.forEach((it, i) => help(root, i));
+      root.addEventListener('change', ev => {
+        const t = ev.target;
+        if (t.dataset.impTarget != null) { help(root, +t.dataset.impTarget); const cb = $('[data-imp-check="' + t.dataset.impTarget + '"]', root); if (cb && t.value) cb.checked = true; }
+        setError(root, 'imp', '');
+      });
+    }
+  });
+  if (!ok || !chosen || !(tool === 'ar' ? inAr() : inJml())) return;
+  // Replacing a workflow that has content: explicit confirmation.
+  const replaced = chosen.filter(c => c.target.startsWith('p:')).map(c => {
+    if (tool === 'ar') { const p = arPageById(c.target.slice(2)); return pptHasContent(p === ARP ? S : arLoad(p)) ? p.label : null; }
+    const p = processById(c.target.slice(2)); return p && pptHasContent(p === PROC ? S : loadState(p)) ? processName(p) : null;
+  }).filter(Boolean);
+  if (replaced.length) {
+    const yes = await confirmDialog('Replace existing workflows?', 'The current workflow of ' + replaced.map(n => '“<strong>' + esc(n) + '</strong>”').join(', ') +
+      ' will be replaced by the imported one. This cannot be undone.', 'Replace and import', 'warning');
+    if (!yes || !(tool === 'ar' ? inAr() : inJml())) return;
+  }
+  pptImportApply(chosen, tool);
+}
+/** Saves the chosen workflows and opens the first one. */
+function pptImportApply(chosen, tool) {
+  // Doers and applications the workflows need (shared library).
+  chosen.forEach(({ it }) => {
+    it.adds.doers.forEach(d => { if (!doerById(d.id)) LIB.doers.push(d); });
+    it.adds.apps.forEach(a => { if (!appById(a.id)) LIB.apps.push(a); });
+  });
+  saveLibrary();
+  clearTimeout(viewSaveTimer);
+  const write = (key, st) => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { /* storage unavailable: in memory only */ } };
+  let first = null, warnings = 0;
+  chosen.forEach(({ it, target }) => {
+    const st = JSON.parse(JSON.stringify(it.state));
+    st.view = null;
+    warnings += it.warnings.length;
+    if (tool === 'ar') {
+      const page = arPageById(target.slice(2));
+      write(arPageKey(page.id), st);
+      if (page === ARP) S = st;
+      first = first || page;
+      return;
+    }
+    let proc;
+    if (target === 'new') {
+      const names = new Set(PROCESSES.map(processName));
+      let name = it.title.slice(0, 60), n = 1;
+      while (names.has(name)) name = it.title.slice(0, 52) + ' (' + (++n) + ')';
+      proc = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name };
+      PROCESSES.push(proc);
+    } else {
+      proc = processById(target.slice(2));
+      proc.name = it.title.slice(0, 60);
+    }
+    write(processKey(proc.id), st);
+    if (proc === PROC) S = st;
+    first = first || proc;
+  });
+  const msg = 'Imported ' + chosen.length + ' workflow' + (chosen.length > 1 ? 's' : '') + (warnings ? ' (' + warnings + ' element' + (warnings > 1 ? 's' : '') + ' not imported or to check).' : '.');
+  if (tool === 'ar') {
+    if (first === ARP) arMount(); else location.hash = '#/' + AR_ROUTE + '/' + first.id;
+  } else {
+    saveProcesses();
+    if (first === PROC) mountJml(); else location.hash = '#/jml-workflow/' + first.id;
+  }
+  toast(msg, warnings ? null : 'success');
 }
 
 /* =====================================================================
@@ -3421,6 +4366,7 @@ async function onJmlClick(ev) {
     case 'new-process': newProcess(); break;
     case 'help': if (FLOW === 'ar') arShowHelp(); else showHowItWorks(); break;
     case 'export-ppt': if (FLOW === 'ar') arExportPpt(); else exportPpt(); break;
+    case 'import-ppt': pptImportStart(); break;
     case 'sol-menu': if (UI.paletteDrop) { UI.paletteDrop = false; break; } UI.solMenu = UI.solMenu === b.dataset.app ? null : b.dataset.app; renderPanel(); { const f = $(UI.solMenu ? '.sol-opt.is-current' : '[data-key="sol:' + b.dataset.app + '"]'); if (f) f.focus(); } break;
     case 'sol-pick': {
       setSolution(b.dataset.app, b.dataset.sol || null); UI.solMenu = null;
@@ -4499,6 +5445,7 @@ function arRenderToolbar() {
     rightHTML:
       '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
       '<button class="btn btn--secondary" type="button" data-act="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
+      importButtonHTML() +
       '<button class="btn btn--secondary" type="button" data-act="export-ppt" data-key="tb:export"' + (UI.exporting ? ' disabled aria-busy="true"' : '') + '>' +
         icon('download') + (UI.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
   });
@@ -4521,12 +5468,13 @@ function arShowHelp() {
       '<li><strong>Add conditions</strong><span>When an arrow is created, choose an optional condition: Approved, Rejected, No Response (e.g. after 48h) or a Custom Condition. Click the label of an arrow (or its “+”) to change it.</span></li>' +
       '<li><strong>Organize</strong><span>Drag the cards anywhere: the arrows follow. “Tidy up” arranges the workflow from top to bottom, branch by branch.</span></li>' +
       '<li><strong>Reset or export</strong><span>“Reset Workflow” resets the process displayed only. “Export as PPT” creates one slide per process.</span></li>' +
+      '<li><strong>Import PowerPoint</strong><span>Choose a .pptx file (an IGA Tools export, edited or not, or a deck drawn with shapes and arrows): preview the workflows found, pick the ones to import and where, then confirm. Nothing is replaced without confirmation.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
   });
 }
 async function arExportPpt() {
-  if (UI.exporting) return;
+  if (UI.exporting || UI.importing) return;
   UI.exporting = true;
   const hadFocus = document.activeElement && document.activeElement.dataset.key === 'tb:export';
   arRenderToolbar();
@@ -4535,7 +5483,7 @@ async function arExportPpt() {
     const shots = [];
     for (const p of AR_PAGES) {
       const g = p === ARP && S ? S : (arLoad(p) || arInitial(p));
-      shots.push({ title: p.label, diagram: await workflowDiagram(g) });
+      shots.push({ title: p.label, diagram: await workflowDiagram(g), meta: { tool: 'ar', page: { id: p.id, name: p.label } } });
     }
     await exportTemplatePpt(shots, 'Access-Request-Approval-Escalation.pptx');
     toast('Exported the 3 processes to Access-Request-Approval-Escalation.pptx.', 'success');
