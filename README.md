@@ -80,6 +80,42 @@ les deux outils :
 `exportPpt()` (JML) et `arExportPpt()` (Access Request) se contentent de fournir la liste
 titre + modèle de chaque slide.
 
+### Import PowerPoint
+
+Le bouton **Import PowerPoint** (à côté de *Export as PPT*, dans JML Workflow et dans Access Request,
+Approval & Escalation) lit un fichier `.pptx` directement dans le navigateur (JSZip + DOMParser, sans
+conversion en image) et reconstruit des workflows **natifs et entièrement modifiables**.
+
+- **Métadonnées d'export** : chaque slide exportée embarque une *tags part* PowerPoint
+  (`ppt/tags/tagN.xml`, tag `IGA_TOOLS_WORKFLOW`, référencée par `p:custDataLst` de la slide). Elle
+  contient l'outil, la page / le processus d'origine, l'état complet du workflow (ids, types, noms,
+  doers, solutions / applications, connexions, conditions), les doers / applications personnalisés
+  utilisés et la **correspondance forme PowerPoint → élément** (id de forme → nœud, flèche ou
+  libellé) avec la position de chaque bloc. Ce mécanisme est standard : PowerPoint conserve les tags
+  à l'enregistrement.
+- **Les modifications faites dans PowerPoint priment sur les métadonnées** : positions déplacées,
+  textes modifiés (nom, doer, application / solution, description, libellé de condition), flèches
+  reconnectées, ajoutées, supprimées ou recolorées, blocs dupliqués ou supprimés. Les métadonnées
+  servent seulement à retrouver les ids et ce que la slide ne montre pas.
+- **Sans métadonnées** (diagramme dessiné à la main, fichier ré-enregistré par un autre logiciel) :
+  reconnaissance à partir des formes (Start / END / Trigger, actions et leurs lignes *Doer* /
+  *Application*, AND / OR / WHILE / TRIGGER), des connecteurs (formes reliées, sens donné par la pointe
+  de flèche) et des libellés ou couleurs de flèche (transition Manual / Automatic, condition
+  Approved / Rejected / No response / personnalisée).
+- **Rien n'est inventé** : une flèche non reliée aux deux bouts, un sens ambigu, une application
+  ambiguë, un texte non reconnu ou une connexion interdite par les règles de l'outil ne sont pas
+  importés ; ils sont listés comme « éléments non importés ou à vérifier ». Un Start / END / Trigger
+  manquant est rajouté (comme dans un workflow vierge). Un doer ou une application inconnus sont
+  ajoutés à la liste personnalisée.
+- **Prévisualisation** avant tout changement : une ligne par slide reconnue (aperçu, origine
+  *Exported from IGA Tools* / *Modified in PowerPoint* / *Recognised from the shapes*, nombre
+  d'étapes et de flèches, avertissements et modifications détectées), case à cocher et **cible**
+  (JML : nouveau processus ou remplacement d'un processus, proposé d'après l'id ou le nom
+  d'origine ; Access Request : page Access Request / Approval / Escalation). Une slide de l'autre
+  outil est signalée et non importée. Remplacer un workflow non vide demande une **confirmation**.
+- Code : sections *12d. IMPORT POWERPOINT* (lecture et rapprochement, communs aux deux outils, avec
+  les spécificités de chacun) et *12e* (bouton et fenêtre de prévisualisation) de `index.html`.
+
 Pour changer de template, remplacez `assets/ppt-template.pptx` (même structure : 3 slides, titre
 dans un espace réservé « Titre » sur la slide 2) puis régénérez `vendor/ppt-template.js` :
 
@@ -106,7 +142,7 @@ python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_P
   dernier, un nouveau processus vierge est créé.
 - **Barre d'actions** : *Back to home*, **Reset Workflow** (vide uniquement le workflow du processus
   affiché, après confirmation ; son nom et les autres processus sont conservés), **How It Works**
-  (fenêtre d'explications) et **Export as PPT**.
+  (fenêtre d'explications), **Import PowerPoint** (voir « Import PowerPoint ») et **Export as PPT**.
 - **Export as PPT** : télécharge `JML-Workflows.pptx`, construit sur le template PowerPoint
   (slide de couverture, **une slide par processus** dans l'ordre des onglets, y compris les
   processus non affichés et les workflows vides, puis slide de fin).
@@ -373,7 +409,7 @@ Outil de modélisation libre, accessible depuis la page d'accueil (*Start Proces
 - Le bandeau reprend celui du JML Workflow ; le nom de la modélisation (champ modifiable) est commun
   aux trois pages.
 - Barre d'actions : *Back to home*, *Reset Workflow* (réinitialise uniquement la page affichée,
-  après confirmation), *How It Works*, *Export as PPT* (template PowerPoint : une copie de la slide 2
+  après confirmation), *How It Works*, *Import PowerPoint* (voir « Import PowerPoint »), *Export as PPT* (template PowerPoint : une copie de la slide 2
   par processus, titre = Access Request / Approval / Escalation, fichier
   `Access-Request-Approval-Escalation.pptx` ; trigger, actions, flèches colorées et libellés de
   condition y sont des formes et connecteurs PowerPoint modifiables).
