@@ -2619,8 +2619,8 @@ function exportMarkup(g, dx, dy) {
       route, colour, dash, sides) and arrow labels.
    2. pptDiagramXml(model, area): the model is written as native PowerPoint
       shapes (DrawingML), scaled to fit the slide:
-      - one shape per step, with its texts (a group card + top band when the
-        card has a coloured top band);
+      - one shape per step, with its texts (plus a separate top band shape when the
+        card has a coloured top band, drawn over it);
       - one elbow connector per arrow, glued to its two steps (it stays
         attached when a step is moved in PowerPoint);
       - one shape per arrow label (transition, condition).
@@ -2882,13 +2882,11 @@ function pptDiagramXml(model, area, firstId) {
     shapes[id] = ['node', n.id];
     const card = spXml(shapeOf[n.id] = id++, name, n.descr, b, roundGeom(n.radius, b.w, b.h), n.fill, n.line, txXml(n.text));
     if (!n.accent) return card;
-    // Coloured top band (transition of the incoming arrow): grouped with the card, so they move together.
-    const gid = id++, band = { x: b.x, y: b.y, w: b.w, h: n.accent.h };
-    shapes[gid] = ['group', n.id]; shapes[id] = ['band', n.id];
-    const bandXml = spXml(id++, 'Top band', '', band, roundGeom(Math.min(n.radius, n.accent.h), b.w, n.accent.h, 'round2SameRect'), { type: 'solid', c: n.accent.c }, null, '');
-    return '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="' + gid + '" name="' + xmlEsc(name) + '"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
-      '<p:grpSpPr><a:xfrm><a:off x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:ext cx="' + E(b.w) + '" cy="' + E(b.h) + '"/><a:chOff x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:chExt cx="' + E(b.w) + '" cy="' + E(b.h) + '"/></a:xfrm></p:grpSpPr>' +
-      card + bandXml + '</p:grpSp>';
+    // Coloured top band (transition of the incoming arrow): a separate shape drawn over the card.
+    // Not grouped: PowerPoint drops a group whose shape an arrow is glued to.
+    shapes[id] = ['band', n.id];
+    const band = { x: b.x, y: b.y, w: b.w, h: n.accent.h };
+    return card + spXml(id++, 'Top band', '', band, roundGeom(Math.min(n.radius, n.accent.h), b.w, n.accent.h, 'round2SameRect'), { type: 'solid', c: n.accent.c }, null, '');
   });
   // Arrows: elbow connectors glued to the sides of the steps (behind the steps, as in the app).
   const SITE = { top: 0, left: 1, bottom: 2, right: 3 };
