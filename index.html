@@ -3334,7 +3334,10 @@ function pptDiagramXml(model, area, firstId) {
     // Not grouped: PowerPoint drops a group whose shape an arrow is glued to.
     shapes[id] = ['band', n.id];
     const band = { x: b.x, y: b.y, w: b.w, h: n.accent.h };
-    return card + spXml(id++, 'Top band', '', band, roundGeom(Math.min(n.radius, n.accent.h), b.w, n.accent.h, 'round2SameRect'), { type: 'solid', c: n.accent.c }, null, '');
+    // Plain rectangle with an empty text body: PowerPoint (Microsoft 365) repairs a file whose band is a
+    // "round2SameRect" and then drops every shape after it. The band is too thin for rounded corners to show.
+    return card + spXml(id++, 'Top band', '', band, '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>', { type: 'solid', c: n.accent.c }, null,
+      '<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody>');
   });
   // Arrows: elbow connectors glued to the sides of the steps (behind the steps, as in the app).
   const SITE = { top: 0, left: 1, bottom: 2, right: 3 };
