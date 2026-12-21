@@ -127,6 +127,35 @@ python3 -c "import base64;open('vendor/ppt-template.js','w').write('window.IGA_P
 > balise `<script>` en bas de `index.html` (par exemple la date du jour). Sinon, les navigateurs
 > peuvent continuer à utiliser l'ancienne version gardée en cache.
 
+### Commentaires des étapes (JML Workflow, Access Request)
+
+- **Dans l'éditeur** : au survol d'une étape (Start / Trigger, END, action, connecteur), l'icône
+  **bulle** s'ajoute à côté de *Modifier* et *Supprimer*. Elle ouvre une fenêtre commune aux deux outils
+  (`openCommentDialog`) : nom de l'étape, champ de texte (2 000 caractères), *Enregistrer*, *Annuler*
+  et *Delete comment* si un commentaire existe. Une étape commentée porte un petit badge violet en haut
+  à gauche (cliquable), et un point sur l'icône bulle. Badge et outils sont superposés à l'étape :
+  taille, position et flèches sont inchangées.
+- **Données** : le commentaire est une propriété de l'étape (`node.comment`), enregistrée avec le
+  workflow (`saveState`), conservée quand l'étape est déplacée. Les anciens workflows sans commentaire
+  fonctionnent sans changement.
+- **Export PowerPoint** : chaque commentaire devient un **commentaire natif PowerPoint** (« modern
+  comments », PowerPoint pour Microsoft 365 / 2021 et plus récent) ancré sur la forme de l'étape :
+  sélectionner la forme, ouvrir le volet *Commentaires* pour le lire, le modifier, y répondre ou le
+  supprimer. Fichiers : `ppt/comments/modernComment_*.xml` (un par diapositive commentée),
+  `ppt/authors.xml` (auteur « IGA Tools ») ; la forme reçoit un identifiant `a16:creationId`. Le dessin
+  du workflow est strictement identique (aucun texte ajouté). Le commentaire est aussi enregistré dans
+  les métadonnées de la diapositive.
+- **Import PowerPoint** : les commentaires natifs sont lus et rattachés à l'étape de leur forme (par
+  l'identifiant de forme, ou à défaut par `creationId`). Ils sont prioritaires sur les métadonnées : un
+  commentaire modifié, ajouté, supprimé ou complété par une réponse dans PowerPoint est pris en compte et
+  signalé dans l'aperçu. Les métadonnées ne servent que si le fichier ne contient plus aucune trace des
+  commentaires modernes (ni commentaires, ni auteurs : fichier réenregistré par une application qui ne les
+  gère pas, comme LibreOffice).
+- **Limites** : les commentaires créés avec une ancienne version de PowerPoint (2019 et antérieures,
+  « commentaires classiques », positionnés sur la diapositive et non sur une forme) ne sont pas importés
+  (un avertissement l'indique) ; un commentaire posé sur une flèche ou une étiquette est ignoré avec un
+  avertissement. Plusieurs commentaires sur une même forme sont réunis, séparés par une ligne vide.
+
 ## 2. JML Workflow
 
 ### Utilisation
@@ -244,10 +273,10 @@ Le script est découpé en sections numérotées (repérables par les bandeaux d
 {
   version: 2,
   nodes: {
-    start: { type: 'start', x, y },
-    a1:    { type: 'action', x, y, name, doer, app },
-    a2:    { type: 'and' | 'or' | 'while' | 'trigger', x, y, description },   // connecteur
-    end:   { type: 'end', x, y }
+    start: { type: 'start', x, y, comment? },
+    a1:    { type: 'action', x, y, name, doer, app, comment? },
+    a2:    { type: 'and' | 'or' | 'while' | 'trigger', x, y, description, comment? },   // connecteur
+    end:   { type: 'end', x, y, comment? }
   },
   edges: [ { id, from, to, type: 'manual' | 'automatic' } ],
   solutions: { <applicationId>: <solutionId> },   // solution choisie (IGA, HRIS, Active Directory)
