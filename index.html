@@ -623,6 +623,32 @@ dialog.dialog--xl { width: min(880px, calc(100vw - 32px)); }
 .imp-list ul { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 3px; color: var(--ink-2); }
 .imp-list--warn { background: var(--warning-bg); color: var(--warning); }
 .imp-list--info { background: var(--primary-50); color: var(--primary-700); }
+/* Entitlement Modeling: Excel import preview */
+.emx-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.emx-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--primary-50); color: var(--primary-700); font-size: 13px; font-weight: 600; }
+.emx-chip .ico { width: 14px; height: 14px; }
+.dialog-body .imp-list + .imp-list { margin-top: 8px; }
+.emx-table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin: 12px 0 4px; }
+.emx-table-wrap:focus-visible { outline: none; box-shadow: var(--focus); }
+.emx-table { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
+.emx-table th, .emx-table td { padding: 6px 10px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: left; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.emx-table thead th { position: sticky; top: 0; z-index: 1; background: var(--primary); color: #fff; font-weight: 600; }
+.emx-table thead th:nth-child(-n+2) { background: var(--primary-800); }
+.emx-table thead th.emx-role { text-align: center; }
+.emx-table tr.emx-first td { border-top: 1px solid var(--line-2); }
+.emx-table td.emx-cont { color: var(--muted); }
+.emx-table td.emx-none { color: var(--muted); font-style: italic; }
+.emx-table td.emx-x { text-align: center; font-weight: 700; color: var(--primary); background: var(--primary-50); }
+.emx-table td.emx-skip { text-align: center; font-weight: 700; color: var(--warning); background: var(--warning-bg); }
+.emx-help { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.emx-target { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.emx-target legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; }
+.emx-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+.emx-opt:hover { border-color: var(--line-2); }
+.emx-opt:has(input:checked) { border-color: var(--primary-200); background: #fdfcff; }
+.emx-opt input { accent-color: var(--primary); margin-top: 3px; width: 16px; height: 16px; flex: none; }
+.emx-opt strong { display: block; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.emx-opt small { display: block; font-size: 13px; color: var(--muted); }
 dialog.dialog::backdrop { background: rgba(23, 14, 46, .5); backdrop-filter: blur(2px); }
 .dialog-form { display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
 .dialog-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px 24px; }
@@ -1294,6 +1320,7 @@ const ICONS = {
   hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
   zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  sheet: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/><path d="M15 9v12"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   branch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
@@ -4747,7 +4774,7 @@ let MODELS = [];
 let MODEL = null;   // model (page) currently displayed
 let M = null;       // its content: items, order of each column, relationships
 let EMV = null;     // DOM of the workspace
-const UI3 = { selected: null, exporting: false };
+const UI3 = { selected: null, exporting: false, xlsx: null };
 const emActive = () => !!(MODEL && EMV && EMV.root && EMV.root.isConnected);
 
 /* ---------- Models (pages) ---------- */
@@ -4778,8 +4805,12 @@ function emInitial() {
 function emLoad(model) {
   try {
     const raw = localStorage.getItem(emModelKey(model.id));
-    if (!raw) return null;
-    const st = JSON.parse(raw);
+    return raw ? emSanitize(JSON.parse(raw)) : null;
+  } catch (e) { return null; }
+}
+/** Keeps only consistent content (also used for the model saved in an exported Excel file). */
+function emSanitize(st) {
+  try {
     if (!st || st.version !== 1 || !st.items || !st.cols) return null;
     const out = emInitial();
     out.seq = Math.max(1, Math.floor(+st.seq) || 1);
@@ -5035,8 +5066,14 @@ function emRenderToolbar() {
   $('#toolbar').innerHTML = toolbarHTML({
     workHTML: '<button class="btn btn--secondary" type="button" data-em="tidy" data-key="em-tidy" aria-label="Tidy up" title="Reorder the items of each column to limit crossing arrows (relationships are kept)">' + icon('sparkles') + '<span class="btn-label">Tidy up</span></button>' +
       tbButton('data-em="reset" data-key="tb:reset"', 'rotate', 'Reset Workflow') + tbButton('data-em="help" data-key="tb:help"', 'lightbulb', 'How It Works'),
-    fileHTML: exportButtonHTML('data-em="export-ppt"', UI3.exporting)
+    fileHTML: emXlsxButtonsHTML() + exportButtonHTML('data-em="export-ppt"', UI3.exporting)
   });
+}
+/** "Import Excel" and "Export Excel" (section 15a-bis). */
+function emXlsxButtonsHTML() {
+  const busy = !!(UI3.xlsx || UI3.exporting), dis = state => busy ? ' disabled' + (UI3.xlsx === state ? ' aria-busy="true"' : '') : '';
+  return tbButton('data-em="import-xlsx" data-key="tb:import-xlsx"', 'upload', UI3.xlsx === 'import' ? 'Reading...' : 'Import Excel', 'secondary', dis('import')) +
+    tbButton('data-em="export-xlsx" data-key="tb:export-xlsx"', 'sheet', UI3.xlsx === 'export' ? 'Exporting...' : 'Export Excel', 'secondary', dis('export'));
 }
 function emCardHTML(id) {
   const it = M.items[id], c = emColDef(it.col), sel = UI3.selected;
@@ -5150,6 +5187,7 @@ function emShowHelp() {
       '<li><strong>Tidy up</strong><span>Automatically reorders the items of each column to limit crossing arrows. Relationships are kept.</span></li>' +
       '<li><strong>Add pages</strong><span>Click “+” in the banner to create another model. Use the tabs to switch between pages, and the trash icon of a tab to delete it.</span></li>' +
       '<li><strong>Reset or export</strong><span>“Reset Workflow” clears the current page. “Export as PPT” creates one slide per page.</span></li>' +
+      '<li><strong>Work in Excel</strong><span>“Export Excel” saves the current page as a matrix: one row per entitlement of each application, one column per role, an X when the role has the entitlement. Edit it in Excel, then use “Import Excel”: a preview shows what was found before anything is changed. When the entitlements of an application are not granted to the same roles, the application is split into several blocks with the same name.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
   });
@@ -5299,6 +5337,8 @@ function emBind() {
       case 'reset': emReset(); break;
       case 'help': emShowHelp(); break;
       case 'export-ppt': emExportPpt(); break;
+      case 'import-xlsx': emImportXlsxStart(); break;
+      case 'export-xlsx': emExportXlsx(); break;
       case 'new-model': emNewModel(); break;
       case 'delete-model': emDeleteModel(b.dataset.id); break;
     }
@@ -5372,7 +5412,7 @@ async function emCapture(g) {
   } finally { host.remove(); }
 }
 async function emExportPpt() {
-  if (UI3.exporting) return;
+  if (UI3.exporting || UI3.xlsx) return;
   if (!MODELS.length) { toast('There is no model to export.', 'error'); return; }
   UI3.exporting = true;
   const hadFocus = document.activeElement && document.activeElement.dataset.key === 'tb:export';
@@ -5393,6 +5433,659 @@ async function emExportPpt() {
     UI3.exporting = false;
     if (emActive()) { emRenderToolbar(); if (hadFocus) { const b = $('[data-key="tb:export"]'); if (b) b.focus(); } }
   }
+}
+
+/* ---------- 15a-bis. Excel matrix: export and import ----------
+   "Export Excel" writes the page displayed as an entitlement matrix built
+   from the model data (not from a picture of the screen):
+     - sheet "Matrix": one row per entitlement of each application
+       (Application, Entitlement), one column per role, "X" when the role
+       has the entitlement. A row with an empty Entitlement keeps an
+       application that has no entitlement; a row with an empty Application
+       keeps an entitlement linked to no application.
+     - sheet "How to use": short guide.
+     - hidden sheet "_iga": the model as JSON (identifiers, order, shared
+       entitlements). It is only used to restore the model exactly when the
+       matrix is reimported unchanged and to keep its order; the visible
+       matrix always wins.
+   In the tool a role is connected to an application and the application to
+   its entitlements: a role connected to an application gets ALL of its
+   entitlements. On import, the entitlements of an application are grouped
+   by the roles that have them and each group becomes its own application
+   block (same name): SAP "Read" (Role A, Role B) and SAP "Admin" (Role B)
+   give two SAP blocks, so every X is kept exactly and no access is added.
+   "Import Excel" reads a .xlsx (exported by the tool or not), shows a
+   preview with the problems found, then imports into a new page or the
+   current page (replacing it only after confirmation).
+   The .xlsx files are written and read with JSZip, already bundled with the
+   PowerPoint library (vendor/pptxgen.bundle.js): no other dependency. */
+const EMX = {
+  format: 'iga-tools.em-matrix', version: 1, metaSheet: '_iga',
+  maxFile: 20 * 1024 * 1024, maxRows: 5000, maxCols: 400, previewRows: 200, maxMessages: 40,
+  mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  headRow: 4   // header row of the exported matrix (1-based): title, subtitle, blank, header
+};
+const loadZipLib = () => window.JSZip ? Promise.resolve() : loadExportLibs();
+
+/** Matrix view of a model: roles (columns) and rows grouped by application. */
+function emMatrixOf(g) {
+  const pairs = new Set(g.rels.map(r => r.from + '>' + r.to));
+  const has = (a, b) => pairs.has(a + '>' + b);
+  const roles = g.cols.role.slice();
+  const rows = [];
+  g.cols.app.forEach(a => {
+    const ents = g.cols.ent.filter(e => has(a, e));
+    (ents.length ? ents : [null]).forEach((e, i) => rows.push({ app: a, ent: e, first: i === 0 }));
+  });
+  g.cols.ent.filter(e => !g.cols.app.some(a => has(a, e))).forEach((e, i) => rows.push({ app: null, ent: e, first: i === 0 }));
+  rows.forEach(r => { r.x = roles.map(ro => !!r.app && has(ro, r.app)); });
+  const label = id => id && g.items[id] ? g.items[id].label : '';
+  return { roles, rows, label };
+}
+
+/* ---------- Writing (.xlsx) ---------- */
+const xlEsc = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+  .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** Column letters of a 0-based column index (0 → A, 26 → AA). */
+function xlCol(n) {
+  let s = '';
+  for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s;
+  return s;
+}
+function xlColIndex(letters) {
+  let n = 0;
+  for (const ch of letters.toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64;
+  return n - 1;
+}
+/** One cell: text (inline string) or an empty styled cell. */
+function xlCell(col, row, text, style) {
+  const ref = xlCol(col) + row, s = style ? ' s="' + style + '"' : '';
+  if (text == null || text === '') return style ? '<c r="' + ref + '"' + s + '/>' : '';
+  return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + xlEsc(text) + '</t></is></c>';
+}
+const xlRow = (n, cells, ht) => '<row r="' + n + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells.join('') + '</row>';
+const XL_NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+/* Styles (cellXfs): 1 title, 2 subtitle, 3 header (application / entitlement), 4 header (role),
+   5/6 application (first row of its group / next rows), 7/8 entitlement, 9/10 role cell,
+   11 guide text, 12 guide heading. Platform colours: #4F1FC4, #30136F, #F3EEFF, #17142B, #68647C, #E5E2EF. */
+function xlStylesXml() {
+  const font = (o) => '<font>' + (o.b ? '<b/>' : '') + (o.i ? '<i/>' : '') + '<sz val="' + (o.sz || 11) + '"/><color rgb="FF' + (o.c || '17142B') + '"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>';
+  const fonts = [{}, { b: 1, sz: 16, c: '4F1FC4' }, { i: 1, sz: 10, c: '68647C' }, { b: 1, c: 'FFFFFF' }, { b: 1 }, { c: '8A86A0' }, {}, { b: 1, c: '4F1FC4' }, { b: 1, sz: 13, c: '30136F' }];
+  const fill = c => '<fill><patternFill patternType="solid"><fgColor rgb="FF' + c + '"/><bgColor indexed="64"/></patternFill></fill>';
+  const side = (n, c, st) => '<' + n + ' style="' + (st || 'thin') + '"><color rgb="FF' + c + '"/></' + n + '>';
+  const border = top => '<border>' + side('left', 'E5E2EF') + side('right', 'E5E2EF') + side('top', top) + side('bottom', 'E5E2EF') + '<diagonal/></border>';
+  const xf = (f, fi, b, al) => '<xf numFmtId="0" fontId="' + f + '" fillId="' + fi + '" borderId="' + b + '" xfId="0"' + (f ? ' applyFont="1"' : '') + (fi ? ' applyFill="1"' : '') + (b ? ' applyBorder="1"' : '') +
+    (al ? ' applyAlignment="1"><alignment ' + al + '/></xf>' : '/>');
+  const xfs = [
+    xf(0, 0, 0), xf(1, 0, 0, 'vertical="center"'), xf(2, 0, 0), xf(3, 3, 1, 'vertical="center" wrapText="1"'), xf(3, 2, 1, 'horizontal="center" vertical="center" wrapText="1"'),
+    xf(4, 0, 2, 'vertical="top" wrapText="1"'), xf(5, 0, 1, 'vertical="top" wrapText="1"'), xf(6, 0, 2, 'vertical="top" wrapText="1"'), xf(6, 0, 1, 'vertical="top" wrapText="1"'),
+    xf(7, 0, 2, 'horizontal="center" vertical="top"'), xf(7, 0, 1, 'horizontal="center" vertical="top"'), xf(6, 0, 0, 'vertical="top" wrapText="1"'), xf(8, 0, 0, 'vertical="center"')
+  ];
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="' + fonts.length + '">' + fonts.map(font).join('') + '</fonts>' +
+    '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('4F1FC4') + fill('30136F') + '</fills>' +
+    '<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>' + border('E5E2EF') + border('9C8AD6') + '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '<dxfs count="1"><dxf><font><b/><color rgb="FF4F1FC4"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFF3EEFF"/></patternFill></fill></dxf></dxfs>' +
+    '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>';
+}
+/** Sheet "Matrix". */
+function xlMatrixSheetXml(g, title, dateText) {
+  const mx = emMatrixOf(g), H = EMX.headRow, nRoles = mx.roles.length, lastCol = Math.max(1, nRoles + 1);
+  const len = s => String(s || '').length;
+  const appW = clamp(Math.max(len('Application'), ...mx.rows.map(r => len(mx.label(r.app)))) + 4, 18, 40);
+  const entW = clamp(Math.max(len('Entitlement'), ...mx.rows.map(r => len(mx.label(r.ent)))) + 4, 22, 60);
+  const roleW = mx.roles.map(id => clamp(len(mx.label(id)) + 4, 12, 22));
+  const headLines = Math.min(6, Math.max(1, ...mx.roles.map((id, i) => Math.ceil(len(mx.label(id)) / (roleW[i] - 2)))));
+  const rows = [
+    xlRow(1, [xlCell(0, 1, title, 1)], 26),
+    xlRow(2, [xlCell(0, 2, 'Entitlement matrix exported from IGA Tools on ' + dateText + '. X = the entitlement is granted to the role. Edit the matrix, then use “Import Excel” in Entitlement Modeling.', 2)]),
+    xlRow(H, [xlCell(0, H, 'Application', 3), xlCell(1, H, 'Entitlement', 3)].concat(mx.roles.map((id, i) => xlCell(i + 2, H, mx.label(id), 4))), Math.max(30, 15 * headLines + 8))
+  ];
+  mx.rows.forEach((r, i) => {
+    const n = H + 1 + i, f = r.first;
+    rows.push(xlRow(n, [xlCell(0, n, mx.label(r.app), f ? 5 : 6), xlCell(1, n, mx.label(r.ent), f ? 7 : 8)]
+      .concat(r.x.map((x, j) => xlCell(j + 2, n, x ? 'X' : '', f ? 9 : 10)))));
+  });
+  const lastRow = H + Math.max(1, mx.rows.length);
+  // X formatting and the X list also cover new rows and role columns added in Excel.
+  const editRange = 'C' + (H + 1) + ':' + xlCol(Math.max(lastCol, 1) + 30) + (lastRow + 1000);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet ' + XL_NS + '>' +
+    '<dimension ref="A1:' + xlCol(lastCol) + (H + mx.rows.length) + '"/>' +
+    '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane xSplit="2" ySplit="' + H + '" topLeftCell="C' + (H + 1) + '" activePane="bottomRight" state="frozen"/>' +
+      '<selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="C' + (H + 1) + '" sqref="C' + (H + 1) + '"/></sheetView></sheetViews>' +
+    '<sheetFormatPr defaultRowHeight="15"/>' +
+    '<cols><col min="1" max="1" width="' + appW + '" customWidth="1"/><col min="2" max="2" width="' + entW + '" customWidth="1"/>' +
+      roleW.map((w, i) => '<col min="' + (i + 3) + '" max="' + (i + 3) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+    '<sheetData>' + rows.join('') + '</sheetData>' +
+    '<autoFilter ref="A' + H + ':' + xlCol(lastCol) + lastRow + '"/>' +
+    '<conditionalFormatting sqref="' + editRange + '"><cfRule type="cellIs" dxfId="0" priority="1" operator="equal"><formula>"X"</formula></cfRule></conditionalFormatting>' +
+    '<dataValidations count="1"><dataValidation type="list" errorStyle="warning" allowBlank="1" showErrorMessage="1" errorTitle="Entitlement matrix" error="Type X to grant the entitlement to the role, or leave the cell empty." sqref="' + editRange + '"><formula1>"X"</formula1></dataValidation></dataValidations>' +
+    '<pageMargins left="0.5" right="0.5" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
+    '</worksheet>';
+}
+/** Sheet "How to use". */
+function xlGuideSheetXml() {
+  const lines = [
+    ['How to use this entitlement matrix', 12],
+    ['Each row is an entitlement of an application. Each column after “Entitlement” is a role. An X means that the role has the entitlement.', 11],
+    ['', 0],
+    ['Edit the matrix', 12],
+    ['• Add a role: type its name in a new column of the header row (row ' + EMX.headRow + ').', 11],
+    ['• Add an entitlement: add a row with the application and the entitlement.', 11],
+    ['• Add an application: add rows with its name in the Application column (leave Entitlement empty if it has no entitlement yet).', 11],
+    ['• Grant or remove access: type X or clear the cell.', 11],
+    ['• Rename or delete: change or delete the cells, rows or columns.', 11],
+    ['', 0],
+    ['Good to know', 12],
+    ['• In Entitlement Modeling a role is connected to an application, and an application to its entitlements. When the entitlements of an application are not granted to the same roles, the application is shown as several blocks with the same name (one per group of entitlements).', 11],
+    ['• A row without application keeps an entitlement that is linked to no application. It cannot be granted to a role.', 11],
+    ['• Then use “Import Excel” in Entitlement Modeling: you will see a preview before anything is changed.', 11],
+    ['• Keep the file in .xlsx format. The workbook contains a hidden technical sheet used by IGA Tools: you do not need to change it.', 11]
+  ];
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet ' + XL_NS + '>' +
+    '<dimension ref="A1:A' + lines.length + '"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>' +
+    '<cols><col min="1" max="1" width="120" customWidth="1"/></cols><sheetData>' +
+    lines.map(([t, s], i) => xlRow(i + 1, [xlCell(0, i + 1, t, s)], s === 11 && t.length > 120 ? 30 : s === 12 ? 22 : 0)).join('') +
+    '</sheetData><pageMargins left="0.5" right="0.5" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>';
+}
+/** Hidden sheet "_iga": marker in A1, the model as JSON split over the next rows. */
+function xlMetaSheetXml(meta) {
+  const json = JSON.stringify(meta), parts = [];
+  for (let i = 0; i < json.length; i += 30000) parts.push(json.slice(i, i + 30000));
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet ' + XL_NS + '><sheetData>' +
+    [EMX.format].concat(parts).map((t, i) => xlRow(i + 1, [xlCell(0, i + 1, t)])).join('') + '</sheetData></worksheet>';
+}
+async function emBuildXlsx(g, name) {
+  await loadZipLib();
+  const now = new Date();
+  const zip = new window.JSZip();
+  const meta = { format: EMX.format, version: EMX.version, tool: 'entitlement-modeling', name, exportedAt: now.toISOString(),
+    items: Object.values(g.items), cols: g.cols, rels: g.rels, seq: g.seq };
+  const sheets = [['Matrix', xlMatrixSheetXml(g, name, now.toLocaleDateString('en-GB'))], ['How to use', xlGuideSheetXml()], [EMX.metaSheet, xlMetaSheetXml(meta)]];
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  zip.file('[Content_Types].xml', head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+    '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>');
+  zip.file('_rels/.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="' + RT + 'officeDocument" Target="xl/workbook.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+    '<Relationship Id="rId3" Type="' + RT + 'extended-properties" Target="docProps/app.xml"/></Relationships>');
+  zip.file('docProps/core.xml', head + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+    '<dc:title>' + xlEsc(name) + '</dc:title><dc:creator>IGA Tools</dc:creator>' +
+    '<dcterms:created xsi:type="dcterms:W3CDTF">' + now.toISOString().replace(/\.\d+Z$/, 'Z') + '</dcterms:created></cp:coreProperties>');
+  zip.file('docProps/app.xml', head + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>IGA Tools</Application></Properties>');
+  zip.file('xl/workbook.xml', head + '<workbook ' + XL_NS + '><workbookPr/><bookViews><workbookView activeTab="0"/></bookViews><sheets>' +
+    sheets.map((s, i) => '<sheet name="' + xlEsc(s[0]) + '" sheetId="' + (i + 1) + '"' + (s[0] === EMX.metaSheet ? ' state="veryHidden"' : '') + ' r:id="rId' + (i + 1) + '"/>').join('') + '</sheets>' +
+    '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Matrix!$A$' + EMX.headRow + ':$' + xlCol(Math.max(1, g.cols.role.length + 1)) + '$' + (EMX.headRow + Math.max(1, emMatrixOf(g).rows.length)) + '</definedName></definedNames></workbook>');
+  zip.file('xl/_rels/workbook.xml.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + RT + 'worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') +
+    '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + RT + 'styles" Target="styles.xml"/></Relationships>');
+  zip.file('xl/styles.xml', xlStylesXml());
+  sheets.forEach((s, i) => zip.file('xl/worksheets/sheet' + (i + 1) + '.xml', s[1]));
+  return zip.generateAsync({ type: 'blob', mimeType: EMX.mime, compression: 'DEFLATE' });
+}
+function downloadBlob(blob, fileName) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = fileName; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+const emSafeFileName = s => (s.replace(/[\\/:*?"<>|\u0000-\u001F]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Entitlement model');
+async function emExportXlsx() {
+  if (UI3.xlsx || UI3.exporting || !emActive()) return;
+  const name = emModelName(MODEL).trim(), fileName = emSafeFileName(name) + ' - Entitlement matrix.xlsx';
+  UI3.xlsx = 'export';
+  const hadFocus = document.activeElement && document.activeElement.dataset.key === 'tb:export-xlsx';
+  emRenderToolbar();
+  try {
+    downloadBlob(await emBuildXlsx(M, name), fileName);
+    toast('Matrix exported to “' + fileName + '”.', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('The Excel export failed. Your model has not been changed. Please try again.', 'error');
+  } finally {
+    UI3.xlsx = null;
+    if (emActive()) { emRenderToolbar(); if (hadFocus) { const b = $('[data-key="tb:export-xlsx"]'); if (b) b.focus(); } }
+  }
+}
+
+/* ---------- Reading (.xlsx) ---------- */
+const emxError = msg => Object.assign(new Error(msg), { emx: true });
+/** Reads the sheets of a workbook: [{ name, state, grid: rows of strings }] (merged cells are filled). */
+async function xlReadWorkbook(buf) {
+  let zip;
+  try { zip = await window.JSZip.loadAsync(buf); } catch (e) { throw emxError('This file is not a valid Excel workbook. Save it in the Excel Workbook (.xlsx) format and try again.'); }
+  const parser = new DOMParser();
+  const readXml = async path => {
+    const f = zip.file(path);
+    if (!f) return null;
+    const doc = parser.parseFromString(await f.async('string'), 'application/xml');
+    return doc.getElementsByTagName('parsererror').length ? null : doc;
+  };
+  const all = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+  const resolve = (base, target) => {
+    if (target.startsWith('/')) return target.slice(1);
+    const parts = base.split('/').slice(0, -1);
+    target.split('/').forEach(p => { if (p === '..') parts.pop(); else if (p !== '.') parts.push(p); });
+    return parts.join('/');
+  };
+  const relsOf = async path => {
+    const i = path.lastIndexOf('/'), doc = await readXml(path.slice(0, i + 1) + '_rels/' + path.slice(i + 1) + '.rels');
+    return doc ? all(doc, 'Relationship').map(r => ({ id: r.getAttribute('Id'), type: r.getAttribute('Type') || '', target: resolve(path, r.getAttribute('Target') || '') })) : [];
+  };
+  const root = (await relsOf('')).find(r => /\/officeDocument$/.test(r.type));
+  const wbPath = root ? root.target : 'xl/workbook.xml';
+  const wb = await readXml(wbPath);
+  if (!wb || !all(wb, 'sheet').length) throw emxError('This file is not an Excel workbook (.xlsx), or it could not be read. Save it in the Excel Workbook (.xlsx) format and try again.');
+  const rels = await relsOf(wbPath);
+  const textOf = node => all(node, 't').filter(t => !t.parentNode || t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const ssRel = rels.find(r => /\/sharedStrings$/.test(r.type));
+  const ssDoc = ssRel ? await readXml(ssRel.target) : null;
+  const sst = ssDoc ? all(ssDoc, 'si').map(textOf) : [];
+  const sheets = [];
+  for (const sh of all(wb, 'sheet')) {
+    const rid = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id');
+    const rel = rels.find(r => r.id === rid);
+    const doc = rel ? await readXml(rel.target) : null;
+    const grid = [];
+    let truncated = false;
+    if (doc) {
+      let rn = -1;
+      for (const row of all(doc, 'row')) {
+        rn = row.getAttribute('r') ? +row.getAttribute('r') - 1 : rn + 1;
+        if (rn >= EMX.maxRows) { truncated = true; break; }
+        let cn = -1;
+        for (const c of all(row, 'c')) {
+          const ref = c.getAttribute('r');
+          cn = ref ? xlColIndex(ref.replace(/\d+$/, '')) : cn + 1;
+          if (cn >= EMX.maxCols) { truncated = true; continue; }
+          const t = c.getAttribute('t'), v = all(c, 'v')[0], raw = v ? v.textContent : '';
+          const val = t === 's' ? (sst[+raw] || '') : t === 'inlineStr' ? textOf(c) : t === 'b' ? (raw === '1' ? 'TRUE' : 'FALSE') : raw;
+          if (val === '') continue;
+          (grid[rn] = grid[rn] || [])[cn] = val;
+        }
+      }
+      // Merged cells (e.g. an application written once for several rows): the value applies to the whole area.
+      all(doc, 'mergeCell').forEach(m => {
+        const mm = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i.exec(m.getAttribute('ref') || '');
+        if (!mm) return;
+        const c1 = xlColIndex(mm[1]), r1 = +mm[2] - 1, c2 = Math.min(xlColIndex(mm[3]), EMX.maxCols - 1), r2 = Math.min(+mm[4] - 1, EMX.maxRows - 1);
+        const val = (grid[r1] || [])[c1];
+        if (val == null) return;
+        for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (r !== r1 || c !== c1) (grid[r] = grid[r] || [])[c] = val;
+      });
+    }
+    sheets.push({ name: sh.getAttribute('name') || '', state: sh.getAttribute('state') || 'visible', grid, truncated });
+  }
+  return sheets;
+}
+/** Model saved by "Export Excel" in the hidden sheet, or null. */
+function emxReadMeta(sheets) {
+  const sh = sheets.find(s => s.name === EMX.metaSheet);
+  if (!sh || !sh.grid[0] || sh.grid[0][0] !== EMX.format) return null;
+  try {
+    const meta = JSON.parse(sh.grid.slice(1).map(r => (r && r[0]) || '').join(''));
+    if (!meta || meta.format !== EMX.format || !Array.isArray(meta.items) || !meta.cols) return null;
+    const g = emSanitize({ version: 1, items: Object.fromEntries(meta.items.filter(it => it && typeof it.id === 'string').map(it => [it.id, it])), cols: meta.cols, rels: meta.rels, seq: meta.seq });
+    if (!g) return null;
+    // New items get ids prefix + seq: keep seq above every number already used.
+    Object.keys(g.items).concat(g.rels.map(r => r.id)).forEach(id => { const m = /(\d+)$/.exec(id); if (m) g.seq = Math.max(g.seq, +m[1] + 1); });
+    return { name: typeof meta.name === 'string' ? meta.name : '', model: g };
+  } catch (e) { return null; }
+}
+
+/* ---------- Analysis: from the cells to a model ---------- */
+const emxNorm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const emxKey = s => emxNorm(s).toLowerCase();
+const emxPlain = s => emxKey(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const EMX_HEADS = {
+  app: new Set(['application', 'applications', 'app', 'apps', 'application name', 'appli', 'applicatif', 'applicatifs', 'system', 'systems', 'systeme', 'systemes', 'target system']),
+  ent: new Set(['entitlement', 'entitlements', 'entitlement name', 'habilitation', 'habilitations', 'permission', 'permissions', 'droit', 'droits', 'access right', 'access rights', 'privilege', 'privileges']),
+  role: new Set(['role', 'roles', 'role name', 'business role', 'business roles', 'role metier', 'roles metier', 'profil', 'profils', 'profile', 'profiles'])
+};
+const emxIsX = v => /^x$/i.test(emxNorm(v));
+const emxCell = (grid, r, c) => emxNorm((grid[r] || [])[c]);
+/**
+ * Finds the matrix of a sheet. Returns { table } or { error }.
+ * table = { headRow, format: 'matrix' | 'list', roles: [{ label, col }], rows: [{ n, app, ent, cells: ['X' | '' | other] }], notes, warnings }
+ */
+function emxReadTable(sheet) {
+  const grid = sheet.grid, notes = [], warnings = [];
+  const height = grid.length, width = grid.reduce((w, r) => Math.max(w, r ? r.length : 0), 0);
+  if (!height) return { error: 'empty' };
+  let head = -1, appCol = -1, entCol = -1, partial = null;
+  for (let r = 0; r < Math.min(height, 30) && head < 0; r++) {
+    let a = -1, e = -1;
+    for (let c = 0; c < width; c++) {
+      const p = emxPlain(emxCell(grid, r, c));
+      if (a < 0 && EMX_HEADS.app.has(p)) a = c;
+      else if (e < 0 && EMX_HEADS.ent.has(p)) e = c;
+    }
+    if (a >= 0 && e >= 0) { head = r; appCol = a; entCol = e; }
+    else if ((a >= 0 || e >= 0) && !partial) partial = { row: r, missing: a < 0 ? 'Application' : 'Entitlement' };
+  }
+  if (head < 0) return { error: partial ? 'missing' : 'nohead', partial };
+  const L = c => xlCol(c), cols = [];
+  for (let c = 0; c < width; c++) if (c !== appCol && c !== entCol) cols.push(c);
+  const roleHead = cols.filter(c => EMX_HEADS.role.has(emxPlain(emxCell(grid, head, c))));
+  let start = head + 1, format = 'matrix', nameRow = head;
+  // Two-row header: "Roles" above the role names.
+  if (roleHead.length && !emxCell(grid, head + 1, appCol) && !emxCell(grid, head + 1, entCol) &&
+      cols.some(c => emxCell(grid, head + 1, c) && !emxIsX(emxCell(grid, head + 1, c)))) {
+    nameRow = head + 1; start = head + 2;
+  } else if (roleHead.length === 1) {
+    // One "Role" column holding role names: list format (Role | Application | Entitlement).
+    const rc = roleHead[0], vals = [];
+    for (let r = head + 1; r < height; r++) { const v = emxCell(grid, r, rc); if (v) vals.push(v); }
+    if (vals.length && !vals.some(emxIsX)) format = 'list';
+  }
+  const rows = [];
+  if (format === 'list') {
+    const rc = roleHead[0], roles = [], roleIdx = new Map(), byPair = new Map();
+    cols.filter(c => c !== rc && emxCell(grid, head, c)).forEach(c => notes.push('Column “' + emxCell(grid, head, c) + '” is not used.'));
+    for (let r = head + 1; r < height; r++) {
+      const role = emxCell(grid, r, rc), app = emxCell(grid, r, appCol), ent = emxCell(grid, r, entCol);
+      if (!role && !app && !ent) continue;
+      if (role && !app) { warnings.push('Row ' + (r + 1) + ': role “' + role + '” has no application: the row is ignored.'); continue; }
+      if (role && !roleIdx.has(emxKey(role))) { roleIdx.set(emxKey(role), roles.length); roles.push({ label: role, col: rc }); }
+      const k = emxKey(app) + '\u0001' + emxKey(ent);
+      let row = byPair.get(k);
+      if (!row) { row = { n: r + 1, app, ent, set: new Set() }; byPair.set(k, row); rows.push(row); }
+      if (role) row.set.add(roleIdx.get(emxKey(role)));
+    }
+    rows.forEach(row => { row.cells = roles.map((x, i) => row.set.has(i) ? 'X' : ''); delete row.set; });
+    return { table: { headRow: head + 1, format, roles, rows, notes, warnings } };
+  }
+  // Matrix: every other column is a role column when it holds X marks or nothing.
+  const roles = [];
+  cols.forEach(c => {
+    const name = emxCell(grid, nameRow, c);
+    let xs = 0, other = 0;
+    for (let r = start; r < height; r++) { const v = emxCell(grid, r, c); if (!v) continue; if (emxIsX(v)) xs++; else other++; }
+    if (EMX_HEADS.role.has(emxPlain(name)) && nameRow === head && !xs && !other) return;
+    if (!name) { if (xs) warnings.push('Column ' + L(c) + ' has X marks but no role name in the header: it is ignored.'); return; }
+    if (other && !xs) { notes.push('Column “' + name + '” does not contain X marks: it is not a role and is ignored.'); return; }
+    roles.push({ label: name, col: c });
+  });
+  for (let r = start; r < height; r++) {
+    const app = emxCell(grid, r, appCol), ent = emxCell(grid, r, entCol);
+    const cells = roles.map(ro => emxCell(grid, r, ro.col));
+    if (!app && !ent && cells.every(v => !v)) continue;
+    rows.push({ n: r + 1, app, ent, cells });
+  }
+  return { table: { headRow: nameRow + 1, format, roles, rows, notes, warnings } };
+}
+/** Builds the model of a table. Returns { model, warnings, notes, skipped: Set('roleId>appId'), counts }. */
+function emxBuildModel(table, meta) {
+  const warnings = table.warnings.slice(), notes = table.notes.slice();
+  const g = emInitial();
+  const newId = p => p + (g.seq++);
+  const cut = (s, what) => {
+    if (s.length <= EM_LABEL_MAX) return s;
+    warnings.push(cap(what) + ' “' + s.slice(0, 40) + '…” is longer than ' + EM_LABEL_MAX + ' characters: it is shortened.');
+    return s.slice(0, EM_LABEL_MAX).trim();
+  };
+  const add = (col, label) => { const id = newId(col); g.items[id] = { id, col, label }; g.cols[col].push(id); return id; };
+  // Roles (merged when the same name appears in several columns).
+  const roleOfCol = [], roleByKey = new Map();
+  table.roles.forEach((ro, i) => {
+    const k = emxKey(ro.label);
+    if (roleByKey.has(k)) {
+      warnings.push('Role “' + ro.label + '” appears in several columns: the columns are merged.');
+      roleOfCol[i] = roleByKey.get(k); return;
+    }
+    const id = add('role', cut(ro.label, 'role'));
+    roleByKey.set(k, id); roleOfCol[i] = id;
+  });
+  // Applications, read row by row. The entitlements of an application are then grouped by the roles that have
+  // them: one block per group. A role connected to a block gets all of its entitlements, so the access is exact:
+  // SAP "Read" (Role A, Role B) and SAP "Admin" (Role B) give two SAP blocks.
+  const apps = new Map(), seenRow = new Map(), loose = [];
+  let ignoredX = 0;
+  table.rows.forEach(row => {
+    const ak = row.app ? emxKey(row.app) : '', ek = row.ent ? emxKey(row.ent) : '';
+    const xs = row.cells.map(emxIsX);
+    row.cells.forEach((v, i) => { if (v && !xs[i]) warnings.push('Row ' + row.n + ', role “' + table.roles[i].label + '”: “' + v + '” is not an X, no access is granted.'); });
+    if (!ak && !ek) { if (xs.some(Boolean)) warnings.push('Row ' + row.n + ' has X marks but no application and no entitlement: it is ignored.'); return; }
+    const rk = ak + '\u0001' + ek;
+    if (seenRow.has(rk)) warnings.push('Row ' + row.n + ' repeats “' + (row.app || '(no application)') + ' / ' + (row.ent || '(no entitlement)') + '” (row ' + seenRow.get(rk) + '): the rows are merged.');
+    else seenRow.set(rk, row.n);
+    const roles = new Set(); xs.forEach((x, i) => { if (x) roles.add(roleOfCol[i]); });
+    if (!ak) {
+      if (roles.size) ignoredX++;
+      if (!loose.some(l => l.key === ek)) loose.push({ key: ek, label: row.ent });
+      return;
+    }
+    let a = apps.get(ak);
+    if (!a) { a = { label: row.app, ents: [], byEnt: new Map(), plain: new Set(), hasPlain: false }; apps.set(ak, a); }
+    if (!ek) { a.hasPlain = true; roles.forEach(r => a.plain.add(r)); return; }
+    let e = a.byEnt.get(ek);
+    if (!e) { e = { key: ek, label: row.ent, roles: new Set() }; a.byEnt.set(ek, e); a.ents.push(e); }
+    roles.forEach(r => e.roles.add(r));   // duplicate rows: a role that has the entitlement on one of them has it
+  });
+  if (ignoredX) warnings.push(ignoredX + ' row' + (ignoredX > 1 ? 's have' : ' has') + ' X marks on an entitlement without application: an entitlement can only be granted through its application, so these X are ignored.');
+  // Entitlements shared by several applications in the exported model stay one item.
+  const shared = new Set();
+  if (meta) {
+    const mg = meta.model, byLabel = new Map();
+    mg.cols.ent.forEach(id => { const k = emxKey(mg.items[id].label); byLabel.set(k, (byLabel.get(k) || []).concat(id)); });
+    byLabel.forEach((ids, k) => { if (ids.length === 1 && mg.rels.filter(r => r.to === ids[0]).length > 1) shared.add(k); });
+  }
+  const entByKey = new Map();
+  const entItem = (appKey, e) => {
+    const key = shared.has(e.key) ? '*\u0001' + e.key : appKey + '\u0001' + e.key;
+    if (!entByKey.has(key)) entByKey.set(key, add('ent', cut(e.label, 'entitlement')));
+    return entByKey.get(key);
+  };
+  const link = (from, to) => { if (!g.rels.some(r => r.from === from && r.to === to)) g.rels.push({ id: newId('rel'), from, to }); };
+  const setKey = set => [...set].sort().join('|');
+  apps.forEach((a, ak) => {
+    const groups = [];
+    const groupOf = set => { const k = setKey(set); let gr = groups.find(x => x.k === k); if (!gr) { gr = { k, roles: set, ents: [] }; groups.push(gr); } return gr; };
+    a.ents.forEach(e => groupOf(e.roles).ents.push(e));
+    // A row without entitlement: roles connected to the application without any entitlement (or the application alone).
+    if (a.hasPlain && (a.plain.size || !a.ents.length)) groupOf(a.plain);
+    const name = cut(a.label, 'application');
+    groups.forEach(gr => {
+      const app = add('app', name);
+      gr.roles.forEach(r => link(r, app));
+      gr.ents.forEach(e => link(app, entItem(ak, e)));
+    });
+    if (groups.length > 1) {
+      notes.push('“' + a.label + '” is split into ' + groups.length + ' blocks because its entitlements are not granted to the same roles: ' +
+        groups.map(gr => (gr.ents.length ? gr.ents.map(e => e.label).join(', ') : 'no entitlement') + ' (' + (gr.roles.size ? [...gr.roles].map(r => g.items[r].label).join(', ') : 'no role') + ')').join(' · ') + '.');
+    }
+  });
+  loose.forEach(e => entItem('', e));
+  const skipped = new Set();
+  // Entitlements: order of the exported model when known, then order of the rows.
+  if (meta) {
+    const mg = meta.model, rank = new Map();
+    mg.cols.ent.forEach((id, i) => {
+      const k = emxKey(mg.items[id].label), apps = mg.rels.filter(r => r.to === id).map(r => emxKey((mg.items[r.from] || {}).label));
+      (apps.length ? apps : ['']).forEach(a => { const key = a + '\u0001' + k; if (!rank.has(key)) rank.set(key, i); });
+      if (!rank.has('*' + k)) rank.set('*' + k, i);
+    });
+    const rankOf = id => {
+      const k = emxKey(g.items[id].label);
+      const app = g.rels.find(r => r.to === id);
+      const key = (app ? emxKey(g.items[app.from].label) : '') + '\u0001' + k;
+      return rank.has(key) ? rank.get(key) : shared.has(k) && rank.has('*' + k) ? rank.get('*' + k) : Infinity;
+    };
+    g.cols.ent = g.cols.ent.map((id, i) => ({ id, i, r: rankOf(id) })).sort((a, b) => (a.r - b.r) || (a.i - b.i)).map(x => x.id);
+  }
+  const orphans = g.cols.ent.filter(e => !g.rels.some(r => r.to === e)).length;
+  if (orphans) notes.push(orphans + ' entitlement' + (orphans > 1 ? 's are' : ' is') + ' linked to no application (empty Application cell).');
+  return { model: g, warnings, notes, skipped };
+}
+/** Is the table exactly the matrix of the exported model? (then the model is restored as it was) */
+function emxSameAsMeta(table, meta) {
+  if (!meta || table.format !== 'matrix') return false;
+  const mx = emMatrixOf(meta.model), n = emxNorm;
+  if (table.roles.length !== mx.roles.length || table.rows.length !== mx.rows.length) return false;
+  if (table.roles.some((ro, i) => ro.label !== n(mx.label(mx.roles[i])))) return false;
+  return table.rows.every((row, i) => {
+    const m = mx.rows[i];
+    return row.app === n(mx.label(m.app)) && row.ent === n(mx.label(m.ent)) && row.cells.every((v, j) => (emxIsX(v) ? 'X' : v) === (m.x[j] ? 'X' : ''));
+  });
+}
+/** Reads a file and returns the analysis, or { error }. */
+async function emxAnalyzeFile(file) {
+  await loadZipLib();
+  const sheets = await xlReadWorkbook(await file.arrayBuffer());
+  const meta = emxReadMeta(sheets);
+  const candidates = sheets.filter(s => s.name !== EMX.metaSheet && s.state === 'visible').concat(sheets.filter(s => s.name !== EMX.metaSheet && s.state !== 'visible'));
+  let found = null, firstErr = null;
+  for (const sh of candidates) {
+    const res = emxReadTable(sh);
+    if (res.table) { found = { sheet: sh, table: res.table }; break; }
+    if (!firstErr && res.error !== 'empty') firstErr = res;
+  }
+  if (!found) {
+    if (!firstErr) throw emxError('The workbook is empty: no matrix was found.');
+    if (firstErr.error === 'missing') throw emxError('The “' + firstErr.partial.missing + '” column is missing (header found on row ' + (firstErr.partial.row + 1) + '). The matrix needs an “Application” column, an “Entitlement” column and one column per role.');
+    throw emxError('No entitlement matrix was found. The sheet needs a header row with an “Application” column, an “Entitlement” column, then one column per role with an X where the entitlement is granted.');
+  }
+  const { sheet, table } = found;
+  if (!table.rows.length && !table.roles.length) throw emxError('The matrix of sheet “' + sheet.name + '” is empty: no role, application or entitlement was found.');
+  const others = candidates.filter(s => s !== sheet && s.state === 'visible' && emxReadTable(s).table).map(s => '“' + s.name + '”');
+  const same = emxSameAsMeta(table, meta);
+  const res = same ? { model: meta.model, warnings: table.warnings.slice(), notes: table.notes.slice(), skipped: new Set() } : emxBuildModel(table, meta);
+  if (same) res.notes.unshift('The matrix has not been changed since it was exported: the model is restored exactly as it was.');
+  else if (meta) res.notes.unshift('This file was exported from IGA Tools and then changed: the model is rebuilt from the matrix.');
+  if (table.format === 'list') res.notes.unshift('The sheet is a list (one row per role, application and entitlement): it is read as a matrix.');
+  if (others.length) res.notes.push('Only sheet “' + sheet.name + '” is imported (other sheets with a matrix: ' + others.join(', ') + ').');
+  if (sheet.truncated) res.warnings.push('The sheet is very large: only the first ' + EMX.maxRows + ' rows and ' + EMX.maxCols + ' columns are read.');
+  const baseName = file.name.replace(/\.xlsx$/i, '').replace(/\s*-\s*Entitlement matrix$/i, '').trim();
+  return Object.assign(res, { sheet: sheet.name, source: meta ? 'iga' : 'external', name: ((meta && meta.name) || baseName || emDefaultName()).slice(0, 60), fileName: file.name });
+}
+
+/* ---------- Import: button, preview, import ---------- */
+function emImportXlsxStart() {
+  if (UI3.xlsx || UI3.exporting) return;
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.xlsx,' + EMX.mime;
+  input.className = 'sr-only'; input.tabIndex = -1; input.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(input);
+  input.addEventListener('change', () => { const f = input.files && input.files[0]; input.remove(); if (f) emImportXlsxFile(f); });
+  input.addEventListener('cancel', () => input.remove());
+  input.click();
+}
+async function emImportXlsxFile(file) {
+  if (/\.xls$/i.test(file.name)) { toast('Old Excel files (.xls) are not supported: save the file as an Excel Workbook (.xlsx).', 'error'); return; }
+  if (!/\.xlsx$/i.test(file.name)) { toast('Choose an Excel file (.xlsx).', 'error'); return; }
+  if (file.size > EMX.maxFile) { toast('This file is too large to be imported (20 MB maximum).', 'error'); return; }
+  UI3.xlsx = 'import'; emRenderToolbar();
+  let res;
+  try { res = await emxAnalyzeFile(file); }
+  catch (err) {
+    if (!err.emx) console.error(err);
+    res = { error: err.emx ? err.message : 'This file could not be read. Check that it is an Excel Workbook (.xlsx) and try again.' };
+  } finally {
+    UI3.xlsx = null;
+    if (emActive()) emRenderToolbar();
+  }
+  if (!emActive()) return;
+  if (res.error) {
+    await openDialog({
+      title: 'Import Excel', icon: 'alert', tone: 'warning', size: 'md',
+      body: '<p><strong>' + esc(file.name) + '</strong> cannot be imported.</p><p>' + esc(res.error) + '</p>' +
+        '<p class="emx-help">Expected structure: a header row with <strong>Application</strong>, <strong>Entitlement</strong> and one column per role, then one row per entitlement with an <strong>X</strong> when the role has it. Tip: use “Export Excel” to get a file in the right format.</p>',
+      actions: [{ label: 'Close', variant: 'primary', submit: true }]
+    });
+    return;
+  }
+  const target = await emxPreview(res);
+  if (!target || !emActive()) return;
+  emxApply(res, target);
+}
+function emxPreviewTable(res) {
+  const g = res.model, mx = emMatrixOf(g);
+  if (!mx.rows.length && !mx.roles.length) return '';
+  const shown = mx.rows.slice(0, EMX.previewRows);
+  const head = '<tr><th scope="col">Application</th><th scope="col">Entitlement</th>' + mx.roles.map(id => '<th scope="col" class="emx-role">' + esc(mx.label(id)) + '</th>').join('') + '</tr>';
+  const body = shown.map(r => '<tr' + (r.first ? ' class="emx-first"' : '') + '>' +
+    '<td class="' + (r.app ? (r.first ? '' : 'emx-cont') : 'emx-none') + '">' + (r.app ? esc(mx.label(r.app)) : 'No application') + '</td>' +
+    '<td class="' + (r.ent ? '' : 'emx-none') + '">' + (r.ent ? esc(mx.label(r.ent)) : 'No entitlement') + '</td>' +
+    r.x.map((x, j) => {
+      if (x) return '<td class="emx-x" aria-label="Granted">X</td>';
+      if (r.app && res.skipped.has(mx.roles[j] + '>' + r.app)) return '<td class="emx-skip" title="Not imported: incomplete set of X for this application" aria-label="Not imported">!</td>';
+      return '<td></td>';
+    }).join('') + '</tr>').join('');
+  return '<div class="emx-table-wrap" tabindex="0" role="region" aria-label="Preview of the imported matrix"><table class="emx-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+    (mx.rows.length > shown.length ? '<p class="emx-help">Preview of the first ' + shown.length + ' rows out of ' + mx.rows.length + '.</p>' : '');
+}
+/** Preview dialog. Resolves with 'new', 'current' or 'replace', or null (cancelled). */
+async function emxPreview(res) {
+  const g = res.model, count = col => g.cols[col].length;
+  const relRA = g.rels.filter(r => emxColIn(g, r.from) === 'role').length, relAE = g.rels.length - relRA;
+  const hasContent = M && (M.cols.role.length + M.cols.app.length + M.cols.ent.length) > 0;
+  const cur = emModelName(MODEL);
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const list = (cls, ic, title, arr, open) => arr.length ? '<details class="imp-list imp-list--' + cls + '"' + (open ? ' open' : '') + '><summary>' + icon(ic) + esc(title) + '</summary><ul>' +
+    arr.slice(0, EMX.maxMessages).map(t => '<li>' + esc(t) + '</li>').join('') + (arr.length > EMX.maxMessages ? '<li>… and ' + (arr.length - EMX.maxMessages) + ' more.</li>' : '') + '</ul></details>' : '';
+  const chip = (ic, t) => '<span class="emx-chip">' + icon(ic) + esc(t) + '</span>';
+  const opt = (v, title, sub, checked) => '<label class="emx-opt"><input type="radio" name="emx-target" value="' + v + '"' + (checked ? ' checked' : '') + '><span><strong>' + title + '</strong><small>' + sub + '</small></span></label>';
+  let chosen = null;
+  const ok = await openDialog({
+    title: 'Import Excel', icon: 'upload', size: 'xl',
+    body: '<p>Matrix found in <strong>' + esc(res.fileName) + '</strong> (sheet “' + esc(res.sheet) + '”). Check it before importing: nothing is changed until you confirm.</p>' +
+      '<p class="imp-meta"><span class="tag ' + (res.source === 'iga' ? 'tag--progress' : '') + '">' + (res.source === 'iga' ? 'Exported from IGA Tools' : 'External matrix') + '</span></p>' +
+      '<div class="emx-summary">' + chip('users', plural(count('role'), 'role')) + chip('grid', plural(count('app'), 'application')) + chip('key', plural(count('ent'), 'entitlement')) +
+        chip('link', plural(relRA, 'role → application link') ) + chip('link', plural(relAE, 'application → entitlement link')) + '</div>' +
+      list('warn', 'alert', plural(res.warnings.length, 'problem') + ' found: the data concerned is not imported', res.warnings, true) +
+      list('info', 'info', plural(res.notes.length, 'note'), res.notes, !res.warnings.length) +
+      emxPreviewTable(res) +
+      '<fieldset class="emx-target"><legend class="label">Import into</legend>' +
+        (hasContent
+          ? opt('new', 'A new page “' + esc(res.name) + '”', 'Your current page and your other pages are not changed.', true) +
+            opt('replace', 'The current page “' + esc(cur) + '”', 'Its roles, applications, entitlements and relationships are replaced (you will be asked to confirm).', false)
+          : opt('current', 'The current page “' + esc(cur) + '”', 'It is empty: the model is imported into it.', true) +
+            opt('new', 'A new page “' + esc(res.name) + '”', 'The current page is not changed.', false)) +
+      '</fieldset>',
+    actions: [
+      { label: 'Cancel', value: false },
+      { label: 'Import', value: true, variant: 'primary', submit: true, icon: 'upload', onClick: root => { const r = $('input[name="emx-target"]:checked', root); chosen = r ? r.value : null; } }
+    ]
+  });
+  if (!ok || !chosen || !emActive()) return null;
+  if (chosen === 'replace') {
+    const yes = await confirmDialog('Replace the current model?', 'The roles, applications, entitlements and relationships of “<strong>' + esc(cur) + '</strong>” will be replaced by the imported matrix. This cannot be undone.', 'Replace and import', 'warning');
+    if (!yes || !emActive()) return null;
+  }
+  return chosen;
+}
+const emxColIn = (g, id) => (g.items[id] || {}).col;
+function emxApply(res, target) {
+  const g = JSON.parse(JSON.stringify(res.model));
+  const summary = g.cols.role.length + ' role' + (g.cols.role.length === 1 ? '' : 's') + ', ' + g.cols.app.length + ' application' + (g.cols.app.length === 1 ? '' : 's') + ', ' +
+    g.cols.ent.length + ' entitlement' + (g.cols.ent.length === 1 ? '' : 's');
+  if (target === 'new') {
+    const p = emCreateModel();
+    p.name = res.name;
+    emSaveModels();
+    try { localStorage.setItem(emModelKey(p.id), JSON.stringify(g)); } catch (e) { /* storage unavailable */ }
+    toast('Matrix imported into the new page “' + res.name + '”: ' + summary + '.', 'success');
+    location.hash = '#/' + EM_ROUTE + '/' + p.id;
+    return;
+  }
+  M = g; UI3.selected = null;
+  if (target === 'current' && !(MODEL.name || '').trim()) {
+    MODEL.name = res.name; emSaveModels();
+    const input = $('#model-name'); if (input) input.value = MODEL.name;
+    document.title = emModelName(MODEL) + ' · Entitlement Modeling · IGA Tools';
+  }
+  emSave(); emRender('tb:import-xlsx');
+  toast('Matrix imported: ' + summary + '.', 'success');
 }
 
 /* =====================================================================
