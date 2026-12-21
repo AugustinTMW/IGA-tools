@@ -447,6 +447,26 @@ button.conn-desc--empty .ico { width: 13px; height: 13px; }
 .incoming--none { background: #f1f0f5; color: var(--muted); }
 .card-tools { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow-sm); padding: 1px; }
 .node--action:hover .card-tools, .node--action:focus-within .card-tools, .node--action:focus .card-tools { opacity: 1; }
+/* Comments: button with the step tools, badge on commented steps (positioned over the step, size unchanged) */
+.node--fixed:hover .card-tools, .node--fixed:focus-within .card-tools, .node--fixed:focus .card-tools { opacity: 1; }
+.node--fixed .card-head { right: 34px; }
+.node--trigger .card-head { right: 44px; }
+.icon-btn--comment { position: relative; }
+.icon-btn--comment.has-comment { color: var(--primary); }
+.cmt-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 1.5px var(--surface); pointer-events: none; }
+.node-cmt {
+  position: absolute; top: -9px; left: -9px; z-index: 4; width: 22px; height: 22px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; background: var(--primary); color: #fff; border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(23, 20, 43, .28); cursor: pointer; transition: transform var(--t-fast) var(--ease);
+}
+.node-cmt:hover { transform: scale(1.1); }
+.node-cmt .ico { width: 11px; height: 11px; }
+.cmt-target { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.cmt-text { font: inherit; font-size: 14px; }
+.cmt-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.cmt-kind { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cmt-target strong { color: var(--ink); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .node-cmt { transition: none; } .node-cmt:hover { transform: none; } }
 @media (hover: none) { .card-tools { opacity: 1; } }
 .card-title { padding: 12px 12px 10px; font-weight: 700; font-size: 14.5px; line-height: 1.35; color: var(--ink); word-break: break-word; }
 .card-title.is-empty { color: var(--danger); font-style: italic; font-weight: 600; }
@@ -1321,6 +1341,7 @@ const ICONS = {
   zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
   sheet: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/><path d="M15 9v12"/>',
+  comment: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   branch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
@@ -2402,6 +2423,7 @@ function showHowItWorks() {
       '<li><strong>Create another process</strong><span>Click the “+” button to create an additional JML process. Each process has its own name and workflow.</span></li>' +
       '<li><strong>Navigate between processes</strong><span>Use the process navigation to switch between the different workflows you have created.</span></li>' +
       '<li><strong>Delete a process</strong><span>Hover a process tab and click its trash icon (always visible on touch screens), then confirm.</span></li>' +
+      '<li><strong>Comment a step</strong><span>Hover a step (Start, END, action, connector, Trigger) and click the speech bubble to add, read, edit or delete its comment. Commented steps show a small purple badge. Comments are saved with the workflow and exported to PowerPoint as comments on the shapes (PowerPoint for Microsoft 365): edits made there are imported back.</span></li>' +
       '<li><strong>Import PowerPoint</strong><span>Choose a .pptx file (an IGA Tools export, edited or not, or a deck drawn with shapes and arrows): preview the workflows found, pick the ones to import and the process each one goes into, then confirm. Nothing is replaced without confirmation.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
@@ -2590,13 +2612,14 @@ function connectorHTML(n, g, common) {
   const outs = outEdges(n.id, g).length, ins = inEdges(n.id, g).length;
   const tools = '<div class="card-head"><div class="card-tools">' +
     (c.hasDescription ? '<button type="button" class="icon-btn" data-act="edit-desc" data-id="' + esc(n.id) + '" data-key="desc:' + esc(n.id) + '" aria-label="Edit the description of ' + esc(c.label) + '" title="Edit description">' + icon('pencil') + '</button>' : '') +
+    commentButtonHTML(n, c.label + ' connector') +
     '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete connector ' + esc(c.label) + '" title="Delete">' + icon('trash') + '</button>' +
     '</div></div>';
   const desc = !c.hasDescription ? ''
     : n.description ? '<p class="conn-desc" title="' + esc(n.description) + '">' + esc(n.description) + '</p>'
     : '<button type="button" class="conn-desc conn-desc--empty" data-act="edit-desc" data-id="' + esc(n.id) + '" data-key="desc-add:' + esc(n.id) + '">' + icon('plus') + 'Add a description</button>';
   const aria = c.label + ' connector' + (n.description ? ': ' + n.description : '') + '. ' + c.hint + '.';
-  return '<div class="node node--conn conn--' + esc(n.type) + (c.hasDescription ? ' has-desc' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+  return '<div class="node node--conn conn--' + esc(n.type) + (c.hasDescription ? ' has-desc' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' + commentBadgeHTML(n) +
     '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>' +
     tools + '<div class="conn-body"><span class="conn-ico">' + icon(c.icon) + '</span><span class="conn-label">' + esc(c.label) + '</span></div>' + desc +
     nextStepHandle(n, c.label, outs) + '</div>';
@@ -2619,7 +2642,8 @@ function nodeHTML(n, g, fromStart) {
       handle = portHTML(n, label) + '<div class="handle"><span class="add-label" aria-hidden="true">Add an action</span></div>';
     }
     const aria = label + (n.type === 'start' ? ', start of the workflow' : ', end of the workflow') + '. Fixed step.';
-    return '<div class="node node--fixed node--' + n.type + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+    return '<div class="node node--fixed node--' + n.type + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' + commentBadgeHTML(n) +
+      '<div class="card-head"><div class="card-tools">' + commentButtonHTML(n, label) + '</div></div>' +
       ports + '<span class="node-icon">' + icon(ic) + '</span><span>' + esc(label) + '</span>' +
       '<span class="lock" title="Fixed step – cannot be deleted">' + icon('lock') + '</span>' + handle + '</div>';
   }
@@ -2633,13 +2657,14 @@ function nodeHTML(n, g, fromStart) {
   const tools =
     '<div class="card-tools">' +
       '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(n.id) + '" data-key="edit:' + esc(n.id) + '" aria-label="Edit action ' + esc(name) + '" title="Edit">' + icon('pencil') + '</button>' +
+      commentButtonHTML(n, 'action ' + name) +
       '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete action ' + esc(name) + '" title="Delete">' + icon('trash') + '</button>' +
     '</div>';
   const handle = nextStepHandle(n, name, outs);
   const ad = appDisplay(n);
   const aria = 'Action: ' + name + '. Doer: ' + (doer ? doer.label : 'not set') + '. Application: ' + (app ? ad.title : (n.app || 'not set')) + '. ' +
     (ins.length && inType !== 'unknown' ? 'Incoming transition: ' + transLabel(inType) + '. ' : ins.length ? '' : 'Not connected. ');
-  return '<div class="node node--action' + (inType ? ' in-' + inType : '') + (isolated ? ' is-isolated' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+  return '<div class="node node--action' + (inType ? ' in-' + inType : '') + (isolated ? ' is-isolated' : '') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' + commentBadgeHTML(n) +
     '<div class="card-head">' + tools + '</div><div class="card">' +
     '<p class="card-title">' + esc(name) + '</p>' +
     '<ul class="card-meta">' +
@@ -2867,6 +2892,41 @@ function pptWorkflowMeta(it, res) {
   }
   return { format: PPT_META.format, version: PPT_META.version, tool: it.meta.tool, page: it.meta.page, state, lib, boxes, shapes: res.shapes, map: res.map };
 }
+/* ---------- 12f. Comments of the steps in PowerPoint ----------
+   Each commented step is exported as a native PowerPoint comment (modern
+   comments, PowerPoint for Microsoft 365 / 2021+) anchored to the step's
+   shape: select the shape to read it, edit or delete it in the Comments pane.
+   The shape gets a creation id (a16:creationId) that the comment points to.
+   The comment is also in the workflow metadata (state of the steps).
+   On import (pptReadComments, pptApplyComments) the PowerPoint comments win:
+   changed or deleted comments are taken into account; the metadata is only
+   used when the file holds no modern comment information at all (e.g. saved
+   by an application that drops comments). */
+const PPT_CM = {
+  ns: 'http://schemas.microsoft.com/office/powerpoint/2018/8/main',
+  relComments: 'http://schemas.microsoft.com/office/2018/10/relationships/comments',
+  relAuthors: 'http://schemas.microsoft.com/office/2018/10/relationships/authors'
+};
+function pptGuid() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return '{' + h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20) + '}';
+}
+/** Modern comments part of a slide: one comment per commented step, anchored to its shape. */
+function pptCommentsXml(list, slideCid, sldId, author) {
+  const now = new Date().toISOString().replace('Z', '');
+  const para = line => line ? '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>' + xmlEsc(line) + '</a:t></a:r></a:p>' : '<a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p188:cmLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p188="' + PPT_CM.ns + '">' +
+    list.map(c => '<p188:cm id="' + pptGuid() + '" authorId="' + author + '" created="' + now + '">' +
+      '<ac:deMkLst xmlns:ac="http://schemas.microsoft.com/office/drawing/2013/main/command">' +
+        '<pc:docMk xmlns:pc="http://schemas.microsoft.com/office/powerpoint/2013/main/command"/>' +
+        '<pc:sldMk xmlns:pc="http://schemas.microsoft.com/office/powerpoint/2013/main/command" cId="' + slideCid + '" sldId="' + sldId + '"/>' +
+        '<ac:spMk id="' + c.sid + '" creationId="' + c.cid + '"/></ac:deMkLst>' +
+      '<p188:txBody><a:bodyPr/><a:lstStyle/>' + c.text.split('\n').map(para).join('') + '</p188:txBody></p188:cm>').join('') +
+    '</p188:cmLst>';
+}
 /**
  * Builds and downloads a .pptx from the template.
  * items: [{ title, shot: { data (PNG data URL), w, h }, alt }]
@@ -2898,16 +2958,18 @@ async function exportTemplatePpt(items, fileName) {
   let nextRid = 1; const newRid = () => { while (usedRids.has(nextRid)) nextRid++; usedRids.add(nextRid); return 'rId' + nextRid; };
   const A = PPT_TPL.area;
   const entries = [];
+  let author = null;   // id of the "IGA Tools" comment author, created with the first comment
   // Re-import metadata: one tags part per workflow slide (PowerPoint keeps it when the file is edited and saved).
   let nextTag = Object.keys(zip.files).filter(f => /^ppt\/tags\/tag\d+\.xml$/.test(f)).map(f => +f.match(/(\d+)\.xml$/)[1]).reduce((m, n) => Math.max(m, n), 0) + 1;
   items.forEach((it, i) => {
     const path = i === 0 ? basePath : 'ppt/slides/slide' + (nextSlide++) + '.xml';
     const relsPath = path.replace(/slides\/(slide\d+\.xml)$/, 'slides/_rels/$1.rels');
-    let content, media = null, tagPart = null;
+    let content, media = null, tagPart = null, cmRes = null;
     if (it.diagram) {
       // Workflow as editable shapes and connectors (JML Workflow, Access Request).
       const res = pptDiagramXml(it.diagram, A, 1000);
       content = res.xml;
+      if (res.comments.length) cmRes = res;
       if (it.meta) {
         tagPart = 'tag' + (nextTag++) + '.xml';
         put('ppt/tags/' + tagPart, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:tagLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
@@ -2934,10 +2996,21 @@ async function exportTemplatePpt(items, fileName) {
     }
     if (i > 0) xml = xml.replace(/(<p14:creationId [^>]*val=")\d+"/, (m, a) => a + (1000000000 + Math.floor(Math.random() * 1000000000)) + '"');
     put(path, xml);
+    // Comments of the steps: modern PowerPoint comments part of the slide, anchored to the shapes.
+    let cmPart = null;
+    const cIdM = cmRes && xml.match(/<p14:creationId [^>]*val="(\d+)"/);
+    if (cIdM) {
+      const sldIdNum = i === 0 ? +baseEntry.match(/ id="(\d+)"/)[1] : nextSldId;
+      if (!author) author = pptGuid();
+      cmPart = 'modernComment_' + sldIdNum + '_' + (+cIdM[1]).toString(16).toUpperCase() + '.xml';
+      put('ppt/comments/' + cmPart, pptCommentsXml(cmRes.comments, cIdM[1], sldIdNum, author));
+      types = types.replace('</Types>', '<Override PartName="/ppt/comments/' + cmPart + '" ContentType="application/vnd.ms-powerpoint.comments+xml"/></Types>');
+    }
     // Relationships: layout (+ notes for the original slide only) and the picture, if any.
     let rels = i === 0 ? baseRels : baseRels.replace(/<Relationship [^>]*relationships\/notesSlide"[^>]*\/>/g, '');
     if (media) rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + media + '"/></Relationships>');
     if (tagPart) rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaTags" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags" Target="../tags/' + tagPart + '"/></Relationships>');
+    if (cmPart) rels = rels.replace('</Relationships>', '<Relationship Id="rIdIgaCm" Type="' + PPT_CM.relComments + '" Target="../comments/' + cmPart + '"/></Relationships>');
     put(relsPath, rels);
     if (i === 0) { entries.push(baseEntry); return; }
     const rid = newRid();
@@ -2946,6 +3019,13 @@ async function exportTemplatePpt(items, fileName) {
     entries.push('<p:sldId id="' + (nextSldId++) + '" r:id="' + rid + '"/>');
   });
   pres = pres.replace(baseEntry, entries.join(''));
+  if (author) {
+    // Authors of the comments (one: IGA Tools).
+    put('ppt/authors.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p188:authorLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p188="' + PPT_CM.ns + '">' +
+      '<p188:author id="' + author + '" name="IGA Tools" initials="IT" userId="IGA Tools" providerId="None"/></p188:authorLst>');
+    presRels = presRels.replace('</Relationships>', '<Relationship Id="' + newRid() + '" Type="' + PPT_CM.relAuthors + '" Target="authors.xml"/></Relationships>');
+    types = types.replace('</Types>', '<Override PartName="/ppt/authors.xml" ContentType="application/vnd.ms-powerpoint.authors+xml"/></Types>');
+  }
   if (!/Extension="png"/i.test(types)) types = types.replace(/(<Types[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>');
   put('ppt/presentation.xml', pres);
   put('ppt/_rels/presentation.xml.rels', presRels);
@@ -3116,7 +3196,7 @@ async function workflowDiagram(g) {
     stage.innerHTML =
       '<svg class="edges export-edges" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><g>' + edges.paths + '</g></svg>' +
       '<div class="export-nodes">' + mk.nodes + '</div><div class="export-badges">' + edges.badges + '</div>';
-    $$('.card-tools, .card-head, .port-btn, .handle, .ports, .lock, .conn-desc--empty, .edge-badge--add, .trigger-edit, .edge-end', stage).forEach(el => el.remove());
+    $$('.node-cmt, .card-tools, .card-head, .port-btn, .handle, .ports, .lock, .conn-desc--empty, .edge-badge--add, .trigger-edit, .edge-end', stage).forEach(el => el.remove());
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const o = stage.getBoundingClientRect();
     const rel = el => { const r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
@@ -3231,18 +3311,24 @@ function pptDiagramXml(model, area, firstId) {
     }).join('');
     return '<p:txBody><a:bodyPr wrap="' + (wrap || 'square') + '" lIns="' + E(t.lIns) + '" tIns="' + E(anchor === 'ctr' ? 0 : t.tIns) + '" rIns="' + E(t.rIns) + '" bIns="0" anchor="' + (anchor || 't') + '" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>' + paras + '</p:txBody>';
   };
-  const spXml = (sid, name, descr, b, geom, fill, line, text) =>
-    '<p:sp><p:nvSpPr><p:cNvPr id="' + sid + '" name="' + xmlEsc(name) + '"' + (descr ? ' descr="' + xmlEsc(descr) + '"' : '') + '/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+  const spXml = (sid, name, descr, b, geom, fill, line, text, cid) =>
+    '<p:sp><p:nvSpPr><p:cNvPr id="' + sid + '" name="' + xmlEsc(name) + '"' + (descr ? ' descr="' + xmlEsc(descr) + '"' : '') +
+    (cid ? '><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="' + cid + '"/></a:ext></a:extLst></p:cNvPr>' : '/>') +
+    '<p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
     '<p:spPr><a:xfrm><a:off x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:ext cx="' + E(b.w) + '" cy="' + E(b.h) + '"/></a:xfrm>' + geom + fillXml(fill) + lnXml(line) + '</p:spPr>' + text + '</p:sp>';
   const short = s => (s || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   const xml = [];
   const shapeOf = {};   // step id -> PowerPoint id of the shape the arrows are glued to
+  const comments = [];  // comments of the steps: { sid (shape id), cid (shape creation id), text, node }
   // Steps (ids first: the connectors refer to them).
   const nodesXml = model.nodes.map(n => {
     const b = n.box, name = (n.type === 'action' ? 'Action' : n.type === 'start' ? (FLOW === 'ar' ? 'Trigger' : 'Start') : n.type === 'end' ? 'END' : 'Connector ' + n.type.toUpperCase()) +
       (n.text ? ' – ' + short(n.text.paras[0].runs.map(r => r.text).join(' ')) : '');
     shapes[id] = ['node', n.id];
-    const card = spXml(shapeOf[n.id] = id++, name, n.descr, b, roundGeom(n.radius, b.w, b.h), n.fill, n.line, txXml(n.text));
+    // Comment of the step: a native PowerPoint comment anchored to this shape (see 12f).
+    const text = nodeComment(model.state && model.state.nodes[n.id]), cid = text ? pptGuid() : null;
+    if (text) comments.push({ sid: id, cid, text, node: n.id });
+    const card = spXml(shapeOf[n.id] = id++, name, n.descr, b, roundGeom(n.radius, b.w, b.h), n.fill, n.line, txXml(n.text), cid);
     if (!n.accent) return card;
     // Coloured top band (transition of the incoming arrow): a separate shape drawn over the card.
     // Not grouped: PowerPoint drops a group whose shape an arrow is glued to.
@@ -3284,7 +3370,7 @@ function pptDiagramXml(model, area, firstId) {
     xml.push(spXml(id++, 'Label – ' + short(lb.text.paras.map(q => q.runs.map(r => r.text).join('')).join(' ')), lb.descr, lb.box,
       roundGeom(lb.radius, lb.box.w, lb.box.h), lb.fill, lb.line, txXml(Object.assign({}, lb.text, { lIns: 0, rIns: 0 }), 'none', 'ctr')));
   });
-  return { xml: xml.join(''), nextId: id, shapes, map: { k, ox, oy, dx: model.dx || 0, dy: model.dy || 0 } };
+  return { xml: xml.join(''), nextId: id, shapes, comments, map: { k, ox, oy, dx: model.dx || 0, dy: model.dy || 0 } };
 }
 async function exportPpt() {
   if (UI.exporting || UI.importing) return;
@@ -3388,6 +3474,7 @@ async function pptReadSlides(zip) {
   if (!presFile) throw new Error('Not a PowerPoint presentation');
   const pres = xmlDoc(await presFile.async('string'));
   const presRels = await pptRels(zip, 'ppt/presentation.xml');
+  const hasAuthors = Object.values(presRels).some(r => r.type === PPT_CM.relAuthors && zip.file(r.target));
   const slides = [];
   const ids = [...pres.getElementsByTagNameNS(PNS.p, 'sldId')];
   for (let i = 0; i < ids.length; i++) {
@@ -3414,9 +3501,58 @@ async function pptReadSlides(zip) {
     const shapes = [];
     pptWalk(tree, { sx: 1, sy: 1, tx: 0, ty: 0 }, shapes, null);
     const titleShape = shapes.find(s => s.ph && /title/i.test(s.ph));
-    slides.push({ number: i + 1, title: titleShape ? titleShape.paras.join(' ').trim() : '', shapes, meta });
+    // Comments of the slide (12f). A presentation that still has its comment authors part was saved
+    // by an application that keeps modern comments: a slide without comments part has no comment.
+    const comments = await pptReadComments(zip, rels);
+    if (hasAuthors) comments.native = true;
+    slides.push({ number: i + 1, title: titleShape ? titleShape.paras.join(' ').trim() : '', shapes, meta, comments });
   }
   return slides;
+}
+/** Comments of a slide: { native, list: [{ spId, cid, text }], legacy }. Modern comments only are attached to shapes. */
+async function pptReadComments(zip, rels) {
+  const out = { native: false, list: [], legacy: 0 };
+  const textOf = body => body ? [...body.getElementsByTagNameNS(PNS.a, 'p')].map(p => [...p.getElementsByTagNameNS(PNS.a, 't')].map(t => t.textContent).join('')).join('\n') : '';
+  for (const r of Object.values(rels)) {
+    if (!/\/comments$/.test(r.type) || !zip.file(r.target)) continue;
+    let root;
+    try { root = xmlDoc(await zip.file(r.target).async('string')).documentElement; } catch (e) { continue; }
+    if (!root || root.namespaceURI !== PPT_CM.ns) { out.legacy += root ? [...root.children].filter(e => e.localName === 'cm').length : 0; continue; }
+    out.native = true;
+    [...root.children].filter(e => e.localName === 'cm' && e.namespaceURI === PPT_CM.ns).forEach(cm => {
+      const sp = [...cm.getElementsByTagNameNS('*', 'spMk')].pop();
+      const body = [...cm.children].find(e => e.localName === 'txBody');
+      const replies = [...cm.getElementsByTagNameNS(PPT_CM.ns, 'reply')].map(rp => textOf([...rp.children].find(e => e.localName === 'txBody')));
+      const text = [textOf(body)].concat(replies).map(cleanComment).filter(Boolean).join('\n\n');
+      out.list.push({ spId: sp ? +sp.getAttribute('id') : null, cid: sp ? sp.getAttribute('creationId') : null, text });
+    });
+  }
+  return out;
+}
+/**
+ * Comments of the steps of an imported slide. PowerPoint comments win: a comment changed or deleted in
+ * PowerPoint is taken into account. Without any modern comment information in the file, the comments
+ * of the metadata (copied with each step) are kept.
+ */
+function pptApplyComments(slide, state, idOf, shapeMap, base, changes, warn, tool, short) {
+  const cm = slide.comments || { native: false, list: [], legacy: 0 };
+  if (cm.legacy) warn(cm.legacy + ' comment' + (cm.legacy > 1 ? 's' : '') + ' made with an older version of PowerPoint (not attached to a shape) ' + (cm.legacy > 1 ? 'were' : 'was') + ' not imported.');
+  if (!cm.native) return;
+  const byCid = {};
+  slide.shapes.forEach(s => { if (s.cid) byCid[s.cid] = s.id; });
+  const texts = {};
+  cm.list.forEach(c => {
+    let id = c.spId != null ? idOf[c.spId] : null;
+    if (!id && c.cid && byCid[c.cid] != null) id = idOf[byCid[c.cid]];
+    if (!id && c.spId != null) { const m = shapeMap[String(c.spId)]; if (m && (m[0] === 'node' || m[0] === 'band') && state.nodes[m[1]]) id = m[1]; }
+    if (!id || !state.nodes[id]) { if (c.text) warn('Comment “' + short(c.text) + '” is not attached to a step: it was not imported.'); return; }
+    if (c.text) texts[id] = texts[id] ? texts[id] + '\n\n' + c.text : c.text;
+  });
+  Object.values(state.nodes).forEach(n => {
+    const v = (texts[n.id] || '').slice(0, COMMENT_MAX), before = nodeComment(base && base.nodes[n.id]);
+    if (v) n.comment = v; else delete n.comment;
+    if (base && v !== before) changes.push(!v ? 'Comment of ' + nodeTitle(n, tool) + ' deleted in PowerPoint.' : before ? 'Comment of ' + nodeTitle(n, tool) + ' changed in PowerPoint.' : 'Comment added to ' + nodeTitle(n, tool) + ' in PowerPoint.');
+  });
 }
 /** Shapes of a shape tree, in slide coordinates (EMU), groups resolved. */
 function pptWalk(container, T, out, groupId) {
@@ -3469,6 +3605,7 @@ function pptWalk(container, T, out, groupId) {
     const end = t => { const e = ln && xKid(ln, 'a', t); return !!e && (e.getAttribute('type') || 'none') !== 'none'; };
     const s = {
       kind: kind === 'cxnSp' ? 'cxn' : 'sp', id: +cNvPr.getAttribute('id'), group: groupId,
+      cid: (cNvPr.getElementsByTagNameNS('*', 'creationId')[0] || { getAttribute: () => null }).getAttribute('id'),
       name: cNvPr.getAttribute('name') || '', ph: ph ? (ph.getAttribute('type') || 'body') : null,
       box, geom: prst ? prst.getAttribute('prst') : cust ? 'custom' : null,
       fill, hasFill: !!fill || (styled && !xKid(spPr, 'a', 'noFill')),
@@ -3671,6 +3808,7 @@ function pptSlideWorkflow(slide, tool) {
     idOf[s.id] = n.id;
   });
   if (moved) changes.push(moved + ' step' + (moved > 1 ? 's' : '') + ' moved in PowerPoint.');
+  pptApplyComments(slide, state, idOf, shapeMap, base, changes, warn, tool, short);
   // Slides not exported by IGA Tools: steps that would overlap (cards are taller than most shapes)
   // are moved down, with what is below them, keeping the order of the slide.
   if (!map) {
@@ -4457,6 +4595,73 @@ function editConnectorDescription(id, isNew) {
     ]
   });
 }
+/* ---------- Comments (JML Workflow and Access Request) ----------
+   Every step (Start / Trigger, END, actions, connectors) can carry one comment,
+   stored in the workflow data (node.comment) and saved with it, like its other
+   properties. The comment button sits with Edit / Delete; a small badge marks
+   the commented steps. Both are positioned over the step: sizes, positions and
+   arrows are unchanged, and they are removed from the exported drawing.
+   PowerPoint: native comments anchored to the step's shape (see 12f). */
+const COMMENT_MAX = 2000;
+const nodeComment = n => (n && typeof n.comment === 'string' ? n.comment.trim() : '');
+const cleanComment = t => String(t || '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim().slice(0, COMMENT_MAX);
+function commentButtonHTML(n, name) {
+  const has = !!nodeComment(n);
+  return '<button type="button" class="icon-btn icon-btn--comment' + (has ? ' has-comment' : '') + '" data-act="comment" data-id="' + esc(n.id) + '" data-key="cmt:' + esc(n.id) + '"' +
+    ' aria-label="' + esc((has ? 'View or edit the comment of ' : 'Add a comment to ') + name) + '" title="' + (has ? 'Comment' : 'Add a comment') + '">' +
+    icon('comment') + (has ? '<span class="cmt-dot" aria-hidden="true"></span>' : '') + '</button>';
+}
+/* Badge of a commented step (click: open the comment; the keyboard uses the comment button). */
+function commentBadgeHTML(n) {
+  const c = nodeComment(n);
+  if (!c) return '';
+  const tip = c.length > 160 ? c.slice(0, 159) + '…' : c;
+  return '<button type="button" class="node-cmt" data-act="comment" data-id="' + esc(n.id) + '" tabindex="-1" aria-hidden="true" title="' + esc(tip) + '">' + icon('comment') + '</button>';
+}
+function commentTarget(n) {
+  const tool = FLOW === 'ar' ? 'ar' : 'jml';
+  if (n.type === 'action') return { kind: 'Action', name: (n.name || '').trim() || 'Untitled action' };
+  if (tool === 'ar' && n.type === 'start') return { kind: 'Trigger', name: (n.label || '').trim() || 'Not described' };
+  const c = connectorById(n.type);
+  if (c) return { kind: 'Connector', name: c.label + (n.description ? ' – ' + n.description : '') };
+  return { kind: n.type === 'start' ? 'Start' : 'End', name: nodeLabel(n) };
+}
+function openCommentDialog(id) {
+  const n = S && S.nodes[id];
+  if (!n) return;
+  const cur = nodeComment(n), t = commentTarget(n);
+  const count = v => v.length + ' / ' + COMMENT_MAX;
+  return openDialog({
+    title: cur ? 'Comment' : 'Add a comment', icon: 'comment', size: 'md',
+    body: '<p class="cmt-target"><span class="cmt-kind">' + esc(t.kind) + '</span><strong>' + esc(t.name) + '</strong></p>' +
+      '<div class="field"><label for="f-cmt">Comment</label>' +
+      '<textarea class="input textarea cmt-text" id="f-cmt" rows="5" maxlength="' + COMMENT_MAX + '" placeholder="Add a note about this step: context, open question, rule to confirm…" aria-describedby="f-cmt-count">' + esc(cur) + '</textarea>' +
+      '<p class="help char-count" id="f-cmt-count" aria-live="polite">' + count(cur) + '</p></div>' +
+      '<p class="cmt-note">The comment is saved with the workflow and exported to PowerPoint as a comment on this step.</p>',
+    onMount(root) {
+      const ta = $('#f-cmt', root), cnt = $('#f-cmt-count', root);
+      ta.addEventListener('input', () => { cnt.textContent = count(ta.value); });
+      ta.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); $('.dialog-foot .btn--primary', root.closest('dialog') || document).click(); } });
+      setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+    },
+    actions: (cur ? [{ label: 'Delete comment', icon: 'trash', left: true, onClick() {
+      if (!S.nodes[id]) return;
+      delete S.nodes[id].comment;
+      commit('node:' + id);
+      toast('Comment deleted.');
+    } }] : []).concat([
+      { label: 'Cancel', value: null },
+      { label: 'Save', variant: 'primary', submit: true, icon: 'check', onClick(root) {
+        if (!S.nodes[id]) return;
+        const v = cleanComment($('#f-cmt', root).value);
+        if (v === cur) return;
+        if (v) S.nodes[id].comment = v; else delete S.nodes[id].comment;
+        commit('cmt:' + id);
+        toast(v ? 'Comment saved.' : 'Comment deleted.', v ? 'success' : undefined);
+      } }
+    ])
+  });
+}
 /* Drag a connector from the right panel into the workflow (same pointer logic
    as the canvas): it is placed where it is dropped. A click (or Enter) on a
    connector adds it in the middle of the view.
@@ -4696,6 +4901,7 @@ async function onJmlClick(ev) {
     case 'delete': deleteNode(id); break;
     case 'edit-desc': editConnectorDescription(id); break;
     case 'edit-trigger': arEditTrigger(); break;
+    case 'comment': openCommentDialog(id); break;
     case 'add-connector': if (UI.paletteDrop) { UI.paletteDrop = false; break; } addConnector(b.dataset.type); break;
     case 'toggle-section': toggleSection(b); break;
     case 'toggle-panel': togglePanel(); break;
@@ -6178,7 +6384,8 @@ function arNodeHTML(n, g, fromStart, common) {
   const outs = outEdges(n.id, g).length;
   if (n.type === 'start') {
     const label = (n.label || '').trim();
-    return '<div class="node node--fixed node--start node--trigger" ' + common + ' role="group" aria-label="' + esc('Trigger: ' + (label || 'not described') + '. Start of the process.') + '">' +
+    return '<div class="node node--fixed node--start node--trigger" ' + common + ' role="group" aria-label="' + esc('Trigger: ' + (label || 'not described') + '. Start of the process.') + '">' + commentBadgeHTML(n) +
+      '<div class="card-head"><div class="card-tools">' + commentButtonHTML(n, 'the Trigger') + '</div></div>' +
       '<div class="ports ports--bottom"><span class="port' + (outs ? ' is-used' : '') + '" style="left:50%"></span></div>' +
       '<span class="node-icon">' + icon('zap') + '</span>' +
       '<span class="trigger-body"><span class="trigger-eyebrow">Trigger</span>' +
@@ -6191,11 +6398,12 @@ function arNodeHTML(n, g, fromStart, common) {
   const tools =
     '<div class="card-tools">' +
       '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(n.id) + '" data-key="edit:' + esc(n.id) + '" aria-label="Edit action ' + esc(name) + '" title="Edit">' + icon('pencil') + '</button>' +
+      commentButtonHTML(n, 'action ' + name) +
       '<button type="button" class="icon-btn icon-btn--danger" data-act="delete" data-id="' + esc(n.id) + '" data-key="del:' + esc(n.id) + '" aria-label="Delete action ' + esc(name) + '" title="Delete">' + icon('trash') + '</button>' +
     '</div>';
   const by = (n.by || '').trim(), sol = (n.solution || '').trim();
   const aria = 'Action: ' + name + '. Performed by: ' + (by || 'not set') + '. Solution: ' + (sol || 'not set') + '.' + (ins ? '' : ' Not connected.');
-  return '<div class="node node--action node--ar' + (fromStart.has(n.id) ? '' : ' is-isolated') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' +
+  return '<div class="node node--action node--ar' + (fromStart.has(n.id) ? '' : ' is-isolated') + '" ' + common + ' role="group" aria-label="' + esc(aria) + '">' + commentBadgeHTML(n) +
     '<div class="ports ports--top"><span class="port' + (ins ? ' is-used' : '') + '" style="left:50%"></span></div>' +
     '<div class="card-head">' + tools + '</div><div class="card">' +
     '<p class="card-title">' + esc(name) + '</p>' +
@@ -6489,6 +6697,7 @@ function arShowHelp() {
       '<li><strong>Add conditions</strong><span>When an arrow is created, choose an optional condition: Approved, Rejected, No Response (e.g. after 48h) or a Custom Condition. Click the label of an arrow (or its “+”) to change it.</span></li>' +
       '<li><strong>Organize</strong><span>Drag the cards anywhere: the arrows follow. “Tidy up” arranges the workflow from top to bottom, branch by branch.</span></li>' +
       '<li><strong>Reset or export</strong><span>“Reset Workflow” resets the process displayed only. “Export as PPT” creates one slide per process.</span></li>' +
+      '<li><strong>Comment a step</strong><span>Hover a step (Start, END, action, connector, Trigger) and click the speech bubble to add, read, edit or delete its comment. Commented steps show a small purple badge. Comments are saved with the workflow and exported to PowerPoint as comments on the shapes (PowerPoint for Microsoft 365): edits made there are imported back.</span></li>' +
       '<li><strong>Import PowerPoint</strong><span>Choose a .pptx file (an IGA Tools export, edited or not, or a deck drawn with shapes and arrows): preview the workflows found, pick the ones to import and where, then confirm. Nothing is replaced without confirmation.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
