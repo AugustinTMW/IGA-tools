@@ -10,20 +10,24 @@
    DESIGN TOKENS
    ===================================================================== */
 :root {
-  --primary: #5221b5;
-  --primary-600: #47199f;
-  --primary-700: #3a1585;
-  --primary-800: #2b0f63;
-  --primary-50: #f5f0fe;
-  --primary-100: #ebe1fc;
-  --primary-200: #d6c4f7;
-  --ink: #1d1630;
-  --ink-2: #3b3550;
-  --muted: #5d5873;
-  --line: #e4e1ec;
-  --line-2: #d3cfdf;
-  --bg: #f6f5fa;
+  /* Brand (Wavestone purple) */
+  --primary: #4f1fc4;
+  --primary-600: #4419ad;
+  --primary-700: #3a1594;
+  --primary-800: #30136f;
+  --primary-50: #f3eeff;
+  --primary-100: #e8dfff;
+  --primary-200: #d3c3fa;
+  /* Neutrals */
+  --ink: #17142b;
+  --ink-2: #3a364f;
+  --muted: #68647c;
+  --line: #e5e2ef;
+  --line-2: #d6d2e3;
+  --bg: #f8f9fc;
   --surface: #ffffff;
+  --surface-2: #fafafd;
+  --hover: #f4f3f9;
   --manual: #1d4ed8;
   --manual-bg: #e8efff;
   --auto: #c81e1e;
@@ -37,12 +41,24 @@
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(29, 22, 48, .06);
-  --shadow: 0 1px 2px rgba(29, 22, 48, .06), 0 6px 16px rgba(29, 22, 48, .07);
-  --shadow-lg: 0 10px 40px rgba(29, 22, 48, .18);
-  --focus: 0 0 0 3px #fff, 0 0 0 5px var(--primary);
-  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --appbar-h: 60px;
+  --shadow-sm: 0 1px 2px rgba(23, 20, 43, .05);
+  --shadow: 0 1px 2px rgba(23, 20, 43, .04), 0 4px 12px rgba(23, 20, 43, .06);
+  --shadow-md: 0 2px 4px rgba(23, 20, 43, .04), 0 10px 24px rgba(23, 20, 43, .08);
+  --shadow-lg: 0 12px 40px rgba(23, 20, 43, .16);
+  --focus: 0 0 0 2px #fff, 0 0 0 4px var(--primary);
+  --font: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --appbar-h: 56px;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --t-fast: .15s;
+  --t: .2s;
+  --ctl-h: 36px;
+}
+/* PowerPoint exports are drawn from the same components: they keep the colours they were designed with. */
+.export-stage, .em-board--export {
+  --primary: #5221b5; --primary-600: #47199f; --primary-700: #3a1585; --primary-800: #2b0f63;
+  --primary-50: #f5f0fe; --primary-100: #ebe1fc; --primary-200: #d6c4f7;
+  --ink: #1d1630; --ink-2: #3b3550; --muted: #5d5873; --line: #e4e1ec; --line-2: #d3cfdf; --bg: #f6f5fa;
+  --shadow-sm: 0 1px 2px rgba(29, 22, 48, .06); --shadow: 0 1px 2px rgba(29, 22, 48, .06), 0 6px 16px rgba(29, 22, 48, .07);
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -900,6 +916,238 @@ fieldset.field > legend { margin-bottom: 6px; }
 .ar-choice-ico { display: grid; place-items: center; color: var(--muted); }
 .ar-choice-ico .ico { width: 16px; height: 16px; }
 
+
+/* =====================================================================
+   UI REFRESH – shared components (presentation only: same markup hooks,
+   same sizes for everything the workflow geometry depends on)
+   ===================================================================== */
+body { font-size: 14px; }
+/* Buttons: one height, one radius, one icon size */
+.btn { min-height: var(--ctl-h); padding: 7px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; gap: 8px;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform .05s; }
+.btn .ico { width: 17px; height: 17px; }
+.btn--primary { box-shadow: 0 1px 2px rgba(48, 19, 111, .25); }
+.btn--primary:hover:not(:disabled) { background: var(--primary-600); box-shadow: 0 4px 12px rgba(79, 31, 196, .28); }
+.btn--secondary { border-color: var(--line-2); box-shadow: var(--shadow-sm); }
+.btn--secondary:hover:not(:disabled) { background: var(--hover); border-color: #c7c1d8; color: var(--ink); }
+.btn--secondary:active:not(:disabled) { background: #ecebf3; }
+.btn--ghost { color: var(--ink-2); }
+.btn--ghost:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.btn--sm { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.btn--sm .ico { width: 16px; height: 16px; }
+.icon-btn { width: 32px; height: 32px; border-radius: 8px; color: var(--ink-2); transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+.icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+
+/* App header: identical on every page */
+.appbar { padding: 0 24px; gap: 16px; box-shadow: 0 1px 0 rgba(23, 20, 43, .02); }
+.brand { gap: 10px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 9px; border-width: 1.5px; border-color: var(--primary); }
+.brand-mark img { width: 26px; }
+.brand-name { font-size: 15px; font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+.brand-sub { font-size: 12px; }
+.appbar-logo { height: 40px; margin-right: -8px; }
+
+/* Home: introduction + catalogue of tools */
+.tools-home { max-width: 1200px; margin: 0 auto; padding: 40px 32px 64px; }
+.home-intro { margin-bottom: 28px; }
+.home-intro h1 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.home-intro p { margin-top: 8px; font-size: 15px; color: var(--muted); max-width: 640px; }
+.tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ex-card { padding: 24px; gap: 16px; border-color: var(--line); border-radius: 16px; box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t) var(--ease); }
+.ex-card:not(.is-disabled):hover { box-shadow: var(--shadow-md); border-color: var(--primary-200); transform: translateY(-2px); }
+.ex-card-top { gap: 14px; min-height: 48px; }
+.ex-card-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-50); color: var(--primary); }
+.ex-card-icon .ico { width: 22px; height: 22px; }
+.ex-card h2 { font-size: 17px; font-weight: 650; line-height: 1.3; margin: 0; color: var(--ink); }
+.ex-card p.desc { font-size: 14px; line-height: 1.6; color: var(--muted); }
+.ex-card-actions { padding-top: 4px; }
+.ex-card-actions .btn--primary .ico { transition: transform var(--t) var(--ease); }
+.ex-card-actions .btn--primary:hover .ico { transform: translateX(3px); }
+
+/* Tool header: compact, white, purple accents (replaces the large purple banner) */
+.instruction { background: var(--surface); color: var(--ink); padding: 14px 24px; border-bottom: 1px solid var(--line); }
+.instruction-inner { gap: 14px; }
+.jml-banner .instruction-inner { align-items: center; }
+.instruction-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--primary-50); color: var(--primary); }
+.instruction-icon .ico { width: 21px; height: 21px; }
+.instruction .instruction-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: none; color: var(--muted); margin: 0; }
+.process-name { max-width: 560px; }
+.process-name input { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.25; letter-spacing: -.01em;
+  border: 1px solid transparent; padding: 2px 34px 2px 8px; transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast); }
+.process-name input::placeholder { color: #a19db2; }
+.process-name input:hover { border-color: var(--line-2); background: var(--surface-2); }
+.process-name input:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-100); }
+.process-name-ico { color: var(--muted); }
+.process-name:hover .process-name-ico { color: var(--primary); }
+/* Workflow / page tabs: compact segmented control */
+.process-tabs { gap: 6px; }
+.instruction .part-tab { min-height: 34px; padding: 5px 12px 5px 6px; gap: 8px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+  color: var(--ink-2); background: #f3f2f8; border: 1px solid transparent;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.instruction .part-tab:hover { background: #eae8f2; color: var(--ink); }
+.instruction .part-tab.is-current { background: #fff; color: var(--primary-700); border-color: var(--primary-200);
+  box-shadow: var(--shadow-sm), inset 0 -2px 0 var(--primary); }
+.instruction .part-tab-state { width: 24px; height: 24px; border-radius: 7px; background: transparent; color: var(--muted); }
+.instruction .part-tab.is-current .part-tab-state { background: var(--primary-50); color: var(--primary); }
+.instruction .part-tab-state .ico { width: 15px; height: 15px; }
+.process-add { width: 34px; height: 34px; border-radius: 9px; color: var(--primary-700); background: #fff; border: 1px solid var(--line-2); }
+.process-add:hover { background: var(--primary-50); border-color: var(--primary-200); }
+.process-add .ico { width: 17px; height: 17px; }
+.process-del { width: 22px; height: 22px; top: -7px; right: -7px; }
+
+/* Toolbar: Navigation | Workflow actions | File actions */
+.toolbar { container: toolbar / inline-size; gap: 8px; padding: 8px; border-radius: 14px; border-color: var(--line); box-shadow: var(--shadow-sm); flex-wrap: nowrap; }
+.tb-group { display: flex; align-items: center; gap: 6px; flex: none; min-width: 0; }
+.tb-group--work, .tb-group--file { padding-left: 8px; border-left: 1px solid var(--line); }
+.toolbar-spacer + .tb-group { border-left: 0; padding-left: 0; }
+.toolbar .btn { white-space: nowrap; }
+.ar-page-label { min-height: 30px; font-size: 12.5px; }
+/* Narrow toolbars: secondary actions show their icon only (name kept for assistive technologies and as tooltip) */
+@container toolbar (max-width: 900px) {
+  .tb-group--work .btn-label, .tb-group--file .btn--secondary .btn-label { display: none; }
+  .tb-group--work .btn, .tb-group--file .btn--secondary { width: var(--ctl-h); padding: 0; }
+  .ar-page-label { display: none; }
+}
+@container toolbar (max-width: 480px) {
+  .toolbar .btn-label { display: none; }
+  .toolbar .btn { width: var(--ctl-h); padding: 0; }
+  .toolbar .tb-group { gap: 4px; }
+}
+
+/* Canvas (JML Workflow, Access Request): light sheet, subtle dot grid */
+.canvas { border-radius: 16px; border-color: var(--line); background-color: #fbfbfd;
+  background-image: radial-gradient(circle, #d9d5e6 1px, transparent 1.15px); box-shadow: inset 0 1px 2px rgba(23, 20, 43, .03); }
+.canvas.is-palette-target { box-shadow: 0 0 0 2px var(--primary-200) inset, 0 0 0 4px var(--primary-50); }
+.canvas-controls { left: 14px; bottom: 14px; gap: 2px; padding: 4px; border-radius: 12px; border-color: var(--line); box-shadow: var(--shadow-md); }
+.canvas-controls .btn--sm { min-height: 32px; }
+.canvas-controls .sep { height: 20px; background: var(--line); }
+.zoom-label { color: var(--ink-2); font-weight: 600; }
+.canvas-hint { right: 14px; bottom: 14px; border-radius: 10px; color: var(--muted); box-shadow: var(--shadow-sm); background: rgba(255, 255, 255, .94); }
+/* Steps on the canvas (the PowerPoint export draws them off-canvas and is not affected) */
+.canvas .node--fixed { background: linear-gradient(135deg, #6131d6 0%, var(--primary-800) 100%); box-shadow: 0 1px 2px rgba(48, 19, 111, .2), 0 6px 16px rgba(48, 19, 111, .18); }
+.canvas .node--conn { box-shadow: var(--shadow); transition: box-shadow var(--t-fast) var(--ease); }
+.canvas .node--conn:hover { box-shadow: var(--shadow-md); }
+.canvas .card { border-color: var(--line); box-shadow: var(--shadow); transition: box-shadow var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.canvas .node--action:hover .card { border-color: var(--primary-200); box-shadow: var(--shadow-md); }
+.canvas .node--action:focus-visible .card, .canvas .node--action:focus-within .card { border-color: var(--primary); }
+.canvas .card-meta { background: var(--surface-2); border-top-color: #efedf5; }
+.canvas .meta-ico { background: var(--primary-50); color: var(--primary); }
+.canvas .node.is-dragging .card { box-shadow: var(--shadow-lg); }
+.canvas .edge-badge { box-shadow: 0 1px 2px rgba(23, 20, 43, .08); transition: background-color var(--t-fast); }
+.card-tools { border-radius: 10px; box-shadow: var(--shadow); }
+.trans-pop { border-radius: 14px; box-shadow: var(--shadow-lg); }
+
+/* Side panel (JML Workflow): collapsible sections, collapsible panel */
+.ex-layout { grid-template-columns: minmax(0, 3fr) minmax(330px, 1fr); gap: 16px; padding: 16px 24px 24px; }
+.ex-layout.ex-layout--full { grid-template-columns: minmax(0, 1fr); }
+.workspace { gap: 12px; }
+.panel { gap: 10px; }
+.panel-bar { display: flex; align-items: center; gap: 8px; padding: 0 2px 0 6px; min-height: 36px; }
+.panel-bar-title { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; flex: 1; }
+.panel-rail { display: none; }
+.panel-card { padding: 0; border-radius: 14px; border-color: var(--line); box-shadow: var(--shadow-sm); }
+.panel-card h2 { margin: 0; font-size: inherit; text-transform: none; letter-spacing: 0; color: inherit; display: block; }
+.panel-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 0; background: transparent; cursor: pointer;
+  border-radius: 14px; font-size: 14.5px; font-weight: 650; color: var(--ink); text-align: left; transition: background-color var(--t-fast); }
+.panel-toggle:hover { background: var(--surface-2); }
+.panel-toggle > .ico:first-child { width: 18px; height: 18px; color: var(--primary); }
+.panel-toggle-txt { flex: 1; min-width: 0; }
+.panel-card .count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--primary-700); background: var(--primary-50); padding: 1px 8px; border-radius: 999px; }
+.panel-chev { width: 16px; height: 16px; color: var(--muted); transition: transform var(--t) var(--ease); }
+.panel-card.is-collapsed .panel-chev { transform: rotate(-90deg); }
+.panel-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--t) var(--ease); }
+.panel-card.is-collapsed .panel-body { grid-template-rows: 0fr; }
+.panel-body-inner { min-height: 0; padding: 0 14px 14px; }
+.panel-card.is-collapsed .panel-body-inner, .panel-card.is-animating .panel-body-inner { overflow: hidden; }
+.panel-card.is-collapsed .panel-body-inner { padding-bottom: 0; visibility: hidden; transition: visibility 0s var(--t); }
+.panel-hint { margin: 0 0 10px; font-size: 12.5px; }
+.legend-list { gap: 4px; }
+.legend-item { border-radius: 10px; padding: 6px 8px; font-size: 13.5px; transition: background-color var(--t-fast); }
+.legend-item:hover { background: var(--hover); }
+.legend-ico { width: 30px; height: 30px; border-radius: 9px; }
+.legend-item--drag { border: 1px solid transparent; }
+.legend-item--drag:hover { border-color: var(--line); background: var(--surface-2); box-shadow: var(--shadow-sm); }
+.legend-item--drag:active { cursor: grabbing; }
+.legend-list--apps > li { min-height: 48px; display: flex; }
+.legend-list--apps > li > .legend-btn { min-height: 48px; }
+.legend-list--apps > .legend-item--drag { align-items: center; }
+.legend-btn { border: 1px solid var(--line); background: var(--surface-2); padding: 6px 8px; font-size: 13.5px; transition: background-color var(--t-fast), border-color var(--t-fast); }
+.legend-btn:hover, .legend-item--menu.is-open .legend-btn { background: var(--primary-50); border-color: var(--primary-200); border-style: solid; }
+.legend-ico--custom { border: 1.5px dashed #9aa2db; }
+.panel-add { min-height: var(--ctl-h); border-radius: 10px; border: 1px solid var(--primary-100); background: #f8f5ff; color: var(--primary-700); font-size: 13.5px;
+  transition: background-color var(--t-fast), border-color var(--t-fast); }
+.panel-add:hover { background: var(--primary-50); border-color: var(--primary-200); border-style: solid; }
+.conn-item { border-width: 1px; border-left-width: 3px; border-color: var(--line); border-left-color: var(--c); border-radius: 10px; min-height: 50px;
+  transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast); }
+.conn-item:hover { background: var(--c-bg); border-color: var(--c); box-shadow: var(--shadow-sm); }
+.palette-ghost { border-width: 1.5px; border-radius: 12px; }
+.is-dragged { opacity: .45; }
+/* Whole panel hidden: a slim rail reopens it, the canvas takes the space */
+@media (min-width: 1101px) {
+  .ex-layout.is-panel-hidden { grid-template-columns: minmax(0, 1fr) 44px; }
+  .ex-layout.is-panel-hidden .panel > :not(.panel-rail) { display: none; }
+  .ex-layout.is-panel-hidden .panel-rail { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 44px; padding: 12px 0;
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; color: var(--ink-2);
+    transition: background-color var(--t-fast), color var(--t-fast); }
+  .ex-layout.is-panel-hidden .panel-rail:hover { background: var(--primary-50); color: var(--primary-700); }
+  .panel-rail .ico { width: 18px; height: 18px; }
+  .panel-rail-txt { writing-mode: vertical-rl; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+}
+@media (max-width: 1100px) { .panel-hide { display: none; } .panel-bar { display: none; } }
+
+/* Dialogs, fields, toasts */
+dialog.dialog { border-radius: 16px; }
+.dialog-head h2 { font-size: 18px; }
+.input, .select { min-height: 40px; border-width: 1px; border-color: var(--line-2); }
+.input:hover, .select:hover { border-color: #bdb7cf; }
+.toast { border-radius: 12px; }
+
+/* Entitlement Modeling: three neutral columns, coloured accents (live board only;
+   the PowerPoint export keeps its own colours) */
+#em-board { background: var(--surface); border-color: var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); }
+#em-board .em-col { background: var(--surface-2); padding: 16px 22px 22px; }
+#em-board .em-col + .em-col { border-left: 1px solid var(--line); }
+#em-board .em-col--role { --em-accent: #3a364f; --em-tint: #f0eff5; border-right: 0; }
+#em-board .em-col--app { --em-accent: var(--primary); --em-tint: var(--primary-50); background: var(--surface-2); }
+#em-board .em-col--ent { --em-accent: #7e22ce; --em-tint: #f5ecff; border-left: 1px solid var(--line); }
+#em-board .em-col-head { display: grid; justify-items: center; gap: 6px; margin-bottom: 16px; }
+.em-col-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--em-tint, var(--primary-50)); color: var(--em-accent); }
+.em-col-icon .ico { width: 19px; height: 19px; }
+#em-board .em-col-head h2, #em-board .em-col--app .em-col-head h2, #em-board .em-col--ent .em-col-head h2 { font-size: 16px; font-weight: 700; color: var(--ink); }
+#em-board .em-col-count, #em-board .em-col--app .em-col-count { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid var(--line); padding: 1px 10px; border-radius: 999px; }
+#em-board .em-card, body > .em-ghost {
+  border-radius: 10px; font-style: normal; font-weight: 600; font-size: 13.5px; background: #fff; color: var(--ink);
+  border: 1px solid var(--line-2); border-left: 4px solid var(--em-accent); box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), opacity var(--t-fast); }
+body > .em-ghost--role { --em-accent: #3a364f; }
+body > .em-ghost--app { --em-accent: var(--primary); }
+body > .em-ghost--ent { --em-accent: #7e22ce; }
+body > .em-ghost { box-shadow: var(--shadow-lg); }
+#em-board .em-card:hover, #em-board .em-col--app .em-card:hover { border-color: var(--primary-200); border-left-color: var(--em-accent); box-shadow: var(--shadow); }
+#em-board .em-card.is-selected { box-shadow: 0 0 0 3px #fbbf24, var(--shadow); }
+#em-board .em-card.is-compatible { box-shadow: 0 0 0 3px #4ade80, var(--shadow); }
+#em-board .em-card.is-linked { box-shadow: 0 0 0 3px #c4b5fd; }
+#em-board .em-card.is-drop-ok { box-shadow: 0 0 0 3px #86efac; }
+#em-board .em-card.is-drop-bad { box-shadow: 0 0 0 3px #fca5a5; }
+#em-board .em-card-tool, #em-board .em-col--app .em-card-tool { background: var(--hover); color: var(--ink-2); }
+#em-board .em-card-tool:hover, #em-board .em-col--app .em-card-tool:hover, #em-board .em-card-tool:focus-visible { background: var(--primary-50); color: var(--primary-700); }
+#em-board .em-card-tool--del:hover, #em-board .em-col--app .em-card-tool--del:hover { background: #fdecec; color: var(--danger); }
+#em-board .em-port, #em-board .em-col--app .em-port { border-color: var(--em-accent); color: var(--em-accent); background: #fff; }
+#em-board .em-port:hover, #em-board .em-port.is-active, #em-board .em-col--app .em-port:hover, #em-board .em-col--app .em-port.is-active { background: var(--em-accent); color: #fff; }
+#em-board .em-add, #em-board .em-col--app .em-add, #em-board .em-col--ent .em-add {
+  border: 1px solid var(--primary-100); border-radius: 10px; background: #f8f5ff; color: var(--primary-700); opacity: 1; font-weight: 600;
+  transition: background-color var(--t-fast), border-color var(--t-fast); }
+#em-board .em-add:hover, #em-board .em-add:focus-visible { background: var(--primary-50); border-color: var(--primary-200); }
+#em-board .em-ph { border-radius: 10px; border-width: 1.5px; }
+.em-empty { display: grid; justify-items: center; gap: 6px; padding: 14px 0 4px; font-size: 13px; color: var(--muted); text-align: center; }
+.em-empty .ico { width: 22px; height: 22px; color: #a8a3bb; }
+#em-board .em-col--app .em-empty { color: var(--muted); }
+.em-layout { padding: 16px 24px 24px; }
+
+/* Micro-interactions */
+.panel-toggle:focus-visible, .process-add:focus-visible, .panel-rail:focus-visible { box-shadow: var(--focus); }
+
 /* =====================================================================
    RESPONSIVE
    ===================================================================== */
@@ -930,6 +1178,37 @@ fieldset.field > legend { margin-bottom: 6px; }
   .imp-main { grid-column: 1 / -1; }
   .check-hint, .canvas-hint { display: none; }
   .legend-list--apps { grid-template-columns: 1fr; }
+}
+
+/* UI refresh – responsive */
+@media (max-width: 1100px) {
+  .ex-layout { grid-template-columns: minmax(0, 1fr); }
+  .panel { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+}
+@media (max-width: 1023px) { .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .jml-banner .instruction-inner { flex-wrap: wrap; }
+  .instruction .instruction-text { flex: 1 1 260px; }
+  .process-nav { max-width: none; width: 100%; }
+  .process-tabs { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .tools-home { padding: 24px 16px 48px; }
+  .home-intro h1 { font-size: 24px; }
+  .tool-grid { grid-template-columns: 1fr; }
+  .instruction { padding: 12px 16px; }
+  .process-name input { font-size: 19px; }
+  .ex-layout, .em-layout { padding: 12px; }
+  .process-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
+  .process-item { flex: none; }
+  .process-tab { max-width: 200px; }
+  .canvas-controls .btn-label { display: none; }
+  .canvas-controls .btn--sm { width: 32px; padding: 0; }
+  .appbar-logo { height: 30px; }
+  .brand-sub { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-card:not(.is-disabled):hover { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -1032,6 +1311,8 @@ const ICONS = {
   listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  panelClose: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/>',
+  panelOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
@@ -1919,7 +2200,8 @@ function renderHome() {
   document.title = 'IGA Tools';
   main.innerHTML =
     '<div class="tools-home">' +
-      '<h1 class="sr-only">IGA Tools – Identity Governance &amp; Administration processes</h1>' +
+      '<header class="home-intro"><h1>IGA Tools</h1>' +
+        '<p>Design, visualize and manage Identity Governance &amp; Administration processes.</p></header>' +
       '<div class="tool-grid">' + (CFG.tools || []).map(toolCardHTML).join('') + '</div>' +
     '</div>';
 }
@@ -1954,6 +2236,7 @@ function mountJml() {
   bindPalette();
   main.querySelector('.jml').addEventListener('click', onJmlClick);
   bindProcessName();
+  applyPanelPrefs();
   renderJml();
   watchWorkspace(); fitWorkspace();
   UI.autoFit = true; fitView(undefined, 0.4);   // whole workflow visible when the process opens
@@ -1974,9 +2257,9 @@ function canvasSectionHTML(label) {
               '<button class="icon-btn" type="button" data-act="zoom-in" data-key="vc:in" aria-label="Zoom in" title="Zoom in">' + icon('zoomIn') + '</button>' +
               '<span class="sep"></span>' +
               '<button class="icon-btn" type="button" data-act="fit" data-key="vc:fit" aria-label="Recenter the workflow" title="Recenter the workflow">' + icon('fit') + '</button>' +
-              '<button class="btn btn--ghost btn--sm" type="button" data-act="reset-view" data-key="vc:reset">' + icon('rotate') + 'Reset view</button>' +
+              '<button class="btn btn--ghost btn--sm" type="button" data-act="reset-view" data-key="vc:reset" aria-label="Reset view" title="Reset view">' + icon('rotate') + '<span class="btn-label">Reset view</span></button>' +
               '<span class="sep"></span>' +
-              '<button class="btn btn--ghost btn--sm" type="button" data-act="arrange" data-key="vc:arrange" title="Automatically tidy up the layout">' + icon('sparkles') + 'Tidy up</button>' +
+              '<button class="btn btn--ghost btn--sm" type="button" data-act="arrange" data-key="vc:arrange" aria-label="Tidy up" title="Automatically tidy up the layout">' + icon('sparkles') + '<span class="btn-label">Tidy up</span></button>' +
             '</div>' +
             '<div class="canvas-hint" aria-hidden="true">Drag the background to move around · <kbd>Ctrl</kbd> + scroll to zoom</div>' +
           '</div>' +
@@ -2056,20 +2339,26 @@ function renderJml(focusKey) {
 /* Shared action bar (JML Workflow and Entitlement Modeling): Back to home,
    optional counter and extra content, then the buttons on the right. */
 function toolbarHTML(o) {
-  return '<a class="btn btn--secondary" href="#/" data-key="tb:home">' + icon('arrowLeft') + 'Back to home</a>' +
-    (o.counterHTML != null ? '<span class="counter" title="' + esc(o.counterTitle) + '">' + icon(o.counterIcon || 'layers') + '<span>' + o.counterHTML + '</span></span>' : '') +
-    (o.extraHTML || '') +
+  return '<div class="tb-group tb-group--nav" role="group" aria-label="Navigation">' +
+      '<a class="btn btn--secondary" href="#/" data-key="tb:home" aria-label="Back to home" title="Back to home">' + icon('arrowLeft') + '<span class="btn-label">Back to home</span></a>' +
+      (o.counterHTML != null ? '<span class="counter" title="' + esc(o.counterTitle) + '">' + icon(o.counterIcon || 'layers') + '<span>' + o.counterHTML + '</span></span>' : '') +
+      (o.extraHTML || '') +
+    '</div>' +
     '<span class="toolbar-spacer"></span>' +
+    (o.workHTML ? '<div class="tb-group tb-group--work" role="group" aria-label="Workflow actions">' + o.workHTML + '</div>' : '') +
+    (o.fileHTML ? '<div class="tb-group tb-group--file" role="group" aria-label="File actions">' + o.fileHTML + '</div>' : '') +
     (o.rightHTML || '');
 }
+/* Toolbar button: icon + label (the label is hidden on narrow toolbars, the button keeps its name and tooltip). */
+function tbButton(attrs, ico, label, variant, extra) {
+  return '<button class="btn btn--' + (variant || 'secondary') + '" type="button" ' + attrs + ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (extra || '') + '>' +
+    icon(ico) + '<span class="btn-label">' + esc(label) + '</span></button>';
+}
+const exportButtonHTML = (attr, busy) => tbButton(attr + ' data-key="tb:export"', 'download', busy ? 'Exporting...' : 'Export as PPT', 'primary', busy ? ' disabled aria-busy="true"' : '');
 function renderToolbar() {
   $('#toolbar').innerHTML = toolbarHTML({
-    rightHTML:
-      '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
-      '<button class="btn btn--secondary" type="button" data-act="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
-      importButtonHTML() +
-      '<button class="btn btn--secondary" type="button" data-act="export-ppt" data-key="tb:export"' + (UI.exporting ? ' disabled aria-busy="true"' : '') + '>' +
-        icon('download') + (UI.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
+    workHTML: tbButton('data-act="reset" data-key="tb:reset"', 'rotate', 'Reset Workflow') + tbButton('data-act="help" data-key="tb:help"', 'lightbulb', 'How It Works'),
+    fileHTML: importButtonHTML() + exportButtonHTML('data-act="export-ppt"', UI.exporting)
   });
 }
 function showHowItWorks() {
@@ -2122,21 +2411,67 @@ function renderPanel() {
     return '<li class="legend-item legend-item--drag' + (tool ? ' has-tool' : '') + '" data-drag="app:' + esc(a.id) + '" title="' + esc(a.label) + (a.custom ? ' – custom application added by you' : '') + '. Drag into the workflow to create an action."><span class="legend-ico legend-ico--app' + (a.custom ? ' legend-ico--custom' : '') + (a.image ? ' has-logo' : '') + '">' + appIcon(a) + '</span><span class="txt">' + esc(a.label) + '</span>' + (a.custom ? '<span class="sr-only"> (custom application)</span>' : '') + tool + '</li>';
   };
   panel.innerHTML =
-    '<section class="panel-card" aria-labelledby="p-doers"><h2 id="p-doers">' + icon('users') + 'Doers<span class="count">' + doers.length + '</span></h2>' +
+    '<div class="panel-bar"><span class="panel-bar-title">Library</span>' +
+      '<button type="button" class="icon-btn panel-hide" data-act="toggle-panel" data-key="panel-hide" aria-expanded="true" aria-controls="panel" aria-label="Hide the side panel" title="Hide the side panel">' + icon('panelClose') + '</button></div>' +
+    '<button type="button" class="panel-rail" data-act="toggle-panel" data-key="panel-show" aria-expanded="false" aria-controls="panel" aria-label="Show the side panel" title="Show the side panel">' +
+      icon('panelOpen') + '<span class="panel-rail-txt">Doers · Applications · Connectors</span></button>' +
+    panelSection('doers', 'users', 'Doers', doers.length,
       '<ul class="legend-list">' + doers.map(d => '<li class="legend-item' + (d.custom ? ' has-tool' : '') + '"><span class="legend-ico">' + icon(d.icon) + '</span><span class="txt">' + esc(d.label) + '</span>' +
         (d.custom ? '<button type="button" class="legend-tool legend-tool--del" data-act="delete-doer" data-id="' + esc(d.id) + '" data-key="del-doer:' + esc(d.id) + '" aria-label="Delete doer ' + esc(d.label) + '" title="Delete">' + icon('trash') + '</button>' : '') + '</li>').join('') + '</ul>' +
-      '<button type="button" class="panel-add" data-act="add-doer" data-key="add-doer">' + icon('plus') + 'Add Doer</button></section>' +
-    '<section class="panel-card" aria-labelledby="p-apps"><h2 id="p-apps">' + icon('grid') + 'Applications<span class="count">' + apps.length + '</span></h2>' +
+      '<button type="button" class="panel-add" data-act="add-doer" data-key="add-doer">' + icon('plus') + 'Add Doer</button>') +
+    panelSection('apps', 'grid', 'Applications', apps.length,
       '<p class="panel-hint">Drag an application into the workflow to create an action.</p>' +
       '<ul class="legend-list legend-list--apps">' + apps.map(appItem).join('') + '</ul>' +
-      '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button></section>' +
-    '<section class="panel-card" aria-labelledby="p-conn"><h2 id="p-conn">' + icon('split') + 'Connectors</h2>' +
+      '<button type="button" class="panel-add" data-act="add-app" data-key="add-app">' + icon('plus') + 'Add Application</button>') +
+    panelSection('conn', 'split', 'Connectors', null,
       '<p class="panel-hint">Drag a connector into the workflow, then connect it with arrows.</p>' +
       '<ul class="conn-list">' + CONNECTORS.map(c => '<li><button type="button" class="conn-item conn--' + esc(c.id) + '" data-act="add-connector" data-type="' + esc(c.id) + '" data-drag="connector:' + esc(c.id) + '" data-key="conn:' + esc(c.id) + '"' +
         ' title="' + esc(c.hint) + '. Drag into the workflow, or press Enter to add it." aria-label="Add a ' + esc(c.label) + ' connector: ' + esc(c.hint) + '">' +
-        '<span class="conn-ico">' + icon(c.icon) + '</span><span class="conn-item-txt"><strong>' + esc(c.label) + '</strong><span class="legend-sub">' + esc(c.hint) + '</span></span></button></li>').join('') + '</ul></section>' +
-    '<section class="panel-card" aria-labelledby="p-trans"><h2 id="p-trans">' + icon('arrowRight') + 'Transitions</h2>' +
-      '<ul class="legend-list">' + CFG.transitions.map(t => '<li class="legend-item">' + arrowSample(t.id) + '<span>' + esc(t.label) + '<span class="legend-sub">' + (t.id === 'manual' ? 'Blue arrow – performed by a person' : 'Red arrow – triggered by a system') + '</span></span></li>').join('') + '</ul></section>';
+        '<span class="conn-ico">' + icon(c.icon) + '</span><span class="conn-item-txt"><strong>' + esc(c.label) + '</strong><span class="legend-sub">' + esc(c.hint) + '</span></span></button></li>').join('') + '</ul>') +
+    panelSection('trans', 'arrowRight', 'Transitions', null,
+      '<ul class="legend-list">' + CFG.transitions.map(t => '<li class="legend-item">' + arrowSample(t.id) + '<span>' + esc(t.label) + '<span class="legend-sub">' + (t.id === 'manual' ? 'Blue arrow – performed by a person' : 'Red arrow – triggered by a system') + '</span></span></li>').join('') + '</ul>');
+}
+/* ---------- Side panel presentation (sections and panel can be collapsed; content and data unchanged) ---------- */
+const UI_PREFS_KEY = 'igaTools.ui.v1';
+const PANEL_PREFS = (() => {
+  try { const v = JSON.parse(localStorage.getItem(UI_PREFS_KEY) || '{}'); return { hidden: !!v.panelHidden, closed: Object.assign({}, v.closedSections) }; }
+  catch (e) { return { hidden: false, closed: {} }; }
+})();
+function savePanelPrefs() {
+  try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify({ panelHidden: PANEL_PREFS.hidden, closedSections: PANEL_PREFS.closed })); } catch (e) { /* storage unavailable */ }
+}
+function panelSection(id, ico, title, count, body) {
+  const open = !PANEL_PREFS.closed[id];
+  return '<section class="panel-card' + (open ? '' : ' is-collapsed') + '" data-section="' + id + '" aria-labelledby="p-' + id + '">' +
+    '<h2 id="p-' + id + '"><button type="button" class="panel-toggle" data-act="toggle-section" data-id="' + id + '" data-key="sec:' + id + '" aria-expanded="' + open + '" aria-controls="pb-' + id + '">' +
+      icon(ico) + '<span class="panel-toggle-txt">' + title + '</span>' + (count != null ? '<span class="count">' + count + '</span>' : '') + icon('chevronDown', 'panel-chev') + '</button></h2>' +
+    '<div class="panel-body" id="pb-' + id + '"' + (open ? '' : ' inert') + '><div class="panel-body-inner">' + body + '</div></div></section>';
+}
+function toggleSection(btn) {
+  const sec = btn.closest('.panel-card'), id = btn.dataset.id, body = sec.querySelector('.panel-body');
+  const open = sec.classList.contains('is-collapsed');
+  PANEL_PREFS.closed[id] = !open; savePanelPrefs();
+  sec.classList.add('is-animating');
+  sec.classList.toggle('is-collapsed', !open);
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) body.removeAttribute('inert'); else body.setAttribute('inert', '');
+  const done = () => sec.classList.remove('is-animating');
+  body.addEventListener('transitionend', done, { once: true });
+  setTimeout(done, 400);
+}
+function applyPanelPrefs() {
+  const layout = $('.ex-layout'), panel = $('#panel');
+  if (!layout || !panel) return;
+  layout.classList.toggle('is-panel-hidden', PANEL_PREFS.hidden);
+}
+function togglePanel() {
+  PANEL_PREFS.hidden = !PANEL_PREFS.hidden; savePanelPrefs();
+  applyPanelPrefs();
+  // The canvas gets the width of the panel: same handling as a window resize.
+  fitWorkspace();
+  if (canvasEl && canvasEl.isConnected) { if (UI.autoFit) fitView(undefined, 0.4); else applyView(); }
+  const b = $(PANEL_PREFS.hidden ? '.panel-rail' : '.panel-hide');
+  if (b) b.focus({ preventScroll: true });
 }
 /* "+ Add Doer": name required and unique. */
 function openAddDoer() {
@@ -3596,8 +3931,7 @@ function pptApplyText(n, paras, tool, ctx) {
 /* ---------- 12e. Import: button, preview, import ---------- */
 /** "Import PowerPoint" button of the action bar (JML Workflow, Access Request). */
 function importButtonHTML() {
-  return '<button class="btn btn--secondary" type="button" data-act="import-ppt" data-key="tb:import"' + (UI.importing ? ' disabled aria-busy="true"' : '') + '>' +
-    icon('upload') + (UI.importing ? 'Reading...' : 'Import PowerPoint') + '</button>';
+  return tbButton('data-act="import-ppt" data-key="tb:import"', 'upload', UI.importing ? 'Reading...' : 'Import PowerPoint', 'secondary', UI.importing ? ' disabled aria-busy="true"' : '');
 }
 function pptImportStart() {
   if (UI.importing || UI.exporting) return;
@@ -4336,6 +4670,8 @@ async function onJmlClick(ev) {
     case 'edit-desc': editConnectorDescription(id); break;
     case 'edit-trigger': arEditTrigger(); break;
     case 'add-connector': if (UI.paletteDrop) { UI.paletteDrop = false; break; } addConnector(b.dataset.type); break;
+    case 'toggle-section': toggleSection(b); break;
+    case 'toggle-panel': togglePanel(); break;
     case 'add-doer': openAddDoer(); break;
     case 'add-app': openAddApp(); break;
     case 'delete-process': deleteProcess(id); break;
@@ -4697,12 +5033,9 @@ function emRender(focusKey) {
 }
 function emRenderToolbar() {
   $('#toolbar').innerHTML = toolbarHTML({
-    extraHTML: '<button class="btn btn--ghost btn--sm" type="button" data-em="tidy" data-key="em-tidy" title="Reorder the items of each column to limit crossing arrows (relationships are kept)">' + icon('sparkles') + 'Tidy up</button>',
-    rightHTML:
-      '<button class="btn btn--secondary" type="button" data-em="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
-      '<button class="btn btn--secondary" type="button" data-em="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
-      '<button class="btn btn--secondary" type="button" data-em="export-ppt" data-key="tb:export"' + (UI3.exporting ? ' disabled aria-busy="true"' : '') + '>' +
-        icon('download') + (UI3.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
+    workHTML: '<button class="btn btn--secondary" type="button" data-em="tidy" data-key="em-tidy" aria-label="Tidy up" title="Reorder the items of each column to limit crossing arrows (relationships are kept)">' + icon('sparkles') + '<span class="btn-label">Tidy up</span></button>' +
+      tbButton('data-em="reset" data-key="tb:reset"', 'rotate', 'Reset Workflow') + tbButton('data-em="help" data-key="tb:help"', 'lightbulb', 'How It Works'),
+    fileHTML: exportButtonHTML('data-em="export-ppt"', UI3.exporting)
   });
 }
 function emCardHTML(id) {
@@ -4728,13 +5061,14 @@ function emCardHTML(id) {
 function emColHTML(c, forExport) {
   const list = M.cols[c.id];
   return '<section class="em-col em-col--' + c.id + '" data-col="' + c.id + '" aria-labelledby="em-col-' + c.id + '">' +
-    '<header class="em-col-head"><h2 id="em-col-' + c.id + '">' + esc(c.title) + '</h2>' +
+    '<header class="em-col-head">' + (forExport ? '' : '<span class="em-col-icon">' + icon(EM_COL_ICONS[c.id]) + '</span>') + '<h2 id="em-col-' + c.id + '">' + esc(c.title) + '</h2>' +
       (forExport ? '' : '<span class="em-col-count">' + list.length + ' ' + (list.length === 1 ? c.single : c.plural) + '</span>') + '</header>' +
     '<div class="em-col-list" data-list="' + c.id + '">' +
-      (list.length ? list.map(emCardHTML).join('') : (forExport ? '' : '<p class="em-empty">No ' + c.plural + ' yet</p>')) + '</div>' +
+      (list.length ? list.map(emCardHTML).join('') : (forExport ? '' : '<p class="em-empty">' + icon(EM_COL_ICONS[c.id]) + '<span>No ' + c.plural + ' yet</span></p>')) + '</div>' +
     (forExport ? '' : '<button type="button" class="em-add" data-em="add" data-col="' + c.id + '" data-key="em-add:' + c.id + '">' + icon('plus') + esc(c.add) + '</button>') +
   '</section>';
 }
+const EM_COL_ICONS = { role: 'users', app: 'grid', ent: 'key' };
 function emRenderCols() {
   EMV.cols.innerHTML = EM_COLS.map(c => emColHTML(c)).join('');
 }
@@ -4766,7 +5100,7 @@ function emRelsMarkup(box, elOf, prefix, opts) {
     const hot = (sel && (r.from === sel || r.to === sel)) || (moving && (r.from === moving || r.to === moving));
     const cls = 'em-rel' + (hot ? ' is-sel' : sel ? ' is-faded' : '');
     const label = emLabel(r.from) + ' → ' + emLabel(r.to);
-    const svg = '<path class="em-rel-halo" d="' + d + '"/><path class="' + cls + '" d="' + d + '" marker-end="url(#' + prefix + '-' + (emColOf(r.to) === 'app' ? 'onapp' : hot ? 'sel' : 'def') + ')"><title>' + esc(label) + '</title></path>';
+    const svg = '<path class="em-rel-halo" d="' + d + '"/><path class="' + cls + '" d="' + d + '" marker-end="url(#' + prefix + '-' + (emColOf(r.to) === 'app' && prefix === 'xem' ? 'onapp' : hot ? 'sel' : 'def') + ')"><title>' + esc(label) + '</title></path>';
     if (hot) front += svg; else back += svg;
     if (opts && opts.badges) {
       badges += '<button type="button" class="em-rel-del' + (sel && hot ? ' is-visible' : '') + '" style="left:' + ((x1 + x2) / 2) + 'px;top:' + ((y1 + y2) / 2) + 'px" data-rel-del="' + esc(r.id) + '" data-key="rel:' + esc(r.id) + '"' +
@@ -5440,12 +5774,8 @@ function arRenderNav() {
 function arRenderToolbar() {
   $('#toolbar').innerHTML = toolbarHTML({
     extraHTML: '<span class="ar-page-label">' + icon(ARP.icon) + esc(ARP.label) + '</span>',
-    rightHTML:
-      '<button class="btn btn--secondary" type="button" data-act="reset" data-key="tb:reset">' + icon('rotate') + 'Reset Workflow</button>' +
-      '<button class="btn btn--secondary" type="button" data-act="help" data-key="tb:help">' + icon('lightbulb') + 'How It Works</button>' +
-      importButtonHTML() +
-      '<button class="btn btn--secondary" type="button" data-act="export-ppt" data-key="tb:export"' + (UI.exporting ? ' disabled aria-busy="true"' : '') + '>' +
-        icon('download') + (UI.exporting ? 'Exporting...' : 'Export as PPT') + '</button>'
+    workHTML: tbButton('data-act="reset" data-key="tb:reset"', 'rotate', 'Reset Workflow') + tbButton('data-act="help" data-key="tb:help"', 'lightbulb', 'How It Works'),
+    fileHTML: importButtonHTML() + exportButtonHTML('data-act="export-ppt"', UI.exporting)
   });
 }
 async function arReset() {

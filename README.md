@@ -357,6 +357,26 @@ Pour en ajouter une, insérer son tracé SVG (24×24) dans l'objet `ICONS` de `i
 - Interface responsive (usage prioritaire sur ordinateur ; le panneau passe sous le canevas sur les
   écrans étroits).
 
+### Design system de l'interface
+
+- **Jetons CSS** (`:root` dans `index.html`) : couleur principale `--primary` (#4F1FC4) et ses
+  nuances `--primary-50…800`, texte `--ink` / `--muted`, bordures `--line`, fond `--bg`, ombres
+  `--shadow-sm/md`, anneau de focus `--focus`, hauteur des contrôles `--ctl-h` (36 px), durées
+  `--t-fast` / `--t` (150–200 ms). Toute l'interface s'appuie sur ces variables.
+- **Les exports gardent leur rendu d'origine :** l'export PowerPoint lit les styles calculés des blocs
+  rendus hors écran (`.export-stage`) et l'export Entitlement Modeling capture `.em-board--export`.
+  Ces deux conteneurs réappliquent les anciennes valeurs des jetons, et les nouveaux styles des blocs
+  du canevas sont limités à `.canvas` / `#em-board` : les fichiers PowerPoint produits sont identiques.
+- **Barre d'actions groupée** (`toolbarHTML`, `tbButton`, `exportButtonHTML`) : *Navigation* (retour),
+  *Actions du workflow* (Reset, How it works, Tidy up), *Fichier* (Import, **Export as PPT** mis en
+  avant). Une *container query* passe les boutons secondaires en icônes seules (avec infobulle et
+  `aria-label`) quand la barre est étroite, sans retour à la ligne.
+- **Panneau latéral repliable** (`panelSection`, `toggleSection`, `togglePanel`) : chaque section
+  (Doers, Applications, Connecteurs, Transitions) se replie ; le panneau entier peut être masqué
+  (bouton « Hide », puis rail vertical pour le rouvrir) pour agrandir le canevas. Ces préférences
+  sont enregistrées dans `localStorage['igaTools.ui.v1']` (`{ hidden, closed }`) et n'affectent pas
+  les données des workflows.
+
 ## 5. Entitlement Modeling
 
 Outil de modélisation libre (ce n'est plus un exercice : pas de secteur, pas de Part 1 / Part 2, pas
