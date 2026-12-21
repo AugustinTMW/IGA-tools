@@ -389,8 +389,8 @@ de correction ni de minimum d'éléments). *Start Process* ouvre directement l'e
   pour ajouter une page (nouveau modèle vierge) et la corbeille d'un onglet pour supprimer une page
   (avec confirmation).
 - **Barre d'actions** : *Back to home*, *Tidy up*, puis *Reset Workflow* (vide la page affichée,
-  après confirmation), *How It Works* et *Export as PPT* (template PowerPoint : une copie de la slide 2
-  par page, titre = nom de la page, fichier `Entitlement-Models.pptx`).
+  après confirmation), *How It Works*, *Import Excel*, *Export Excel* et *Export as PPT* (template
+  PowerPoint : une copie de la slide 2 par page, titre = nom de la page, fichier `Entitlement-Models.pptx`).
 
 ### Tableau
 - Trois colonnes de même largeur sur toute la largeur de l'écran, couleurs d'origine :
@@ -412,6 +412,45 @@ de correction ni de minimum d'éléments). *Start Process* ouvre directement l'e
 - Toutes les actions sont disponibles à tout moment, dans n'importe quel ordre.
 - Clavier sur un élément : <kbd>Entrée</kbd> sélectionner / relier, <kbd>F2</kbd> renommer,
   <kbd>Suppr</kbd> supprimer, <kbd>Échap</kbd> annuler la sélection.
+
+### Import / export Excel (matrice d'habilitations)
+
+Code : section *15a-bis* de `index.html` (`emBuildXlsx`, `xlReadWorkbook`, `emxReadTable`,
+`emxBuildModel`, `emxPreview`, `emxApply`). Les fichiers `.xlsx` sont écrits et lus dans le navigateur
+avec JSZip, déjà fourni par `vendor/pptxgen.bundle.js` : aucune dépendance ajoutée. La matrice est
+construite à partir des données du modèle, pas d'une capture de l'écran.
+
+- **Export Excel** (page affichée, fichier `<nom de la page> - Entitlement matrix.xlsx`) :
+  - feuille **Matrix** : titre, puis en-tête ligne 4 *Application | Entitlement | un rôle par colonne*.
+    Une ligne par habilitation de chaque application, regroupées par application ; **X** quand le rôle
+    a l'habilitation. Une ligne sans habilitation garde une application qui n'en a pas ; une ligne sans
+    application garde une habilitation reliée à aucune application. Volets figés (en-tête et deux
+    premières colonnes), filtres, largeurs adaptées, couleurs de la plateforme ; les X (y compris ceux
+    ajoutés ensuite) sont mis en forme automatiquement et une liste « X » est proposée dans les cellules ;
+  - feuille **How to use** : mode d'emploi ;
+  - feuille masquée **_iga** : le modèle en JSON (identifiants, ordre, habilitations partagées). Elle
+    sert seulement à restaurer exactement le modèle si la matrice n'a pas été modifiée, et à garder
+    l'ordre des habilitations. La matrice visible fait toujours foi.
+- **Correspondance avec le modèle** : un rôle relié à une application reçoit toutes ses habilitations.
+  À l'import, les habilitations d'une application sont regroupées selon les rôles qui les ont, et chaque
+  groupe devient un bloc application distinct (même nom). Exemple : SAP *Read* (Role A, Role B) et SAP
+  *Admin* (Role B) donnent deux blocs « SAP ». Chaque X est donc restitué exactement, sans droit ajouté.
+- **Import Excel** : lit la première feuille qui contient une matrice (fichier exporté ou externe) :
+  - en-tête cherché dans les 30 premières lignes : une colonne *Application* (ou *Applications*, *App*,
+    *System*, *Applicatif*…), une colonne *Entitlement* (ou *Habilitation*, *Permission*, *Droit*,
+    *Access right*…), les autres colonnes sont des rôles. Sont aussi acceptés : un en-tête sur deux lignes
+    (« Roles » au-dessus des noms de rôles) et une liste *Role | Application | Entitlement* ;
+  - cellules fusionnées (application écrite une fois pour plusieurs lignes) prises en compte ;
+  - seuls les **X** (majuscule ou minuscule) attribuent une habilitation ; une autre valeur est signalée
+    et n'attribue rien ; une colonne sans X mais avec du texte (ex. *Description*) est ignorée ;
+  - doublons signalés : lignes répétées et rôles en double fusionnés ; X sur une habilitation sans
+    application ignorés et signalés ;
+  - fichier vide, colonne manquante, structure non reconnue, fichier non `.xlsx` ou `.xls` : message
+    explicatif, rien n'est importé ;
+  - **aperçu** avant import : nombre de rôles, d'applications, d'habilitations et de liens, problèmes
+    et remarques, matrice telle qu'elle sera importée. Destination : la page affichée si elle est vide,
+    sinon une **nouvelle page** (par défaut) ou le **remplacement** de la page affichée, après une
+    seconde confirmation. Le modèle existant n'est jamais écrasé sans confirmation.
 
 ### Enregistrement
 - Liste des pages : `igaTools.em.models.v1` ; contenu d'une page :
