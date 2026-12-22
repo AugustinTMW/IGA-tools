@@ -679,6 +679,20 @@ dialog.dialog--xl { width: min(880px, calc(100vw - 32px)); }
 .emx-table--roles th.emx-c5 { background: #1D4ED8; } .emx-table--roles th.emx-ent.emx-c5 { background: #E4ECFC; color: #1D4ED8; }
 .emx-table--roles th.emx-c6 { background: #68647C; } .emx-table--roles th.emx-ent.emx-c6 { background: #F1F0F5; color: #68647C; }
 .emx-table--roles .emx-first { border-left: 2px solid var(--line-2); }
+.imp-diff { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--ink-2, var(--ink)); }
+.imp-diff li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.imp-diff strong { font-weight: 600; margin-right: 2px; }
+.imp-d { display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.imp-d--new { background: #e8f6ee; color: #15803d; border-color: #bfe5cd; }
+.imp-d--chg { background: var(--primary-50); color: var(--primary-700); border-color: var(--primary-200); }
+.imp-d--del { background: #fdecec; color: #b42318; border-color: #f5c2c0; }
+.imp-assoc { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #f3d9a4; background: #fff8eb; border-radius: 10px; display: grid; gap: 8px; }
+.imp-assoc-title { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; font-weight: 600; color: #8a5300; }
+.imp-assoc-title .ico { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.imp-assoc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; }
+.imp-assoc-row label { font-size: 13px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.imp-assoc-row small { display: block; font-weight: 400; color: var(--muted); }
+@media (max-width: 640px) { .imp-assoc-row { grid-template-columns: 1fr; } }
 .emx-help { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
 .emx-target { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
 .emx-target legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; }
@@ -3303,7 +3317,7 @@ function pptDiagramXml(model, area, firstId) {
   const X = v => Math.round(ox + v * k), Y = v => Math.round(oy + v * k), E = v => Math.max(0, Math.round(v * k));
   const pt = px => Math.round(px * k / 12700 * 100);   // hundredths of a point
   let id = firstId;
-  const shapes = {};   // PowerPoint shape id -> [kind, element id] (re-import metadata)
+  const shapes = {};   // PowerPoint shape id -> [kind, element id, creation id] (re-import metadata)
   const color = c => '<a:srgbClr val="' + c.hex + '"' + (c.alpha < 1 ? '><a:alpha val="' + Math.round(c.alpha * 100000) + '"/></a:srgbClr>' : '/>');
   const fillXml = f => !f ? '<a:noFill/>'
     : f.type === 'grad'
@@ -3330,9 +3344,14 @@ function pptDiagramXml(model, area, firstId) {
     }).join('');
     return '<p:txBody><a:bodyPr wrap="' + (wrap || 'square') + '" lIns="' + E(t.lIns) + '" tIns="' + E(anchor === 'ctr' ? 0 : t.tIns) + '" rIns="' + E(t.rIns) + '" bIns="0" anchor="' + (anchor || 't') + '" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>' + paras + '</p:txBody>';
   };
+  /* Every shape gets a creation id (a16:creationId): PowerPoint keeps it when the file is saved and gives a
+     new one to a copied shape. With the shape id it identifies the exported shapes at import (shape ids alone
+     are not enough: PowerPoint gives the id of a deleted shape to the next new one). */
+  const cNvPr = (sid, name, descr, cid) => '<p:cNvPr id="' + sid + '" name="' + xmlEsc(name) + '"' + (descr ? ' descr="' + xmlEsc(descr) + '"' : '') +
+    (cid ? '><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="' + cid + '"/></a:ext></a:extLst></p:cNvPr>' : '/>');
+  const tag = (sid, kind, el) => { const cid = pptGuid(); shapes[sid] = [kind, el, cid]; return cid; };
   const spXml = (sid, name, descr, b, geom, fill, line, text, cid) =>
-    '<p:sp><p:nvSpPr><p:cNvPr id="' + sid + '" name="' + xmlEsc(name) + '"' + (descr ? ' descr="' + xmlEsc(descr) + '"' : '') +
-    (cid ? '><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="' + cid + '"/></a:ext></a:extLst></p:cNvPr>' : '/>') +
+    '<p:sp><p:nvSpPr>' + cNvPr(sid, name, descr, cid) +
     '<p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
     '<p:spPr><a:xfrm><a:off x="' + X(b.x) + '" y="' + Y(b.y) + '"/><a:ext cx="' + E(b.w) + '" cy="' + E(b.h) + '"/></a:xfrm>' + geom + fillXml(fill) + lnXml(line) + '</p:spPr>' + text + '</p:sp>';
   const short = s => (s || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -3343,20 +3362,20 @@ function pptDiagramXml(model, area, firstId) {
   const nodesXml = model.nodes.map(n => {
     const b = n.box, name = (n.type === 'action' ? 'Action' : n.type === 'start' ? (FLOW === 'ar' ? 'Trigger' : 'Start') : n.type === 'end' ? 'END' : 'Connector ' + n.type.toUpperCase()) +
       (n.text ? ' – ' + short(n.text.paras[0].runs.map(r => r.text).join(' ')) : '');
-    shapes[id] = ['node', n.id];
+    const cid = tag(id, 'node', n.id);
     // Comment of the step: a native PowerPoint comment anchored to this shape (see 12f).
-    const text = nodeComment(model.state && model.state.nodes[n.id]), cid = text ? pptGuid() : null;
+    const text = nodeComment(model.state && model.state.nodes[n.id]);
     if (text) comments.push({ sid: id, cid, text, node: n.id });
     const card = spXml(shapeOf[n.id] = id++, name, n.descr, b, roundGeom(n.radius, b.w, b.h), n.fill, n.line, txXml(n.text), cid);
     if (!n.accent) return card;
     // Coloured top band (transition of the incoming arrow): a separate shape drawn over the card.
     // Not grouped: PowerPoint drops a group whose shape an arrow is glued to.
-    shapes[id] = ['band', n.id];
+    const bandCid = tag(id, 'band', n.id);
     const band = { x: b.x, y: b.y, w: b.w, h: n.accent.h };
     // Plain rectangle with an empty text body: PowerPoint (Microsoft 365) repairs a file whose band is a
     // "round2SameRect" and then drops every shape after it. The band is too thin for rounded corners to show.
     return card + spXml(id++, 'Top band', '', band, '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>', { type: 'solid', c: n.accent.c }, null,
-      '<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody>');
+      '<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody>', bandCid);
   });
   // Arrows: elbow connectors glued to the sides of the steps (behind the steps, as in the app).
   const SITE = { top: 0, left: 1, bottom: 2, right: 3 };
@@ -3366,9 +3385,9 @@ function pptDiagramXml(model, area, firstId) {
     const line = { w: l.w, c: l.c, dash: l.dash };
     const ends = '<a:tailEnd type="triangle" w="med" len="med"/>';
     const name = 'Arrow' + (l.descr ? ' – ' + short(l.descr) : '');
-    shapes[id] = ['edge', l.id];
+    const cid = tag(id, 'edge', l.id);
     if (g) {
-      xml.push('<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="' + (id++) + '" name="' + xmlEsc(name) + '"' + (l.descr ? ' descr="' + xmlEsc(l.descr) + '"' : '') + '/><p:cNvCxnSpPr>' +
+      xml.push('<p:cxnSp><p:nvCxnSpPr>' + cNvPr(id++, name, l.descr, cid) + '<p:cNvCxnSpPr>' +
         (shapeOf[l.from] ? '<a:stCxn id="' + shapeOf[l.from] + '" idx="' + SITE[l.out] + '"/>' : '') + (shapeOf[l.to] ? '<a:endCxn id="' + shapeOf[l.to] + '" idx="' + SITE[l.in] + '"/>' : '') +
         '</p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm' + (g.rot ? ' rot="' + g.rot + '"' : '') + (g.flipH ? ' flipH="1"' : '') + (g.flipV ? ' flipV="1"' : '') + '>' +
         '<a:off x="' + g.off[0] + '" y="' + g.off[1] + '"/><a:ext cx="' + g.ext[0] + '" cy="' + g.ext[1] + '"/></a:xfrm>' +
@@ -3378,7 +3397,7 @@ function pptDiagramXml(model, area, firstId) {
       // Route PowerPoint has no connector for: an editable free-form arrow.
       const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mx = Math.min(...xs), my = Math.min(...ys);
       const w = Math.max(1, Math.max(...xs) - mx), h = Math.max(1, Math.max(...ys) - my);
-      xml.push('<p:sp><p:nvSpPr><p:cNvPr id="' + (id++) + '" name="' + xmlEsc(name) + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' +
+      xml.push('<p:sp><p:nvSpPr>' + cNvPr(id++, name, '', cid) + '<p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' +
         '<a:xfrm><a:off x="' + mx + '" y="' + my + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm>' +
         '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="' + w + '" h="' + h + '" fill="none">' +
         P.map((p, i) => (i ? '<a:lnTo>' : '<a:moveTo>') + '<a:pt x="' + (p[0] - mx) + '" y="' + (p[1] - my) + '"/>' + (i ? '</a:lnTo>' : '</a:moveTo>')).join('') +
@@ -3388,9 +3407,9 @@ function pptDiagramXml(model, area, firstId) {
   xml.push(...nodesXml);
   // Arrow labels (transition, condition), above the arrows.
   model.labels.forEach(lb => {
-    shapes[id] = ['label', lb.edge];
+    const cid = tag(id, 'label', lb.edge);
     xml.push(spXml(id++, 'Label – ' + short(lb.text.paras.map(q => q.runs.map(r => r.text).join('')).join(' ')), lb.descr, lb.box,
-      roundGeom(lb.radius, lb.box.w, lb.box.h), lb.fill, lb.line, txXml(Object.assign({}, lb.text, { lIns: 0, rIns: 0 }), 'none', 'ctr')));
+      roundGeom(lb.radius, lb.box.w, lb.box.h), lb.fill, lb.line, txXml(Object.assign({}, lb.text, { lIns: 0, rIns: 0 }), 'none', 'ctr'), cid));
   });
   return { xml: xml.join(''), nextId: id, shapes, comments, map: { k, ox, oy, dx: model.dx || 0, dy: model.dy || 0 } };
 }
@@ -3693,14 +3712,82 @@ function pptGuessTool(slide) {
 }
 /** Value of a "Label <tab> value" row of a card, or undefined. */
 function pptRow(paras, names) {
-  for (const p of paras.slice(1)) {
+  for (const p of paras) {
     const m = p.match(/^\s*([A-Za-z][A-Za-z ]*?)\s*(?:\t|:\s*)\s*(.*)$/);
     if (m && names.includes(m[1].trim().toLowerCase())) return m[2].trim();
   }
   return undefined;
 }
 const pptNotSet = v => v === undefined ? undefined : (/^not set$/i.test(v) ? '' : v);
+/** Name of an action: its first paragraph, or the value of an "Action name: …" row (shape typed in PowerPoint). */
+function pptActionName(paras) {
+  for (const p of paras) {
+    const m = String(p || '').match(/^\s*(?:action name|action|name|step|nom de l'action|nom)\s*(?:\t|:)\s*(.*)$/i);
+    if (m) return m[1].trim();
+  }
+  const first = String(paras[0] || '').trim();
+  // A shape that starts with its Doer / Application rows has no name.
+  return /^\s*(doer|performed by|by|app|application|solution)\s*(?:\t|:)/i.test(first) ? '' : first;
+}
 
+/**
+ * Which shapes of the slide are the shapes written at export: shape id -> [kind, element id].
+ * The shape id alone is not reliable: PowerPoint gives the id of a deleted shape to the next shape
+ * created or pasted (e.g. after deleting an arrow label, the copy of a card gets its id). So:
+ *  - with a creation id recorded at export (current exports), a shape is the exported one only when its
+ *    creation id matches; PowerPoint keeps it when saving and gives a new one to copies. A shape found by
+ *    its creation id under another id (renumbered) is still recognised;
+ *  - otherwise (older exports, or a shape that lost its creation id), the shape must also look like what
+ *    was exported: an arrow for an arrow, a card with text for a step, a small one-line text for a label,
+ *    an empty shape for a top band.
+ * When several shapes claim the same element (copies), the best match wins and the others are new.
+ */
+function pptIdentify(slide, meta, tool) {
+  const out = {};
+  const entries = meta && meta.shapes ? meta.shapes : {};
+  const byCid = {};
+  Object.keys(entries).forEach(id => { const e = entries[id]; if (e && e[2]) byCid[e[2]] = id; });
+  const fits = (e, s) => {
+    if (!e) return false;
+    const text = s.paras || [];
+    if (e[0] === 'edge') return !!s.isLine;
+    if (s.isLine) return false;
+    if (e[0] === 'band') return !text.length;
+    if (e[0] === 'label') return text.length === 1 && s.box.h < 600000 && !/\t/.test(text[0]);
+    if (e[0] === 'node') {
+      if (!text.length) return false;
+      const base = meta.state && meta.state.nodes[e[1]];
+      if (!base) return false;
+      const kind = pptStepKind(text, tool).type;
+      // Start / END keep their kind; a card with Doer / App rows is not a fixed block.
+      if (tool === 'jml' && (base.type === 'start' || base.type === 'end')) return kind === base.type;
+      if (tool === 'jml' && (kind === 'start' || kind === 'end')) return false;
+      return true;
+    }
+    return e[0] === 'group';
+  };
+  const claims = [];   // { s, id (entry id), score }
+  slide.shapes.forEach(s => {
+    if (s.kind === 'group') { const e = entries[String(s.id)]; if (e && e[0] === 'group') out[s.id] = e; return; }
+    if (s.ph) return;
+    const own = entries[String(s.id)];
+    if (s.cid && byCid[s.cid] != null) {
+      const id = byCid[s.cid];
+      if (fits(entries[id], s)) claims.push({ s, id, score: id === String(s.id) ? 3 : 2 });
+      return;
+    }
+    // No matching creation id: the shape with this id is the exported one only when none was recorded,
+    // or when PowerPoint dropped it, and when it still looks like it.
+    if (own && (!own[2] || !s.cid) && fits(own, s)) claims.push({ s, id: String(s.id), score: 1 });
+  });
+  const taken = new Set();
+  claims.sort((a, b) => b.score - a.score).forEach(c => {
+    if (taken.has(c.id)) return;
+    taken.add(c.id);
+    out[c.s.id] = entries[c.id];
+  });
+  return out;
+}
 /**
  * Workflow of one slide for `tool` ('jml' | 'ar').
  * Returns { title, tool, source, state, warnings[], changes[], adds: { doers[], apps[] }, boxes } or null (no workflow).
@@ -3709,8 +3796,8 @@ function pptSlideWorkflow(slide, tool) {
   const meta = slide.meta && slide.meta.tool === tool ? slide.meta : null;
   const warnings = [], changes = [];
   const warn = m => { if (!warnings.includes(m)) warnings.push(m); };
-  const shapeMap = meta && meta.shapes ? meta.shapes : {};
-  const mapped = s => shapeMap[String(s.id)] || null;
+  const known = pptIdentify(slide, meta, tool);
+  const mapped = s => known[s.id] || null;
   const base = meta ? JSON.parse(JSON.stringify(meta.state)) : null;
   const short = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
   // Library: built-in + user library + what this import adds (custom doers / applications).
@@ -3763,7 +3850,6 @@ function pptSlideWorkflow(slide, tool) {
     if (!glued.has(s.id) && !s.hasFill && !s.hasLine) { t.ignored = true; warn('Text “' + short(s.paras.join(' ')) + '” ignored: it is not a step of the workflow.'); return; }
     steps.push({ s, id: null });
   });
-  texts.forEach(t => { if (t.empty && glued.has(t.s.id)) warn('A shape without text (“' + short(t.s.name) + '”) is connected to an arrow: it is not a recognised step and was ignored.'); });
   if (!steps.length && !lines.length && !meta) return null;
   // Slides exported by IGA Tools: the scale of the export. Other slides: shapes and cards differ in
   // proportions, so each step is centred on its shape with a horizontal and a vertical scale
@@ -3830,7 +3916,7 @@ function pptSlideWorkflow(slide, tool) {
     idOf[s.id] = n.id;
   });
   if (moved) changes.push(moved + ' step' + (moved > 1 ? 's' : '') + ' moved in PowerPoint.');
-  pptApplyComments(slide, state, idOf, shapeMap, base, changes, warn, tool, short);
+  pptApplyComments(slide, state, idOf, known, base, changes, warn, tool, short);
   // Slides not exported by IGA Tools: steps that would overlap (cards are taller than most shapes)
   // are moved down, with what is below them, keeping the order of the slide.
   if (!map) {
@@ -3849,6 +3935,21 @@ function pptSlideWorkflow(slide, tool) {
   slide.shapes.forEach(s => {
     const m = mapped(s);
     if (m && (m[0] === 'group' || m[0] === 'band') && state.nodes[m[1]]) idOf[s.id] = m[1];
+  });
+  // Shapes without text lying on a step (e.g. the top band of a card copied in PowerPoint): part of that
+  // step, so an arrow glued to them is glued to the step.
+  texts.forEach(t => {
+    if (!t.empty || idOf[t.s.id]) return;
+    const b = t.s.box, area = Math.max(1, b.w * b.h);
+    let best = null, share = 0;
+    steps.forEach(x => {
+      const id = idOf[x.s.id]; if (!id) return;
+      const c = x.s.box, w = Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x), h = Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y);
+      const part = w > 0 && h > 0 ? (w * h) / area : (w > 0 && b.h < 1 && h >= -1 ? 1 : 0);
+      if (part > share) { share = part; best = id; }
+    });
+    if (best && share >= 0.6) idOf[t.s.id] = best;
+    else if (glued.has(t.s.id)) warn('A shape without text (“' + short(t.s.name) + '”) is connected to an arrow: it is not a recognised step and was ignored.');
   });
   // Steps deleted in PowerPoint.
   if (base) Object.values(base.nodes).forEach(n => {
@@ -3870,16 +3971,21 @@ function pptSlideWorkflow(slide, tool) {
   });
 
   // ----- Arrows -----
+  // Step at an end of an arrow that is not glued to a step: the step whose border is near the point.
+  // Two steps about as near: ambiguous (the arrow is reported, not guessed).
   const nodeAt = P => {
-    let best = null, bd = Infinity;
+    const near = [];
     steps.forEach(x => {
-      const id = idOf[x.s.id]; if (!id) return;
+      const id = idOf[x.s.id]; if (!id || near.some(o => o.id === id)) return;
       const b = x.s.box, tol = Math.max(0.15 * Math.min(b.w, b.h), 8 * k);
       const ddx = Math.max(b.x - P[0], 0, P[0] - (b.x + b.w)), ddy = Math.max(b.y - P[1], 0, P[1] - (b.y + b.h));
       const d = Math.hypot(ddx, ddy);
-      if (d <= tol && d < bd) { bd = d; best = id; }
+      if (d <= tol) near.push({ id, d });
     });
-    return best;
+    near.sort((a, b) => a.d - b.d);
+    if (!near.length) return null;
+    if (near.length > 1 && near[1].d - near[0].d < Math.max(4 * k, 0.3 * near[1].d)) return { ambiguous: near.slice(0, 2).map(o => o.id) };
+    return near[0].id;
   };
   const baseEdges = {};
   if (base) base.edges.forEach(e => { baseEdges[e.id] = e; });
@@ -3895,10 +4001,17 @@ function pptSlideWorkflow(slide, tool) {
   });
   const candidates = lines.map(({ s, m }) => {
     const ends = [s.st && idOf[s.st.id] ? idOf[s.st.id] : null, s.en && idOf[s.en.id] ? idOf[s.en.id] : null];
-    if (!ends[0]) ends[0] = nodeAt(s.a);
-    if (!ends[1]) ends[1] = nodeAt(s.b);
+    // Ends not glued to a step: found from their position.
+    let loose = false, ambiguous = null;
+    [0, 1].forEach(i => {
+      if (ends[i]) return;
+      const r = nodeAt(i ? s.b : s.a);
+      if (r && r.ambiguous) { ambiguous = r.ambiguous; return; }
+      if (r) { ends[i] = r; loose = true; }
+    });
     let [from, to] = ends;
     const what = m && baseEdges[m] ? 'Arrow ' + nodeTitle(base.nodes[baseEdges[m].from], tool) + ' → ' + nodeTitle(base.nodes[baseEdges[m].to], tool) : 'An arrow';
+    if (ambiguous) { warn(what + ' ends between ' + nodeTitle(state.nodes[ambiguous[0]], tool) + ' and ' + nodeTitle(state.nodes[ambiguous[1]], tool) + ': it is not clear which step it is connected to, it was not imported. Attach it to a step in PowerPoint, or draw it in the editor.'); return null; }
     if (s.head && s.tail) { warn(what + ' has an arrowhead at both ends: its direction is ambiguous, it was not imported.'); return null; }
     if (s.head && !s.tail) [from, to] = [to, from];
     if (!from || !to) {
@@ -3907,7 +4020,7 @@ function pptSlideWorkflow(slide, tool) {
         : what + ' is not attached to two steps: it was not imported.');
       return null;
     }
-    return { s, m, from, to };
+    return { s, m, from, to, loose };
   }).filter(Boolean);
   // Arrows from the export first (in their order), then the new ones.
   const order = e => e.m && baseEdges[e.m] ? base.edges.indexOf(baseEdges[e.m]) : 1e6 + e.s.id;
@@ -3942,6 +4055,7 @@ function pptSlideWorkflow(slide, tool) {
         if (tool === 'ar' && JSON.stringify(e.cond || null) !== JSON.stringify(be.cond || null)) changes.push('Arrow ' + arrow + ': ' + (arCondLabel(e.cond) || 'no condition') + '.');
         if (be.from !== c.from || be.to !== c.to) changes.push('Arrow reconnected in PowerPoint: ' + nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool) + '.');
       } else if (meta) changes.push('Arrow added in PowerPoint: ' + nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool) + '.');
+      if (c.loose) warn('Arrow ' + nodeTitle(state.nodes[c.from], tool) + ' → ' + nodeTitle(state.nodes[c.to], tool) + ' is not attached to the steps in PowerPoint: it was connected from the position of its ends. Check it.');
       state.edges.push(e);
     });
   } finally { S = prevS; FLOW = prevFlow; }
@@ -3955,13 +4069,40 @@ function pptSlideWorkflow(slide, tool) {
     if (!same && !changes.length) changes.push('Positions or texts were changed in PowerPoint.');
   }
   return {
-    number: slide.number, title, tool, page: meta ? meta.page : null,
+    number: slide.number, title, tool, page: meta ? meta.page : null, diff: pptDiff(base, state, keptIds),
     source: meta ? (changes.length ? 'modified' : 'export') : 'shapes',
     state, warnings, changes, adds: { doers: adds.doers.filter(d => pptUses(state, 'doer', d.id)), apps: adds.apps.filter(a => pptUses(state, 'app', a.id)) }, boxes,
     counts: { steps: Object.values(state.nodes).filter(n => n.type === 'action' || isConnector(n)).length, arrows: state.edges.length }
   };
 }
 const pptUses = (st, field, id) => Object.values(st.nodes).some(n => n[field] === id);
+/** Summary of what the import changes: steps and arrows added, changed, deleted; branchings and merges. */
+function pptDiff(base, st, keptIds) {
+  const isStep = n => n && n.type !== 'start' && n.type !== 'end';
+  const props = n => JSON.stringify(['type', 'name', 'doer', 'app', 'description', 'by', 'solution', 'label', 'comment'].map(f => n[f] == null ? '' : n[f]));
+  const steps = Object.values(st.nodes).filter(isStep);
+  const d = { steps: steps.length, arrows: st.edges.length, newSteps: 0, changedSteps: 0, deletedSteps: 0, newArrows: 0, changedArrows: 0, deletedArrows: 0, branchings: 0, merges: 0 };
+  Object.values(st.nodes).forEach(n => {
+    const outs = st.edges.filter(e => e.from === n.id).length, ins = st.edges.filter(e => e.to === n.id).length;
+    if (outs > 1) d.branchings++;
+    if (ins > 1) d.merges++;
+  });
+  if (!base) return d;
+  steps.forEach(n => {
+    const b = base.nodes[n.id];
+    if (!b) d.newSteps++;
+    else if (props(b) !== props(n) || Math.abs(b.x - n.x) > 2 || Math.abs(b.y - n.y) > 2) d.changedSteps++;
+  });
+  d.deletedSteps = Object.values(base.nodes).filter(n => isStep(n) && !st.nodes[n.id]).length;
+  const be = {}; base.edges.forEach(e => { be[e.id] = e; });
+  st.edges.forEach(e => {
+    const b = be[e.id];
+    if (!b) d.newArrows++;
+    else if (b.from !== e.from || b.to !== e.to || JSON.stringify(b.type || b.cond || null) !== JSON.stringify(e.type || e.cond || null)) d.changedArrows++;
+  });
+  d.deletedArrows = base.edges.filter(e => !keptIds.has(e.id)).length;
+  return d;
+}
 function pptComparable(st) {
   const nodes = Object.values(st.nodes).map(n => Object.assign({}, n)).sort((a, b) => a.id < b.id ? -1 : 1);
   return { nodes, edges: st.edges.map(e => Object.assign({}, e)).sort((a, b) => a.id < b.id ? -1 : 1), solutions: st.solutions || null };
@@ -4036,7 +4177,7 @@ function pptApplyText(n, paras, tool, ctx) {
       }
       return;
     }
-    const name = (paras[0] || '').trim();
+    const name = pptActionName(paras);
     if (!base || name !== label) n.name = /^untitled action$/i.test(name) ? '' : name.slice(0, AR_TEXT_MAX);
     if (base && (n.name || '') !== (base.name || '')) changes.push('“' + short(label) + '” renamed “' + short(n.name || 'Untitled action') + '”.');
     const by = pptNotSet(pptRow(paras, ['performed by', 'by', 'doer'])), sol = pptNotSet(pptRow(paras, ['solution', 'app', 'application']));
@@ -4056,7 +4197,7 @@ function pptApplyText(n, paras, tool, ctx) {
     return;
   }
   // Action: name, then the Doer and App rows.
-  const name = (paras[0] || '').trim();
+  const name = pptActionName(paras);
   if (!base || name !== label) n.name = /^untitled action$/i.test(name) ? '' : name.slice(0, 120);
   if (base && (n.name || '') !== (base.name || '')) changes.push('“' + short(label) + '” renamed “' + short(n.name || 'Untitled action') + '”.');
   if (n.doer && ctx.doerRemap[n.doer]) n.doer = ctx.doerRemap[n.doer];
@@ -4071,9 +4212,9 @@ function pptApplyText(n, paras, tool, ctx) {
         const d = ctx.doers().find(x => sameName(x.label, doerTxt));
         if (d) n.doer = d.id;
         else {
-          const nd = { id: uid('doer-'), label: doerTxt.slice(0, 40), icon: 'user', custom: true };
+          // Not in the library: nothing is guessed, the preview asks what to associate it with (12e).
+          const nd = { id: uid('doer-'), label: doerTxt.slice(0, 40), icon: 'user', custom: true, fromText: true };
           ctx.adds.doers.push(nd); n.doer = nd.id;
-          changes.push('New doer “' + short(doerTxt) + '” (added to the library).');
         }
       }
     }
@@ -4103,9 +4244,8 @@ function pptApplyText(n, paras, tool, ctx) {
           }
           else if (fits.length > 1) warn('Application “' + short(appTxt) + '” of ' + nodeTitle(n, 'jml') + ' fits several applications: the previous one was kept. Choose it in the editor.');
           else {
-            const na = { id: uid('app-'), label: appTxt.slice(0, 40), category: 'other', categoryLabel: '', icon: 'package', custom: true };
+            const na = { id: uid('app-'), label: appTxt.slice(0, 40), category: 'other', categoryLabel: '', icon: 'package', custom: true, fromText: true };
             ctx.adds.apps.push(na); n.app = na.id;
-            changes.push('New application “' + short(appTxt) + '” (added to the library).');
           }
         }
       }
@@ -4230,9 +4370,46 @@ function pptItemHTML(it, i, tool, target) {
       '<div class="field imp-target"><label for="imp-target-' + i + '">Import into</label>' +
         '<select class="select" id="imp-target-' + i + '" data-imp-target="' + i + '">' + (tool === 'ar' && !target ? '<option value="" selected>Choose a page</option>' : '') + opts + '</select>' +
         '<p class="help" data-imp-help="' + i + '"></p></div>' +
+      pptDiffHTML(it) +
+      pptAssocHTML(it, i) +
       list('warn', 'alert', it.warnings.length + ' element' + (it.warnings.length > 1 ? 's' : '') + ' not imported or to check', it.warnings, true) +
       list('info', 'info', it.changes.length + ' change' + (it.changes.length > 1 ? 's' : '') + ' made in PowerPoint', it.changes, false) +
     '</div></li>';
+}
+/** Counts of the preview: steps and arrows detected, new / changed / deleted, branchings. */
+function pptDiffHTML(it) {
+  const d = it.diff; if (!d) return '';
+  const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const part = (n, w, cls) => n ? '<span class="imp-d imp-d--' + cls + '">' + n + ' ' + w + '</span>' : '';
+  const stepWord = it.tool === 'ar' ? 'action' : 'step';
+  const row = (label, a, b, c) => '<li><strong>' + label + '</strong>' + [a, b, c].filter(Boolean).join('') + '</li>';
+  return '<ul class="imp-diff">' +
+    row(pl(d.steps, stepWord), part(d.newSteps, 'new', 'new'), part(d.changedSteps, 'changed', 'chg'), part(d.deletedSteps, 'deleted', 'del')) +
+    row(pl(d.arrows, 'arrow'), part(d.newArrows, 'new', 'new'), part(d.changedArrows, 'changed', 'chg'), part(d.deletedArrows, 'deleted', 'del')) +
+    (d.branchings || d.merges ? row(pl(d.branchings, 'branching'), d.merges ? '<span class="imp-d">' + pl(d.merges, 'merge') + '</span>' : '', '', '') : '') +
+    '</ul>';
+}
+/** Doers and applications written in PowerPoint that are not in the library: what to associate them with. */
+function pptAssocHTML(it, i) {
+  const unknown = it.adds.doers.filter(d => d.fromText).map(d => ({ kind: 'doer', a: d })).concat(it.adds.apps.filter(a => a.fromText).map(a => ({ kind: 'app', a })));
+  if (!unknown.length) return '';
+  // Possible match (e.g. "AD" for "Active Directory"): proposed first, never chosen for the user.
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim();
+  const initials = t => norm(t).split(/\s+/).filter(Boolean).map(w => w[0]).join('');
+  const like = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x.replace(/ /g, '') === initials(y) || y.replace(/ /g, '') === initials(x) || (Math.min(x.length, y.length) >= 3 && (x.includes(y) || y.includes(x)))); };
+  const opts = (kind, a) => {
+    const all = kind === 'doer' ? allDoers() : allApps();
+    const sug = all.filter(x => like(a.label, x.label)), rest = all.filter(x => !sug.includes(x));
+    return '<option value="new">Add “' + esc(a.label) + '” to the library</option>' +
+      sug.map(x => '<option value="' + esc(x.id) + '">Use “' + esc(x.label) + '” (suggested)</option>').join('') +
+      rest.map(x => '<option value="' + esc(x.id) + '">Use “' + esc(x.label) + '”</option>').join('');
+  };
+  return '<div class="imp-assoc"><p class="imp-assoc-title">' + icon('alert') + '<span>' + (unknown.length === 1 ? 'Not found in the library' : unknown.length + ' names not found in the library') + ': choose what to associate ' + (unknown.length === 1 ? 'it' : 'them') + ' with.</span></p>' +
+    unknown.map((u, j) => {
+      const id = 'imp-assoc-' + i + '-' + j, used = Object.values(it.state.nodes).filter(n => n[u.kind] === u.a.id).map(n => nodeTitle(n, it.tool));
+      return '<div class="imp-assoc-row"><label for="' + id + '">' + (u.kind === 'doer' ? 'Doer' : 'Application') + ' “' + esc(u.a.label) + '”<small>' + esc(used.join(', ')) + '</small></label>' +
+        '<select class="select" id="' + id + '" data-imp-assoc="' + i + '" data-kind="' + u.kind + '" data-id="' + esc(u.a.id) + '">' + opts(u.kind, u.a) + '</select></div>';
+    }).join('') + '</div>';
 }
 async function pptImportPreview(items, tool, fileName) {
   const taken = new Set();
@@ -4259,7 +4436,7 @@ async function pptImportPreview(items, tool, fileName) {
       '<ul class="imp-items">' + items.map((it, i) => pptItemHTML(it, i, tool, targets[i])).join('') + '</ul>' + errorSlot('imp'),
     actions: [
       { label: 'Cancel', value: false },
-      { label: 'Import', value: true, variant: 'primary', submit: true, icon: 'upload', disabled: !usable, onClick: root => {
+      { label: 'Confirm import', value: true, variant: 'primary', submit: true, icon: 'upload', disabled: !usable, onClick: root => {
         const sel = [];
         let err = '';
         $$('[data-imp-check]', root).forEach(cb => {
@@ -4272,6 +4449,9 @@ async function pptImportPreview(items, tool, fileName) {
         if (!sel.length) err = 'Select at least one workflow to import.';
         setError(root, 'imp', err);
         if (err) return false;
+        // Associations chosen for the doers / applications not found in the library.
+        items.forEach(it => { it.assoc = {}; });
+        $$('[data-imp-assoc]', root).forEach(x => { if (x.value !== 'new') items[+x.dataset.impAssoc].assoc[x.dataset.id] = { kind: x.dataset.kind, to: x.value }; });
         chosen = sel;
       } }
     ],
@@ -4299,10 +4479,24 @@ async function pptImportPreview(items, tool, fileName) {
 }
 /** Saves the chosen workflows and opens the first one. */
 function pptImportApply(chosen, tool) {
-  // Doers and applications the workflows need (shared library).
+  // Doers and applications the workflows need (shared library). A name associated in the preview with an
+  // existing doer / application is replaced by it and not added.
   chosen.forEach(({ it }) => {
-    it.adds.doers.forEach(d => { if (!doerById(d.id)) LIB.doers.push(d); });
-    it.adds.apps.forEach(a => { if (!appById(a.id)) LIB.apps.push(a); });
+    const assoc = it.assoc || {};
+    Object.keys(assoc).forEach(id => Object.values(it.state.nodes).forEach(n => { if (n[assoc[id].kind] === id) n[assoc[id].kind] = assoc[id].to; }));
+    const clean = x => { const c = Object.assign({}, x); delete c.fromText; return c; };
+    const swap = (field, from, to) => Object.values(it.state.nodes).forEach(n => { if (n[field] === from) n[field] = to; });
+    it.adds.doers.forEach(d => {
+      if (assoc[d.id] || doerById(d.id)) return;
+      // Same name added by another slide of the file: one doer.
+      const same = d.fromText && LIB.doers.find(x => sameName(x.label, d.label));
+      if (same) swap('doer', d.id, same.id); else LIB.doers.push(clean(d));
+    });
+    it.adds.apps.forEach(a => {
+      if (assoc[a.id] || appById(a.id)) return;
+      const same = a.fromText && LIB.apps.find(x => x.custom && sameName(x.label, a.label));
+      if (same) swap('app', a.id, same.id); else LIB.apps.push(clean(a));
+    });
   });
   saveLibrary();
   clearTimeout(viewSaveTimer);
