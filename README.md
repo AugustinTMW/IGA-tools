@@ -90,9 +90,19 @@ conversion en image) et reconstruit des workflows **natifs et entièrement modif
   (`ppt/tags/tagN.xml`, tag `IGA_TOOLS_WORKFLOW`, référencée par `p:custDataLst` de la slide). Elle
   contient l'outil, la page / le processus d'origine, l'état complet du workflow (ids, types, noms,
   doers, solutions / applications, connexions, conditions), les doers / applications personnalisés
-  utilisés et la **correspondance forme PowerPoint → élément** (id de forme → nœud, flèche ou
-  libellé) avec la position de chaque bloc. Ce mécanisme est standard : PowerPoint conserve les tags
-  à l'enregistrement.
+  utilisés et la **correspondance forme PowerPoint → élément** (id de forme → type, nœud / flèche /
+  libellé, *creation id*) avec la position de chaque bloc. Ce mécanisme est standard : PowerPoint
+  conserve les tags à l'enregistrement.
+- **Identité des formes** : chaque forme exportée (carte, bandeau, flèche, libellé) porte un
+  `a16:creationId` unique. PowerPoint le garde à l'enregistrement et en donne un nouveau à une forme
+  copiée-collée. L'id de forme seul ne suffit pas : PowerPoint redonne l'id d'une forme supprimée à la
+  forme suivante créée ou collée (ex. après suppression d'une flèche et de son libellé, la copie d'une
+  carte reprenait l'id du libellé et était prise pour lui : l'action et ses flèches étaient perdues).
+  Une forme n'est donc rattachée à un élément exporté que si son *creation id* correspond ; pour les
+  fichiers exportés avant cette version, l'id doit aussi correspondre au **type** de forme (flèche,
+  carte avec texte, libellé, bandeau). Deux formes qui revendiquent le même élément (copie) : la
+  meilleure correspondance le garde, l'autre devient un **nouvel élément** avec son propre id, même
+  avec un nom identique (deux « etape 3 » restent deux actions).
 - **Les modifications faites dans PowerPoint priment sur les métadonnées** : positions déplacées,
   textes modifiés (nom, doer, application / solution, description, libellé de condition), flèches
   reconnectées, ajoutées, supprimées ou recolorées, blocs dupliqués ou supprimés. Les métadonnées
@@ -102,17 +112,29 @@ conversion en image) et reconstruit des workflows **natifs et entièrement modif
   *Application*, AND / OR / WHILE / TRIGGER), des connecteurs (formes reliées, sens donné par la pointe
   de flèche) et des libellés ou couleurs de flèche (transition Manual / Automatic, condition
   Approved / Rejected / No response / personnalisée).
+- **Nouvelles formes** : une forme avec texte devient une action (nom = première ligne ou ligne
+  `Action Name : …`, lignes `Doer : …` et `Application : …`), à sa position PowerPoint. Les flèches
+  peuvent former des branches et des convergences (plusieurs flèches entrantes / sortantes).
+- **Flèches** : reliées d'abord par les connexions PowerPoint (`a:stCxn` / `a:endCxn`, y compris
+  vers le bandeau d'une carte copiée). Une extrémité non reliée est rattachée à l'étape dont le bord
+  est proche ; la flèche est alors signalée « à vérifier ». Si deux étapes sont aussi proches,
+  elle n'est pas importée et est signalée.
 - **Rien n'est inventé** : une flèche non reliée aux deux bouts, un sens ambigu, une application
   ambiguë, un texte non reconnu ou une connexion interdite par les règles de l'outil ne sont pas
   importés ; ils sont listés comme « éléments non importés ou à vérifier ». Un Start / END / Trigger
-  manquant est rajouté (comme dans un workflow vierge). Un doer ou une application inconnus sont
-  ajoutés à la liste personnalisée.
+  manquant est rajouté (comme dans un workflow vierge). Un doer ou une application absents de la
+  bibliothèque sont **signalés** dans l'aperçu avec une liste : les ajouter à la bibliothèque (choix
+  par défaut) ou les associer à un élément existant (une correspondance probable, ex. « AD » →
+  « Active Directory », est proposée en tête avec *(suggested)*, jamais choisie automatiquement).
+- Une forme ou une flèche supprimée dans PowerPoint n'est **jamais recréée** depuis les métadonnées.
 - **Prévisualisation** avant tout changement : une ligne par slide reconnue (aperçu, origine
   *Exported from IGA Tools* / *Modified in PowerPoint* / *Recognised from the shapes*, nombre
-  d'étapes et de flèches, avertissements et modifications détectées), case à cocher et **cible**
+  d'étapes et de flèches avec le détail nouvelles / modifiées / supprimées, branches et
+  convergences, associations à choisir, avertissements et modifications détectées), case à cocher et **cible**
   (JML : nouveau processus ou remplacement d'un processus, proposé d'après l'id ou le nom
   d'origine ; Access Request : page Access Request / Approval / Escalation). Une slide de l'autre
-  outil est signalée et non importée. Remplacer un workflow non vide demande une **confirmation**.
+  outil est signalée et non importée. **Confirm import** / **Cancel** : rien n'est écrit avant la
+  confirmation, et remplacer un workflow non vide demande une seconde **confirmation**.
 - Code : sections *12d. IMPORT POWERPOINT* (lecture et rapprochement, communs aux deux outils, avec
   les spécificités de chacun) et *12e* (bouton et fenêtre de prévisualisation) de `index.html`.
 
