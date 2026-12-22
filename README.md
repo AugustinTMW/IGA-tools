@@ -450,12 +450,14 @@ avec JSZip, déjà fourni par `vendor/pptxgen.bundle.js` : aucune dépendance aj
 construite à partir des données du modèle, pas d'une capture de l'écran.
 
 - **Export Excel** (page affichée, fichier `<nom de la page> - Entitlement matrix.xlsx`) :
-  - feuille **Matrix** : titre, puis en-tête ligne 4 *Application | Entitlement | un rôle par colonne*.
-    Une ligne par habilitation de chaque application, regroupées par application ; **X** quand le rôle
-    a l'habilitation. Une ligne sans habilitation garde une application qui n'en a pas ; une ligne sans
-    application garde une habilitation reliée à aucune application. Volets figés (en-tête et deux
-    premières colonnes), filtres, largeurs adaptées, couleurs de la plateforme ; les X (y compris ceux
-    ajoutés ensuite) sont mis en forme automatiquement et une liste « X » est proposée dans les cellules ;
+  - feuille **Matrix** : titre, puis **une ligne par rôle** (colonne A *Role*, tous les rôles de la
+    page, même sans habilitation) ; ligne 4 les **applications**, ligne 5 leurs **habilitations** (une
+    colonne par habilitation, regroupées sous leur application : cellule fusionnée et une couleur par
+    application) ; **X** centré quand le rôle a l'habilitation. Une colonne sans habilitation garde une
+    application qui n'en a pas ; le groupe *(No application)* garde les habilitations reliées à aucune
+    application. Volets figés (colonne des rôles et deux lignes d'en-tête), filtres sur la ligne des
+    habilitations, bordures discrètes, largeurs adaptées ; les X (y compris ceux ajoutés ensuite) sont
+    mis en forme automatiquement et une liste « X » est proposée dans les cellules ;
   - feuille **How to use** : mode d'emploi ;
   - feuille masquée **_iga** : le modèle en JSON (identifiants, ordre, habilitations partagées). Elle
     sert seulement à restaurer exactement le modèle si la matrice n'a pas été modifiée, et à garder
@@ -465,14 +467,20 @@ construite à partir des données du modèle, pas d'une capture de l'écran.
   groupe devient un bloc application distinct (même nom). Exemple : SAP *Read* (Role A, Role B) et SAP
   *Admin* (Role B) donnent deux blocs « SAP ». Chaque X est donc restitué exactement, sans droit ajouté.
 - **Import Excel** : lit la première feuille qui contient une matrice (fichier exporté ou externe) :
-  - en-tête cherché dans les 30 premières lignes : une colonne *Application* (ou *Applications*, *App*,
-    *System*, *Applicatif*…), une colonne *Entitlement* (ou *Habilitation*, *Permission*, *Droit*,
-    *Access right*…), les autres colonnes sont des rôles. Sont aussi acceptés : un en-tête sur deux lignes
-    (« Roles » au-dessus des noms de rôles) et une liste *Role | Application | Entitlement* ;
-  - cellules fusionnées (application écrite une fois pour plusieurs lignes) prises en compte ;
+  - disposition actuelle (en-tête cherché dans les 30 premières lignes) : une cellule *Role* (ou
+    *Roles*, *Profil*, *Business role*…) suivie, sur la même ligne, des applications ; la ligne
+    suivante porte les habilitations ; puis un rôle par ligne. Une colonne dont la cellule application
+    est vide appartient à l'application de la colonne de gauche (ex. une habilitation ajoutée à la fin
+    d'un groupe) ; *(No application)* = habilitation reliée à aucune application. Deux applications
+    peuvent avoir des habilitations de même nom (chaque colonne appartient à son application) ;
+  - **anciens fichiers** toujours acceptés : en-tête *Application | Entitlement | un rôle par colonne*
+    (ou *Applications*, *App*, *System*, *Habilitation*, *Permission*, *Droit*…), en-tête sur deux
+    lignes (« Roles » au-dessus des noms de rôles) et liste *Role | Application | Entitlement* ;
+  - cellules fusionnées (application écrite une fois au-dessus de ses habilitations, ou pour plusieurs
+    lignes dans l'ancien format) prises en compte ;
   - seuls les **X** (majuscule ou minuscule) attribuent une habilitation ; une autre valeur est signalée
     et n'attribue rien ; une colonne sans X mais avec du texte (ex. *Description*) est ignorée ;
-  - doublons signalés : lignes répétées et rôles en double fusionnés ; X sur une habilitation sans
+  - doublons signalés : habilitations répétées et rôles en double fusionnés ; X sur une habilitation sans
     application ignorés et signalés ;
   - fichier vide, colonne manquante, structure non reconnue, fichier non `.xlsx` ou `.xls` : message
     explicatif, rien n'est importé ;

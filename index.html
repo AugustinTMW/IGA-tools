@@ -660,6 +660,25 @@ dialog.dialog--xl { width: min(880px, calc(100vw - 32px)); }
 .emx-table td.emx-none { color: var(--muted); font-style: italic; }
 .emx-table td.emx-x { text-align: center; font-weight: 700; color: var(--primary); background: var(--primary-50); }
 .emx-table td.emx-skip { text-align: center; font-weight: 700; color: var(--warning); background: var(--warning-bg); }
+/* Preview in the layout of the exported sheet: roles in rows, entitlements grouped under their application. */
+.emx-table-wrap { flex: none; }
+.emx-table--roles thead th:nth-child(-n+2) { background: var(--primary); }
+.emx-table--roles thead tr:nth-child(2) th { top: 31px; }
+.emx-table--roles thead th.emx-rolehead { left: 0; z-index: 3; background: var(--primary-800); vertical-align: bottom; }
+.emx-table--roles th.emx-app, .emx-table--roles th.emx-ent { text-align: center; }
+.emx-table--roles th.emx-ent { font-weight: 600; max-width: 160px; }
+.emx-table--roles tbody th.emx-role { position: sticky; left: 0; z-index: 1; background: var(--surface, #fff); color: var(--ink); font-weight: 600; text-align: left; }
+.emx-table--roles td { text-align: center; min-width: 44px; }
+.emx-table--roles td.emx-x { text-align: center; }
+.emx-table--roles .emx-none { font-style: italic; opacity: .8; font-weight: 400; }
+.emx-table--roles th.emx-c0 { background: #4F1FC4; } .emx-table--roles th.emx-ent.emx-c0 { background: #EEE8FC; color: #4F1FC4; }
+.emx-table--roles th.emx-c1 { background: #0E7490; } .emx-table--roles th.emx-ent.emx-c1 { background: #E0F2F7; color: #0E7490; }
+.emx-table--roles th.emx-c2 { background: #B45309; } .emx-table--roles th.emx-ent.emx-c2 { background: #FDF0E1; color: #B45309; }
+.emx-table--roles th.emx-c3 { background: #15803D; } .emx-table--roles th.emx-ent.emx-c3 { background: #E3F4E8; color: #15803D; }
+.emx-table--roles th.emx-c4 { background: #BE185D; } .emx-table--roles th.emx-ent.emx-c4 { background: #FBE7F0; color: #BE185D; }
+.emx-table--roles th.emx-c5 { background: #1D4ED8; } .emx-table--roles th.emx-ent.emx-c5 { background: #E4ECFC; color: #1D4ED8; }
+.emx-table--roles th.emx-c6 { background: #68647C; } .emx-table--roles th.emx-ent.emx-c6 { background: #F1F0F5; color: #68647C; }
+.emx-table--roles .emx-first { border-left: 2px solid var(--line-2); }
 .emx-help { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
 .emx-target { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
 .emx-target legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; }
@@ -5396,7 +5415,7 @@ function emShowHelp() {
       '<li><strong>Tidy up</strong><span>Automatically reorders the items of each column to limit crossing arrows. Relationships are kept.</span></li>' +
       '<li><strong>Add pages</strong><span>Click “+” in the banner to create another model. Use the tabs to switch between pages, and the trash icon of a tab to delete it.</span></li>' +
       '<li><strong>Reset or export</strong><span>“Reset Workflow” clears the current page. “Export as PPT” creates one slide per page.</span></li>' +
-      '<li><strong>Work in Excel</strong><span>“Export Excel” saves the current page as a matrix: one row per entitlement of each application, one column per role, an X when the role has the entitlement. Edit it in Excel, then use “Import Excel”: a preview shows what was found before anything is changed. When the entitlements of an application are not granted to the same roles, the application is split into several blocks with the same name.</span></li>' +
+      '<li><strong>Work in Excel</strong><span>“Export Excel” saves the current page as a matrix: one row per role, one column per entitlement grouped under its application, an X when the role has the entitlement. Edit it in Excel, then use “Import Excel”: a preview shows what was found before anything is changed. When the entitlements of an application are not granted to the same roles, the application is split into several blocks with the same name.</span></li>' +
     '</ol>',
     actions: [{ label: 'Got it', variant: 'primary', submit: true }]
   });
@@ -5647,11 +5666,13 @@ async function emExportPpt() {
 /* ---------- 15a-bis. Excel matrix: export and import ----------
    "Export Excel" writes the page displayed as an entitlement matrix built
    from the model data (not from a picture of the screen):
-     - sheet "Matrix": one row per entitlement of each application
-       (Application, Entitlement), one column per role, "X" when the role
-       has the entitlement. A row with an empty Entitlement keeps an
-       application that has no entitlement; a row with an empty Application
-       keeps an entitlement linked to no application.
+     - sheet "Matrix": one row per role (column A, every role of the page,
+       even without access); row 4 the applications (one merged, coloured
+       cell above the columns of their entitlements), row 5 the entitlements
+       (one column each); "X" when the role has the entitlement. A column
+       with an empty entitlement keeps an application that has no
+       entitlement; "(No application)" keeps the entitlements linked to no
+       application.
      - sheet "How to use": short guide.
      - hidden sheet "_iga": the model as JSON (identifiers, order, shared
        entitlements). It is only used to restore the model exactly when the
@@ -5663,16 +5684,18 @@ async function emExportPpt() {
    by the roles that have them and each group becomes its own application
    block (same name): SAP "Read" (Role A, Role B) and SAP "Admin" (Role B)
    give two SAP blocks, so every X is kept exactly and no access is added.
-   "Import Excel" reads a .xlsx (exported by the tool or not), shows a
+   "Import Excel" reads this layout and also the previous one (one row per
+   entitlement, Application and Entitlement columns, one column per role)
+   and a list (Role, Application, Entitlement). It reads a .xlsx (exported by the tool or not), shows a
    preview with the problems found, then imports into a new page or the
    current page (replacing it only after confirmation).
    The .xlsx files are written and read with JSZip, already bundled with the
    PowerPoint library (vendor/pptxgen.bundle.js): no other dependency. */
 const EMX = {
-  format: 'iga-tools.em-matrix', version: 1, metaSheet: '_iga',
-  maxFile: 20 * 1024 * 1024, maxRows: 5000, maxCols: 400, previewRows: 200, maxMessages: 40,
+  format: 'iga-tools.em-matrix', version: 2, metaSheet: '_iga',
+  maxFile: 20 * 1024 * 1024, maxRows: 5000, maxCols: 2000, previewRows: 200, previewCols: 150, maxMessages: 40,
   mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  headRow: 4   // header row of the exported matrix (1-based): title, subtitle, blank, header
+  headRow: 4   // application row of the exported matrix (1-based): title, subtitle, blank, applications, entitlements
 };
 const loadZipLib = () => window.JSZip ? Promise.resolve() : loadExportLibs();
 
@@ -5714,84 +5737,126 @@ function xlCell(col, row, text, style) {
 }
 const xlRow = (n, cells, ht) => '<row r="' + n + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells.join('') + '</row>';
 const XL_NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-/* Styles (cellXfs): 1 title, 2 subtitle, 3 header (application / entitlement), 4 header (role),
-   5/6 application (first row of its group / next rows), 7/8 entitlement, 9/10 role cell,
-   11 guide text, 12 guide heading. Platform colours: #4F1FC4, #30136F, #F3EEFF, #17142B, #68647C, #E5E2EF. */
+/* Colours of the application groups (header, tint): one per application, in turn; grey for entitlements without application. */
+const XL_GROUPS = [['4F1FC4', 'EEE8FC'], ['0E7490', 'E0F2F7'], ['B45309', 'FDF0E1'], ['15803D', 'E3F4E8'], ['BE185D', 'FBE7F0'], ['1D4ED8', 'E4ECFC']];
+const XL_NOAPP = ['68647C', 'F1F0F5'];
+const XL_NOAPP_LABEL = '(No application)';
+/* Styles (cellXfs): 1 title, 2 subtitle, 3 header (application / entitlement, old layout), 4 header (role, old layout),
+   5-10 cells of the old layout, 11 guide text, 12 guide heading, 13 "Role" header, 14 role name,
+   then 4 styles per application colour (XL_GROUPS then XL_NOAPP): application header, entitlement header,
+   X cell of the first column of the group (coloured left border), X cell of the next columns.
+   Platform colours: #4F1FC4, #30136F, #F3EEFF, #17142B, #68647C, #E5E2EF. */
+const XL_GROUP_STYLE = i => 15 + 4 * i;   // + 0 application, + 1 entitlement, + 2 first X column, + 3 next X columns
 function xlStylesXml() {
   const font = (o) => '<font>' + (o.b ? '<b/>' : '') + (o.i ? '<i/>' : '') + '<sz val="' + (o.sz || 11) + '"/><color rgb="FF' + (o.c || '17142B') + '"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>';
-  const fonts = [{}, { b: 1, sz: 16, c: '4F1FC4' }, { i: 1, sz: 10, c: '68647C' }, { b: 1, c: 'FFFFFF' }, { b: 1 }, { c: '8A86A0' }, {}, { b: 1, c: '4F1FC4' }, { b: 1, sz: 13, c: '30136F' }];
+  const pal = XL_GROUPS.concat([XL_NOAPP]);
+  const fonts = [{}, { b: 1, sz: 16, c: '4F1FC4' }, { i: 1, sz: 10, c: '68647C' }, { b: 1, c: 'FFFFFF' }, { b: 1 }, { c: '8A86A0' }, {}, { b: 1, c: '4F1FC4' }, { b: 1, sz: 13, c: '30136F' }]
+    .concat(pal.map(p => ({ b: 1, c: p[0] })));                      // 9 + i: text in the colour of group i
   const fill = c => '<fill><patternFill patternType="solid"><fgColor rgb="FF' + c + '"/><bgColor indexed="64"/></patternFill></fill>';
+  const fills = ['4F1FC4', '30136F'].concat(...pal.map(p => [p[0], p[1]]));   // 4 + 2i: group colour, 5 + 2i: tint
   const side = (n, c, st) => '<' + n + ' style="' + (st || 'thin') + '"><color rgb="FF' + c + '"/></' + n + '>';
-  const border = top => '<border>' + side('left', 'E5E2EF') + side('right', 'E5E2EF') + side('top', top) + side('bottom', 'E5E2EF') + '<diagonal/></border>';
+  const border = (top, left, leftStyle) => '<border>' + side('left', left || 'E5E2EF', leftStyle) + side('right', 'E5E2EF') + side('top', top) + side('bottom', 'E5E2EF') + '<diagonal/></border>';
+  const borders = [border('E5E2EF'), border('9C8AD6')].concat(pal.map(p => border('E5E2EF', p[0], 'medium')));   // 3 + i: coloured left border
   const xf = (f, fi, b, al) => '<xf numFmtId="0" fontId="' + f + '" fillId="' + fi + '" borderId="' + b + '" xfId="0"' + (f ? ' applyFont="1"' : '') + (fi ? ' applyFill="1"' : '') + (b ? ' applyBorder="1"' : '') +
     (al ? ' applyAlignment="1"><alignment ' + al + '/></xf>' : '/>');
   const xfs = [
     xf(0, 0, 0), xf(1, 0, 0, 'vertical="center"'), xf(2, 0, 0), xf(3, 3, 1, 'vertical="center" wrapText="1"'), xf(3, 2, 1, 'horizontal="center" vertical="center" wrapText="1"'),
     xf(4, 0, 2, 'vertical="top" wrapText="1"'), xf(5, 0, 1, 'vertical="top" wrapText="1"'), xf(6, 0, 2, 'vertical="top" wrapText="1"'), xf(6, 0, 1, 'vertical="top" wrapText="1"'),
-    xf(7, 0, 2, 'horizontal="center" vertical="top"'), xf(7, 0, 1, 'horizontal="center" vertical="top"'), xf(6, 0, 0, 'vertical="top" wrapText="1"'), xf(8, 0, 0, 'vertical="center"')
-  ];
+    xf(7, 0, 2, 'horizontal="center" vertical="top"'), xf(7, 0, 1, 'horizontal="center" vertical="top"'), xf(6, 0, 0, 'vertical="top" wrapText="1"'), xf(8, 0, 0, 'vertical="center"'),
+    xf(3, 3, 1, 'horizontal="left" vertical="center"'), xf(4, 0, 1, 'vertical="center" wrapText="1"')
+  ].concat(...pal.map((p, i) => [
+    xf(3, 4 + 2 * i, 3 + i, 'horizontal="center" vertical="center" wrapText="1"'),
+    xf(9 + i, 5 + 2 * i, 3 + i, 'horizontal="center" vertical="center" wrapText="1"'),
+    xf(9 + i, 0, 3 + i, 'horizontal="center" vertical="center"'),
+    xf(9 + i, 0, 1, 'horizontal="center" vertical="center"')
+  ]));
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
     '<fonts count="' + fonts.length + '">' + fonts.map(font).join('') + '</fonts>' +
-    '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('4F1FC4') + fill('30136F') + '</fills>' +
-    '<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>' + border('E5E2EF') + border('9C8AD6') + '</borders>' +
+    '<fills count="' + (fills.length + 2) + '"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fills.map(fill).join('') + '</fills>' +
+    '<borders count="' + (borders.length + 1) + '"><border><left/><right/><top/><bottom/><diagonal/></border>' + borders.join('') + '</borders>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
     '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>' +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
-    '<dxfs count="1"><dxf><font><b/><color rgb="FF4F1FC4"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFF3EEFF"/></patternFill></fill></dxf></dxfs>' +
+    '<dxfs count="1"><dxf><font><b/></font><fill><patternFill patternType="solid"><bgColor rgb="FFF3EEFF"/></patternFill></fill></dxf></dxfs>' +
     '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>';
 }
-/** Sheet "Matrix". */
+/**
+ * Layout of the sheet "Matrix": roles in rows, entitlements in columns grouped under their application.
+ * Columns follow the rows of emMatrixOf (applications in order, each with its entitlements, then the
+ * entitlements without application); an application without entitlement keeps one column with an empty
+ * entitlement. Returns { roles, cols: [{ app, ent, group, first }], groups: [{ app, from, to, colour }], label, lastRow, lastCol }.
+ */
+function emMatrixLayout(g) {
+  const mx = emMatrixOf(g), H = EMX.headRow;
+  const cols = [], groups = [];
+  mx.rows.forEach((r, i) => {
+    const prev = mx.rows[i - 1];
+    if (!prev || prev.app !== r.app) groups.push({ app: r.app, from: i + 1, to: i + 1, colour: r.app ? (groups.filter(x => x.app).length % XL_GROUPS.length) : XL_GROUPS.length });
+    const gr = groups[groups.length - 1]; gr.to = i + 1;
+    cols.push({ app: r.app, ent: r.ent, group: gr, first: gr.from === i + 1, x: r.x });
+  });
+  return { roles: mx.roles, cols, groups, label: mx.label, lastRow: H + 1 + Math.max(1, mx.roles.length), lastCol: Math.max(1, cols.length) };
+}
+/** Sheet "Matrix": title, subtitle, blank row, then row H applications and row H + 1 entitlements; one row per role. */
 function xlMatrixSheetXml(g, title, dateText) {
-  const mx = emMatrixOf(g), H = EMX.headRow, nRoles = mx.roles.length, lastCol = Math.max(1, nRoles + 1);
+  const L = emMatrixLayout(g), H = EMX.headRow, E = H + 1, nRoles = L.roles.length;
   const len = s => String(s || '').length;
-  const appW = clamp(Math.max(len('Application'), ...mx.rows.map(r => len(mx.label(r.app)))) + 4, 18, 40);
-  const entW = clamp(Math.max(len('Entitlement'), ...mx.rows.map(r => len(mx.label(r.ent)))) + 4, 22, 60);
-  const roleW = mx.roles.map(id => clamp(len(mx.label(id)) + 4, 12, 22));
-  const headLines = Math.min(6, Math.max(1, ...mx.roles.map((id, i) => Math.ceil(len(mx.label(id)) / (roleW[i] - 2)))));
+  const lbl = id => L.label(id);
+  const roleW = clamp(Math.max(len('Role'), ...L.roles.map(id => len(lbl(id)))) + 4, 18, 45);
+  const colW = L.cols.map(c => clamp(Math.max(len(lbl(c.ent)), 4) + 4, 11, 24));
+  const lines = (text, w) => Math.ceil(Math.max(1, len(text)) / Math.max(1, w - 2));
+  const appLines = Math.min(4, Math.max(1, ...L.groups.map(gr => lines(gr.app ? lbl(gr.app) : XL_NOAPP_LABEL, colW.slice(gr.from - 1, gr.to).reduce((a, b) => a + b, 0)))));
+  const entLines = Math.min(6, Math.max(1, ...L.cols.map((c, i) => lines(lbl(c.ent), colW[i]))));
+  const st = (c, k) => XL_GROUP_STYLE(c.group.colour) + k;
   const rows = [
     xlRow(1, [xlCell(0, 1, title, 1)], 26),
-    xlRow(2, [xlCell(0, 2, 'Entitlement matrix exported from IGA Tools on ' + dateText + '. X = the entitlement is granted to the role. Edit the matrix, then use “Import Excel” in Entitlement Modeling.', 2)]),
-    xlRow(H, [xlCell(0, H, 'Application', 3), xlCell(1, H, 'Entitlement', 3)].concat(mx.roles.map((id, i) => xlCell(i + 2, H, mx.label(id), 4))), Math.max(30, 15 * headLines + 8))
+    xlRow(2, [xlCell(0, 2, 'Entitlement matrix exported from IGA Tools on ' + dateText + '. One row per role, one column per entitlement grouped under its application. X = the role has the entitlement. Edit the matrix, then use “Import Excel” in Entitlement Modeling.', 2)]),
+    // Application row: the name in the first column of its group (the group is merged), the other cells styled.
+    xlRow(H, [xlCell(0, H, 'Role', 13)].concat(L.cols.map((c, i) => xlCell(i + 1, H, c.first ? (c.app ? lbl(c.app) : XL_NOAPP_LABEL) : '', st(c, 0)))), Math.max(22, 15 * appLines + 7)),
+    xlRow(E, [xlCell(0, E, '', 13)].concat(L.cols.map((c, i) => xlCell(i + 1, E, lbl(c.ent), st(c, 1)))), Math.max(30, 15 * entLines + 8))
   ];
-  mx.rows.forEach((r, i) => {
-    const n = H + 1 + i, f = r.first;
-    rows.push(xlRow(n, [xlCell(0, n, mx.label(r.app), f ? 5 : 6), xlCell(1, n, mx.label(r.ent), f ? 7 : 8)]
-      .concat(r.x.map((x, j) => xlCell(j + 2, n, x ? 'X' : '', f ? 9 : 10)))));
+  L.roles.forEach((id, j) => {
+    const n = E + 1 + j;
+    rows.push(xlRow(n, [xlCell(0, n, lbl(id), 14)].concat(L.cols.map((c, i) => xlCell(i + 1, n, c.x[j] ? 'X' : '', st(c, c.first ? 2 : 3)))), 18));
   });
-  const lastRow = H + Math.max(1, mx.rows.length);
-  // X formatting and the X list also cover new rows and role columns added in Excel.
-  const editRange = 'C' + (H + 1) + ':' + xlCol(Math.max(lastCol, 1) + 30) + (lastRow + 1000);
+  const last = xlCol(L.lastCol);
+  const merges = ['A' + H + ':A' + E].concat(L.groups.filter(gr => gr.to > gr.from).map(gr => xlCol(gr.from) + H + ':' + xlCol(gr.to) + H));
+  // X formatting and the X list also cover new rows and columns added in Excel.
+  const editRange = 'B' + (E + 1) + ':' + xlCol(L.lastCol + 30) + (L.lastRow + 500);
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet ' + XL_NS + '>' +
-    '<dimension ref="A1:' + xlCol(lastCol) + (H + mx.rows.length) + '"/>' +
-    '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane xSplit="2" ySplit="' + H + '" topLeftCell="C' + (H + 1) + '" activePane="bottomRight" state="frozen"/>' +
-      '<selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="C' + (H + 1) + '" sqref="C' + (H + 1) + '"/></sheetView></sheetViews>' +
+    '<dimension ref="A1:' + last + (E + nRoles) + '"/>' +
+    '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane xSplit="1" ySplit="' + E + '" topLeftCell="B' + (E + 1) + '" activePane="bottomRight" state="frozen"/>' +
+      '<selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="B' + (E + 1) + '" sqref="B' + (E + 1) + '"/></sheetView></sheetViews>' +
     '<sheetFormatPr defaultRowHeight="15"/>' +
-    '<cols><col min="1" max="1" width="' + appW + '" customWidth="1"/><col min="2" max="2" width="' + entW + '" customWidth="1"/>' +
-      roleW.map((w, i) => '<col min="' + (i + 3) + '" max="' + (i + 3) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+    '<cols><col min="1" max="1" width="' + roleW + '" customWidth="1"/>' +
+      colW.map((w, i) => '<col min="' + (i + 2) + '" max="' + (i + 2) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
     '<sheetData>' + rows.join('') + '</sheetData>' +
-    '<autoFilter ref="A' + H + ':' + xlCol(lastCol) + lastRow + '"/>' +
+    '<autoFilter ref="A' + E + ':' + last + L.lastRow + '"/>' +
+    '<mergeCells count="' + merges.length + '">' + merges.map(m => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' +
     '<conditionalFormatting sqref="' + editRange + '"><cfRule type="cellIs" dxfId="0" priority="1" operator="equal"><formula>"X"</formula></cfRule></conditionalFormatting>' +
     '<dataValidations count="1"><dataValidation type="list" errorStyle="warning" allowBlank="1" showErrorMessage="1" errorTitle="Entitlement matrix" error="Type X to grant the entitlement to the role, or leave the cell empty." sqref="' + editRange + '"><formula1>"X"</formula1></dataValidation></dataValidations>' +
     '<pageMargins left="0.5" right="0.5" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
+    '<pageSetup orientation="landscape"/>' +
     '</worksheet>';
 }
 /** Sheet "How to use". */
 function xlGuideSheetXml() {
   const lines = [
     ['How to use this entitlement matrix', 12],
-    ['Each row is an entitlement of an application. Each column after “Entitlement” is a role. An X means that the role has the entitlement.', 11],
+    ['Each row is a role. Row ' + EMX.headRow + ' shows the applications and row ' + (EMX.headRow + 1) + ' their entitlements: one column per entitlement, grouped under its application. An X means that the role has the entitlement.', 11],
     ['', 0],
     ['Edit the matrix', 12],
-    ['• Add a role: type its name in a new column of the header row (row ' + EMX.headRow + ').', 11],
-    ['• Add an entitlement: add a row with the application and the entitlement.', 11],
-    ['• Add an application: add rows with its name in the Application column (leave Entitlement empty if it has no entitlement yet).', 11],
+    ['• Add a role: type its name in column A, in a new row under the matrix.', 11],
+    ['• Add an entitlement: insert a column inside the group of its application (or type the application name in row ' + EMX.headRow + ') and type the entitlement in row ' + (EMX.headRow + 1) + '. A column with an empty application cell belongs to the application on its left.', 11],
+    ['• Add an application: add columns on the right with its name in row ' + EMX.headRow + ' and its entitlements in row ' + (EMX.headRow + 1) + ' (leave the entitlement empty if it has none yet).', 11],
     ['• Grant or remove access: type X or clear the cell.', 11],
     ['• Rename or delete: change or delete the cells, rows or columns.', 11],
     ['', 0],
     ['Good to know', 12],
     ['• In Entitlement Modeling a role is connected to an application, and an application to its entitlements. When the entitlements of an application are not granted to the same roles, the application is shown as several blocks with the same name (one per group of entitlements).', 11],
-    ['• A row without application keeps an entitlement that is linked to no application. It cannot be granted to a role.', 11],
-    ['• Then use “Import Excel” in Entitlement Modeling: you will see a preview before anything is changed.', 11],
+    ['• Entitlements under “' + XL_NOAPP_LABEL + '” are linked to no application. They cannot be granted to a role.', 11],
+    ['• Two applications can have entitlements with the same name: each column belongs to the application above it.', 11],
+    ['• Then use “Import Excel” in Entitlement Modeling: you will see a preview before anything is changed. Files in the previous layout (one row per entitlement, one column per role) can still be imported.', 11],
     ['• Keep the file in .xlsx format. The workbook contains a hidden technical sheet used by IGA Tools: you do not need to change it.', 11]
   ];
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet ' + XL_NS + '>' +
@@ -5811,7 +5876,8 @@ async function emBuildXlsx(g, name) {
   await loadZipLib();
   const now = new Date();
   const zip = new window.JSZip();
-  const meta = { format: EMX.format, version: EMX.version, tool: 'entitlement-modeling', name, exportedAt: now.toISOString(),
+  const lay = emMatrixLayout(g);
+  const meta = { format: EMX.format, version: EMX.version, layout: 'roles-in-rows', tool: 'entitlement-modeling', name, exportedAt: now.toISOString(),
     items: Object.values(g.items), cols: g.cols, rels: g.rels, seq: g.seq };
   const sheets = [['Matrix', xlMatrixSheetXml(g, name, now.toLocaleDateString('en-GB'))], ['How to use', xlGuideSheetXml()], [EMX.metaSheet, xlMetaSheetXml(meta)]];
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -5833,7 +5899,7 @@ async function emBuildXlsx(g, name) {
   zip.file('docProps/app.xml', head + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>IGA Tools</Application></Properties>');
   zip.file('xl/workbook.xml', head + '<workbook ' + XL_NS + '><workbookPr/><bookViews><workbookView activeTab="0"/></bookViews><sheets>' +
     sheets.map((s, i) => '<sheet name="' + xlEsc(s[0]) + '" sheetId="' + (i + 1) + '"' + (s[0] === EMX.metaSheet ? ' state="veryHidden"' : '') + ' r:id="rId' + (i + 1) + '"/>').join('') + '</sheets>' +
-    '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Matrix!$A$' + EMX.headRow + ':$' + xlCol(Math.max(1, g.cols.role.length + 1)) + '$' + (EMX.headRow + Math.max(1, emMatrixOf(g).rows.length)) + '</definedName></definedNames></workbook>');
+    '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Matrix!$A$' + (EMX.headRow + 1) + ':$' + xlCol(lay.lastCol) + '$' + lay.lastRow + '</definedName></definedNames></workbook>');
   zip.file('xl/_rels/workbook.xml.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
     sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + RT + 'worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') +
     '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + RT + 'styles" Target="styles.xml"/></Relationships>');
@@ -5972,6 +6038,9 @@ function emxReadTable(sheet) {
   if (!height) return { error: 'empty' };
   let head = -1, appCol = -1, entCol = -1, partial = null;
   for (let r = 0; r < Math.min(height, 30) && head < 0; r++) {
+    // Layout of the current export: roles in rows, applications and entitlements in two header rows.
+    const rc = emxRolesHeadCol(grid, r, width, height);
+    if (rc >= 0) return emxReadRolesTable(grid, r, rc, width, height);
     let a = -1, e = -1;
     for (let c = 0; c < width; c++) {
       const p = emxPlain(emxCell(grid, r, c));
@@ -6007,7 +6076,7 @@ function emxReadTable(sheet) {
       if (role && !roleIdx.has(emxKey(role))) { roleIdx.set(emxKey(role), roles.length); roles.push({ label: role, col: rc }); }
       const k = emxKey(app) + '\u0001' + emxKey(ent);
       let row = byPair.get(k);
-      if (!row) { row = { n: r + 1, app, ent, set: new Set() }; byPair.set(k, row); rows.push(row); }
+      if (!row) { row = { n: r + 1, at: 'Row ' + (r + 1), app, ent, set: new Set() }; byPair.set(k, row); rows.push(row); }
       if (role) row.set.add(roleIdx.get(emxKey(role)));
     }
     rows.forEach(row => { row.cells = roles.map((x, i) => row.set.has(i) ? 'X' : ''); delete row.set; });
@@ -6028,13 +6097,78 @@ function emxReadTable(sheet) {
     const app = emxCell(grid, r, appCol), ent = emxCell(grid, r, entCol);
     const cells = roles.map(ro => emxCell(grid, r, ro.col));
     if (!app && !ent && cells.every(v => !v)) continue;
-    rows.push({ n: r + 1, app, ent, cells });
+    rows.push({ n: r + 1, at: 'Row ' + (r + 1), app, ent, cells });
   }
   return { table: { headRow: nameRow + 1, format, roles, rows, notes, warnings } };
+}
+const emxIsNoApp = v => ['no application', 'sans application', 'aucune application'].includes(emxPlain(v));
+/**
+ * Column of the "Role" header of the layout with roles in rows, on row r, or -1.
+ * Row r holds "Role" then the applications; row r + 1 holds the entitlements (the cell under "Role" is
+ * empty, merged with it, or says "Entitlement"); the next rows hold one role each in that column.
+ */
+function emxRolesHeadCol(grid, r, width, height) {
+  const plain = c => emxPlain(emxCell(grid, r, c));
+  let a = false, e = false;
+  for (let c = 0; c < width; c++) { const p = plain(c); if (EMX_HEADS.app.has(p)) a = true; else if (EMX_HEADS.ent.has(p)) e = true; }
+  if (a && e) return -1;   // previous layout: Application and Entitlement on the same header row
+  for (let c = 0; c < width; c++) {
+    if (!EMX_HEADS.role.has(plain(c))) continue;
+    const below = emxPlain(emxCell(grid, r + 1, c));
+    if (below && !EMX_HEADS.role.has(below) && !EMX_HEADS.ent.has(below) && !EMX_HEADS.app.has(below)) continue;
+    let right = false;
+    for (let cc = c + 1; cc < width && !right; cc++) right = !!(emxCell(grid, r, cc) || emxCell(grid, r + 1, cc));
+    let roles = false;
+    for (let rr = r + 2; rr < height && !roles; rr++) roles = !!emxCell(grid, rr, c);
+    if (right || roles) return c;
+  }
+  return -1;
+}
+/**
+ * Reads the layout with roles in rows and gives the same table as the previous layout (one row per
+ * entitlement column, one cell per role), so that the rest of the import is shared.
+ */
+function emxReadRolesTable(grid, r, rc, width, height) {
+  const notes = [], warnings = [], L = c => xlCol(c), start = r + 2;
+  const cols = [], inherited = new Map();
+  let prevApp = null;   // application of the column on the left ('' = no application, null = none yet)
+  for (let c = rc + 1; c < width; c++) {
+    let app = emxCell(grid, r, c);
+    const ent = emxCell(grid, r + 1, c);
+    let xs = 0, other = 0;
+    for (let rr = start; rr < height; rr++) { const v = emxCell(grid, rr, c); if (!v) continue; if (emxIsX(v)) xs++; else other++; }
+    if (!app && !ent) {
+      if (xs) warnings.push('Column ' + L(c) + ' has X marks but no application and no entitlement in the header: it is ignored.');
+      prevApp = null;
+      continue;
+    }
+    if (other && !xs) { notes.push('Column ' + L(c) + ' (“' + (ent || app) + '”) does not contain X marks: it is not an entitlement and is ignored.'); continue; }
+    if (emxIsNoApp(app)) app = '';
+    else if (!app) {
+      // Empty application cell: the column belongs to the application of the column on its left.
+      if (prevApp) { app = prevApp; inherited.set(app, (inherited.get(app) || []).concat(L(c))); }
+    }
+    prevApp = app;
+    cols.push({ c, app, ent });
+  }
+  inherited.forEach((list, app) => notes.push('Column' + (list.length > 1 ? 's ' : ' ') + list.join(', ') + (list.length > 1 ? ' have' : ' has') + ' no application in row ' + (r + 1) + ': read as part of “' + app + '” (on the left).'));
+  for (let c = 0; c < rc; c++) if (emxCell(grid, r, c) || emxCell(grid, r + 1, c)) notes.push('Column ' + L(c) + ' is on the left of the roles: it is not used.');
+  const roles = [];
+  for (let rr = start; rr < height; rr++) {
+    const name = emxCell(grid, rr, rc);
+    if (!name) {
+      if (cols.some(k => emxIsX(emxCell(grid, rr, k.c)))) warnings.push('Row ' + (rr + 1) + ' has X marks but no role name in column ' + L(rc) + ': it is ignored.');
+      continue;
+    }
+    roles.push({ label: name, row: rr, at: 'Row ' + (rr + 1) });
+  }
+  const rows = cols.map(k => ({ n: k.c + 1, at: 'Column ' + L(k.c), app: k.app, ent: k.ent, cells: roles.map(ro => emxCell(grid, ro.row, k.c)) }));
+  return { table: { headRow: r + 1, format: 'roles', roles, rows, notes, warnings } };
 }
 /** Builds the model of a table. Returns { model, warnings, notes, skipped: Set('roleId>appId'), counts }. */
 function emxBuildModel(table, meta) {
   const warnings = table.warnings.slice(), notes = table.notes.slice();
+  const byCol = table.format === 'roles';   // entitlements in columns, roles in rows
   const g = emInitial();
   const newId = p => p + (g.seq++);
   const cut = (s, what) => {
@@ -6048,7 +6182,7 @@ function emxBuildModel(table, meta) {
   table.roles.forEach((ro, i) => {
     const k = emxKey(ro.label);
     if (roleByKey.has(k)) {
-      warnings.push('Role “' + ro.label + '” appears in several columns: the columns are merged.');
+      warnings.push('Role “' + ro.label + '” appears in several ' + (byCol ? 'rows: the rows' : 'columns: the columns') + ' are merged.');
       roleOfCol[i] = roleByKey.get(k); return;
     }
     const id = add('role', cut(ro.label, 'role'));
@@ -6062,11 +6196,11 @@ function emxBuildModel(table, meta) {
   table.rows.forEach(row => {
     const ak = row.app ? emxKey(row.app) : '', ek = row.ent ? emxKey(row.ent) : '';
     const xs = row.cells.map(emxIsX);
-    row.cells.forEach((v, i) => { if (v && !xs[i]) warnings.push('Row ' + row.n + ', role “' + table.roles[i].label + '”: “' + v + '” is not an X, no access is granted.'); });
-    if (!ak && !ek) { if (xs.some(Boolean)) warnings.push('Row ' + row.n + ' has X marks but no application and no entitlement: it is ignored.'); return; }
+    row.cells.forEach((v, i) => { if (v && !xs[i]) warnings.push(row.at + ', role “' + table.roles[i].label + '”: “' + v + '” is not an X, no access is granted.'); });
+    if (!ak && !ek) { if (xs.some(Boolean)) warnings.push(row.at + ' has X marks but no application and no entitlement: it is ignored.'); return; }
     const rk = ak + '\u0001' + ek;
-    if (seenRow.has(rk)) warnings.push('Row ' + row.n + ' repeats “' + (row.app || '(no application)') + ' / ' + (row.ent || '(no entitlement)') + '” (row ' + seenRow.get(rk) + '): the rows are merged.');
-    else seenRow.set(rk, row.n);
+    if (seenRow.has(rk)) warnings.push(row.at + ' repeats “' + (row.app || '(no application)') + ' / ' + (row.ent || '(no entitlement)') + '” (' + seenRow.get(rk).toLowerCase() + '): ' + (byCol ? 'the columns' : 'the rows') + ' are merged.');
+    else seenRow.set(rk, row.at);
     const roles = new Set(); xs.forEach((x, i) => { if (x) roles.add(roleOfCol[i]); });
     if (!ak) {
       if (roles.size) ignoredX++;
@@ -6080,7 +6214,7 @@ function emxBuildModel(table, meta) {
     if (!e) { e = { key: ek, label: row.ent, roles: new Set() }; a.byEnt.set(ek, e); a.ents.push(e); }
     roles.forEach(r => e.roles.add(r));   // duplicate rows: a role that has the entitlement on one of them has it
   });
-  if (ignoredX) warnings.push(ignoredX + ' row' + (ignoredX > 1 ? 's have' : ' has') + ' X marks on an entitlement without application: an entitlement can only be granted through its application, so these X are ignored.');
+  if (ignoredX) warnings.push(ignoredX + (byCol ? ' column' : ' row') + (ignoredX > 1 ? 's have' : ' has') + ' X marks on an entitlement without application: an entitlement can only be granted through its application, so these X are ignored.');
   // Entitlements shared by several applications in the exported model stay one item.
   const shared = new Set();
   if (meta) {
@@ -6132,12 +6266,12 @@ function emxBuildModel(table, meta) {
     g.cols.ent = g.cols.ent.map((id, i) => ({ id, i, r: rankOf(id) })).sort((a, b) => (a.r - b.r) || (a.i - b.i)).map(x => x.id);
   }
   const orphans = g.cols.ent.filter(e => !g.rels.some(r => r.to === e)).length;
-  if (orphans) notes.push(orphans + ' entitlement' + (orphans > 1 ? 's are' : ' is') + ' linked to no application (empty Application cell).');
+  if (orphans) notes.push(orphans + ' entitlement' + (orphans > 1 ? 's are' : ' is') + ' linked to no application (' + (byCol ? '“' + XL_NOAPP_LABEL + '”' : 'empty Application cell') + ').');
   return { model: g, warnings, notes, skipped };
 }
 /** Is the table exactly the matrix of the exported model? (then the model is restored as it was) */
 function emxSameAsMeta(table, meta) {
-  if (!meta || table.format !== 'matrix') return false;
+  if (!meta || (table.format !== 'matrix' && table.format !== 'roles')) return false;
   const mx = emMatrixOf(meta.model), n = emxNorm;
   if (table.roles.length !== mx.roles.length || table.rows.length !== mx.rows.length) return false;
   if (table.roles.some((ro, i) => ro.label !== n(mx.label(mx.roles[i])))) return false;
@@ -6161,7 +6295,7 @@ async function emxAnalyzeFile(file) {
   if (!found) {
     if (!firstErr) throw emxError('The workbook is empty: no matrix was found.');
     if (firstErr.error === 'missing') throw emxError('The “' + firstErr.partial.missing + '” column is missing (header found on row ' + (firstErr.partial.row + 1) + '). The matrix needs an “Application” column, an “Entitlement” column and one column per role.');
-    throw emxError('No entitlement matrix was found. The sheet needs a header row with an “Application” column, an “Entitlement” column, then one column per role with an X where the entitlement is granted.');
+    throw emxError('No entitlement matrix was found. The sheet needs a “Role” column with one role per row, the applications on the row of the “Role” header and their entitlements on the row below, with an X where the role has the entitlement.');
   }
   const { sheet, table } = found;
   if (!table.rows.length && !table.roles.length) throw emxError('The matrix of sheet “' + sheet.name + '” is empty: no role, application or entitlement was found.');
@@ -6170,6 +6304,7 @@ async function emxAnalyzeFile(file) {
   const res = same ? { model: meta.model, warnings: table.warnings.slice(), notes: table.notes.slice(), skipped: new Set() } : emxBuildModel(table, meta);
   if (same) res.notes.unshift('The matrix has not been changed since it was exported: the model is restored exactly as it was.');
   else if (meta) res.notes.unshift('This file was exported from IGA Tools and then changed: the model is rebuilt from the matrix.');
+  if (table.format === 'matrix') res.notes.unshift('The sheet uses the previous layout (one row per entitlement, one column per role): it is read as before.');
   if (table.format === 'list') res.notes.unshift('The sheet is a list (one row per role, application and entitlement): it is read as a matrix.');
   if (others.length) res.notes.push('Only sheet “' + sheet.name + '” is imported (other sheets with a matrix: ' + others.join(', ') + ').');
   if (sheet.truncated) res.warnings.push('The sheet is very large: only the first ' + EMX.maxRows + ' rows and ' + EMX.maxCols + ' columns are read.');
@@ -6208,7 +6343,7 @@ async function emImportXlsxFile(file) {
     await openDialog({
       title: 'Import Excel', icon: 'alert', tone: 'warning', size: 'md',
       body: '<p><strong>' + esc(file.name) + '</strong> cannot be imported.</p><p>' + esc(res.error) + '</p>' +
-        '<p class="emx-help">Expected structure: a header row with <strong>Application</strong>, <strong>Entitlement</strong> and one column per role, then one row per entitlement with an <strong>X</strong> when the role has it. Tip: use “Export Excel” to get a file in the right format.</p>',
+        '<p class="emx-help">Expected structure: a <strong>Role</strong> column with one role per row; on the row of the “Role” header, the <strong>applications</strong>; on the row below, their <strong>entitlements</strong> (one column each); an <strong>X</strong> when the role has the entitlement. The previous layout (Application and Entitlement columns, one column per role) is also accepted. Tip: use “Export Excel” to get a file in the right format.</p>',
       actions: [{ label: 'Close', variant: 'primary', submit: true }]
     });
     return;
@@ -6218,20 +6353,23 @@ async function emImportXlsxFile(file) {
   emxApply(res, target);
 }
 function emxPreviewTable(res) {
-  const g = res.model, mx = emMatrixOf(g);
-  if (!mx.rows.length && !mx.roles.length) return '';
-  const shown = mx.rows.slice(0, EMX.previewRows);
-  const head = '<tr><th scope="col">Application</th><th scope="col">Entitlement</th>' + mx.roles.map(id => '<th scope="col" class="emx-role">' + esc(mx.label(id)) + '</th>').join('') + '</tr>';
-  const body = shown.map(r => '<tr' + (r.first ? ' class="emx-first"' : '') + '>' +
-    '<td class="' + (r.app ? (r.first ? '' : 'emx-cont') : 'emx-none') + '">' + (r.app ? esc(mx.label(r.app)) : 'No application') + '</td>' +
-    '<td class="' + (r.ent ? '' : 'emx-none') + '">' + (r.ent ? esc(mx.label(r.ent)) : 'No entitlement') + '</td>' +
-    r.x.map((x, j) => {
-      if (x) return '<td class="emx-x" aria-label="Granted">X</td>';
-      if (r.app && res.skipped.has(mx.roles[j] + '>' + r.app)) return '<td class="emx-skip" title="Not imported: incomplete set of X for this application" aria-label="Not imported">!</td>';
-      return '<td></td>';
-    }).join('') + '</tr>').join('');
-  return '<div class="emx-table-wrap" tabindex="0" role="region" aria-label="Preview of the imported matrix"><table class="emx-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-    (mx.rows.length > shown.length ? '<p class="emx-help">Preview of the first ' + shown.length + ' rows out of ' + mx.rows.length + '.</p>' : '');
+  // Same layout as the exported sheet: roles in rows, entitlements in columns grouped under their application.
+  const L = emMatrixLayout(res.model);
+  if (!L.cols.length && !L.roles.length) return '';
+  const cols = L.cols.slice(0, EMX.previewCols), roles = L.roles.slice(0, EMX.previewRows);
+  const lbl = id => esc(L.label(id));
+  const groups = [];
+  cols.forEach(c => { const gr = groups[groups.length - 1]; if (gr && gr.g === c.group) gr.n++; else groups.push({ g: c.group, n: 1 }); });
+  const head1 = '<tr><th scope="col" rowspan="2" class="emx-rolehead">Role</th>' + groups.map(gr => '<th scope="colgroup" colspan="' + gr.n + '" class="emx-app emx-c' + gr.g.colour + '">' +
+    (gr.g.app ? lbl(gr.g.app) : 'No application') + '</th>').join('') + '</tr>';
+  const head2 = '<tr>' + cols.map(c => '<th scope="col" class="emx-ent emx-c' + c.group.colour + (c.first ? ' emx-first' : '') + '">' + (c.ent ? lbl(c.ent) : '<span class="emx-none">No entitlement</span>') + '</th>').join('') + '</tr>';
+  const body = roles.map((id, j) => '<tr><th scope="row" class="emx-role">' + lbl(id) + '</th>' +
+    cols.map(c => '<td class="' + (c.first ? 'emx-first emx-c' + c.group.colour : '') + (c.x[j] ? ' emx-x' : '') + '"' + (c.x[j] ? ' aria-label="Granted">X' : '>') + '</td>').join('') + '</tr>').join('');
+  const more = [L.roles.length > roles.length ? 'the first ' + roles.length + ' roles out of ' + L.roles.length : '', L.cols.length > cols.length ? 'the first ' + cols.length + ' entitlements out of ' + L.cols.length : ''].filter(Boolean);
+  // The dialog body is a grid that may shrink a scrolling box to nothing: keep room for the header and a few roles.
+  const minH = Math.min(320, 70 + 33 * Math.max(1, roles.length));
+  return '<div class="emx-table-wrap" style="min-height:' + minH + 'px" tabindex="0" role="region" aria-label="Preview of the imported matrix"><table class="emx-table emx-table--roles"><thead>' + head1 + head2 + '</thead><tbody>' + body + '</tbody></table></div>' +
+    (more.length ? '<p class="emx-help">Preview of ' + more.join(' and ') + '.</p>' : '');
 }
 /** Preview dialog. Resolves with 'new', 'current' or 'replace', or null (cancelled). */
 async function emxPreview(res) {
