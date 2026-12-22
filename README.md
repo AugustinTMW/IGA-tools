@@ -102,7 +102,11 @@ conversion en image) et reconstruit des workflows **natifs et entièrement modif
   fichiers exportés avant cette version, l'id doit aussi correspondre au **type** de forme (flèche,
   carte avec texte, libellé, bandeau). Deux formes qui revendiquent le même élément (copie) : la
   meilleure correspondance le garde, l'autre devient un **nouvel élément** avec son propre id, même
-  avec un nom identique (deux « etape 3 » restent deux actions).
+  avec un nom identique (deux « etape 3 » restent deux actions). Les formes du modèle (numérotées
+  sous 1000) sont ignorées, sauf une forme qui fait clairement partie du workflow : reliée à une
+  flèche, nommée comme une forme exportée ou avec des lignes *Doer* / *Application*. PowerPoint
+  peut en effet donner un petit numéro à une forme copiée quand les formes du modèle ont été
+  supprimées.
 - **Les modifications faites dans PowerPoint priment sur les métadonnées** : positions déplacées,
   textes modifiés (nom, doer, application / solution, description, libellé de condition), flèches
   reconnectées, ajoutées, supprimées ou recolorées, blocs dupliqués ou supprimés. Les métadonnées
@@ -125,7 +129,7 @@ conversion en image) et reconstruit des workflows **natifs et entièrement modif
   manquant est rajouté (comme dans un workflow vierge). Un doer ou une application absents de la
   bibliothèque sont **signalés** dans l'aperçu avec une liste : les ajouter à la bibliothèque (choix
   par défaut) ou les associer à un élément existant (une correspondance probable, ex. « AD » →
-  « Active Directory », est proposée en tête avec *(suggested)*, jamais choisie automatiquement).
+  « Active Directory » ou « automatique » → « Automatic operation », est proposée en tête avec *(suggested)*, jamais choisie automatiquement).
 - Une forme ou une flèche supprimée dans PowerPoint n'est **jamais recréée** depuis les métadonnées.
 - **Prévisualisation** avant tout changement : une ligne par slide reconnue (aperçu, origine
   *Exported from IGA Tools* / *Modified in PowerPoint* / *Recognised from the shapes*, nombre

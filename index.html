@@ -3788,6 +3788,13 @@ function pptIdentify(slide, meta, tool) {
   });
   return out;
 }
+/** A shape with a low id (normally a template shape) that is in fact a step or a label of the workflow. */
+function pptLooksLikeStep(s, lines, slide) {
+  if (!s.paras.length) return false;
+  if (/^(action|start|end|trigger|connector|label)\b/i.test(s.name || '')) return true;
+  if (s.paras.some(p => /^\s*(doer|performed by|by|app|application|solution|action name)\s*(?:\t|:)/i.test(p))) return true;
+  return slide.shapes.some(l => l.isLine && ((l.st && l.st.id === s.id) || (l.en && l.en.id === s.id)));
+}
 /**
  * Workflow of one slide for `tool` ('jml' | 'ar').
  * Returns { title, tool, source, state, warnings[], changes[], adds: { doers[], apps[] }, boxes } or null (no workflow).
@@ -3829,7 +3836,10 @@ function pptSlideWorkflow(slide, tool) {
     if (m && m[0] === 'node') { steps.push({ s, id: m[1] }); return; }
     if (m && m[0] === 'label') { texts.push({ s, label: m[1] }); return; }
     // Shapes of the template (exported slides number their own shapes from 1000) and empty decorations.
-    if (meta && s.id < 1000) return;
+    // PowerPoint may give a low id to a shape created or pasted later (e.g. when the template shapes
+    // were removed): such a shape is kept when it is clearly part of the workflow (connected to an arrow,
+    // named like an exported shape, or with Doer / Application rows).
+    if (meta && s.id < 1000 && !pptLooksLikeStep(s, lines, slide)) return;
     if (!s.paras.length) { if (s.hasFill || s.hasLine) texts.push({ s, empty: true }); return; }
     texts.push({ s });
   });
@@ -4396,7 +4406,9 @@ function pptAssocHTML(it, i) {
   // Possible match (e.g. "AD" for "Active Directory"): proposed first, never chosen for the user.
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim();
   const initials = t => norm(t).split(/\s+/).filter(Boolean).map(w => w[0]).join('');
-  const like = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x.replace(/ /g, '') === initials(y) || y.replace(/ /g, '') === initials(x) || (Math.min(x.length, y.length) >= 3 && (x.includes(y) || y.includes(x)))); };
+  // Same word in another language or spelling ("automatique" / "Automatic"): a long common start.
+  const stem = (a, b) => norm(a).split(' ').some(u => u.length >= 6 && norm(b).split(' ').some(v => v.length >= 6 && u.slice(0, 7) === v.slice(0, 7)));
+  const like = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x.replace(/ /g, '') === initials(y) || y.replace(/ /g, '') === initials(x) || (Math.min(x.length, y.length) >= 3 && (x.includes(y) || y.includes(x))) || stem(x, y)); };
   const opts = (kind, a) => {
     const all = kind === 'doer' ? allDoers() : allApps();
     const sug = all.filter(x => like(a.label, x.label)), rest = all.filter(x => !sug.includes(x));
